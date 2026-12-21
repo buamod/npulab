@@ -20,8 +20,15 @@ fn m4_max() -> SystemProfile {
     build_apple_profile(M4_HW, M4_DISP, M4_IOREG, "aarch64").expect("profile")
 }
 
-fn state() -> TuiState {
-    TuiState::new(
+fn state_args() -> (
+    SystemProfile,
+    RuntimeStatus,
+    Catalog,
+    UseCases,
+    BenchStore,
+    Option<u64>,
+) {
+    (
         m4_max(),
         RuntimeStatus {
             ollama_version: Some("0.40.16".to_string()),
@@ -39,6 +46,18 @@ fn state() -> TuiState {
         },
         None,
     )
+}
+
+/// LLM-mode state used by the original render snapshot tests.
+fn state() -> TuiState {
+    let (p, r, c, u, b, m) = state_args();
+    TuiState::new_llm(p, r, c, u, b, m)
+}
+
+/// Default NPU-first state.
+fn npu_state() -> TuiState {
+    let (p, r, c, u, b, m) = state_args();
+    TuiState::new(p, r, c, u, b, m)
 }
 
 fn press(s: &mut TuiState, code: KeyCode) {
@@ -175,4 +194,123 @@ fn render_empty_filter_shows_empty_state_without_panic() {
     let screen = render_state(&s, 120, 36);
     assert!(screen.contains("No models match"));
     assert!(screen.contains("Filter: \"zzzzzz\""));
+}
+
+#[test]
+fn npu_default_render_120x36_shows_npu_tabs_and_breakdown() {
+    let s = npu_state();
+    let screen = render_state(&s, 120, 36);
+
+    assert!(screen.contains("ANE ✓ 38 TOPS"), "NPU header badge missing");
+    assert!(screen.contains("Core ML ✓"), "Core ML badge missing");
+    assert!(screen.contains("Apple M4 Max"));
+    assert!(screen.contains("1 Vision"));
+    assert!(screen.contains("2 Speech/Audio"));
+    assert!(screen.contains("3 Image/Gen"));
+    assert!(screen.contains("4 Classify/Embed"));
+    assert!(screen.contains("Vision models"));
+    assert!(screen.contains("BEST PICK"));
+    assert!(screen.contains("YOLO11n (Core ML)"));
+    assert!(screen.contains("Composite:"));
+    assert!(screen.contains("Quality"));
+    assert!(screen.contains("Hw match"));
+    assert!(screen.contains("Task: detection"));
+    assert!(screen.contains("Unit: CPU_AND_NE"));
+    assert!(screen.contains("Path: NPU"));
+    assert!(screen.contains("Latency:"));
+    assert!(screen.contains("Next: npulab bench-npu"));
+    assert!(screen.contains("[a] ANE-only:off"));
+    assert!(screen.contains("[m] mode:npu"));
+    assert!(screen.contains("[q] quit"));
+}
+
+#[test]
+fn npu_default_render_80x24_keeps_core_panels() {
+    let s = npu_state();
+    let screen = render_state(&s, 80, 24);
+    assert!(screen.contains("Apple M4 Max"));
+    assert!(screen.contains("BEST PICK"));
+    assert!(screen.contains("YOLO11n"));
+    assert!(screen.contains("Composite:"));
+    assert!(screen.contains("1 Vision"));
+    assert!(screen.contains("Task:"));
+    assert_eq!(screen.lines().count(), 24);
+}
+
+#[test]
+fn npu_tabs_switch_rendered_models() {
+    let mut s = npu_state();
+    press(&mut s, KeyCode::Char('2'));
+    let speech = render_state(&s, 120, 36);
+    assert!(speech.contains("Speech/Audio models"));
+    assert!(speech.contains("Whisper Small"));
+    assert!(speech.contains("Task: speech_to_text"));
+
+    press(&mut s, KeyCode::Char('3'));
+    let image = render_state(&s, 120, 36);
+    assert!(image.contains("Image/Gen models"));
+    assert!(image.contains("Real-ESRGAN"));
+
+    press(&mut s, KeyCode::Char('4'));
+    let embed = render_state(&s, 120, 36);
+    assert!(embed.contains("Classify/Embed models"));
+    assert!(embed.contains("BGE Small"));
+}
+
+#[test]
+fn npu_ane_filter_updates_footer_and_title() {
+    let mut s = npu_state();
+    press(&mut s, KeyCode::Char('a'));
+    let screen = render_state(&s, 120, 36);
+    assert!(screen.contains("[a] ANE-only:on"));
+    assert!(screen.contains("ANE only"));
+}
+
+#[test]
+fn npu_search_mode_renders_prompt_and_filter() {
+    let mut s = npu_state();
+    press(&mut s, KeyCode::Char('2')); // Speech tab
+    press(&mut s, KeyCode::Char('/'));
+    for ch in "whisper".chars() {
+        press(&mut s, KeyCode::Char(ch));
+    }
+    let editing = render_state(&s, 120, 36);
+    assert!(editing.contains("Search: whisper█"));
+    assert!(editing.contains("Enter apply"));
+    press(&mut s, KeyCode::Enter);
+    let filtered = render_state(&s, 120, 36);
+    assert!(filtered.contains("Filter: \"whisper\""));
+    assert!(filtered.contains("Whisper"));
+}
+
+#[test]
+fn mode_toggle_renders_llm_tabs_and_footer() {
+    let mut s = npu_state();
+    press(&mut s, KeyCode::Char('m'));
+    let screen = render_state(&s, 120, 36);
+    assert!(screen.contains("1 Chat"));
+    assert!(screen.contains("7 Embedding"));
+    assert!(screen.contains("[m] mode:llm"));
+    assert!(
+        screen.contains("ANE ✓ 38 TOPS"),
+        "NPU badge stays in LLM mode too"
+    );
+}
+
+#[test]
+fn npu_help_and_detail_overlays_render() {
+    let mut s = npu_state();
+    press(&mut s, KeyCode::Char('?'));
+    let help = render_state(&s, 120, 36);
+    assert!(help.contains("Switch NPU / LLM mode"));
+    assert!(help.contains("ANE-only filter"));
+    assert!(help.contains("NPU tabs"));
+
+    press(&mut s, KeyCode::Char('?'));
+    press(&mut s, KeyCode::Enter);
+    let detail = render_state(&s, 120, 36);
+    assert!(detail.contains("Model details"));
+    assert!(detail.contains("Execution path: NPU"));
+    assert!(detail.contains("Compute unit: CPU_AND_NE"));
+    assert!(detail.contains("Latency:"));
 }
