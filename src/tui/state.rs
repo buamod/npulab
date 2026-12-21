@@ -1,0 +1,279 @@
+use ratatui::crossterm::event::KeyEvent;
+
+use crate::bench::BenchStore;
+use crate::catalog::Catalog;
+use crate::fit::FitLevel;
+use crate::hardware::SystemProfile;
+use crate::runtime::RuntimeStatus;
+use crate::score::{RankedModel, rank_models};
+use crate::tui::keymap::{Action, map_key};
+use crate::usecase::{UseCase, UseCases};
+
+/// Sort orders cycled with `s`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TuiSort {
+    Score,
+    Tps,
+    Mem,
+}
+
+impl TuiSort {
+    pub fn next(self) -> Self {
+        match self {
+            TuiSort::Score => TuiSort::Tps,
+            TuiSort::Tps => TuiSort::Mem,
+            TuiSort::Mem => TuiSort::Score,
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            TuiSort::Score => "score",
+            TuiSort::Tps => "tok/s",
+            TuiSort::Mem => "memory",
+        }
+    }
+}
+
+const SORT_CYCLE: [TuiSort; 3] = [TuiSort::Score, TuiSort::Tps, TuiSort::Mem];
+
+/// Pure, headless-testable TUI state.
+#[derive(Debug, Clone)]
+pub struct TuiState {
+    pub profile: SystemProfile,
+    pub runtimes: RuntimeStatus,
+    pub catalog: Catalog,
+    pub profiles: UseCases,
+    pub bench: BenchStore,
+    pub max_context: Option<u64>,
+    pub use_case: UseCase,
+    pub ranked: Vec<RankedModel>,
+    pub selected: usize,
+    pub search: String,
+    pub search_editing: bool,
+    pub perfect_only: bool,
+    pub sort: TuiSort,
+    pub show_detail: bool,
+    pub show_help: bool,
+    pub should_quit: bool,
+}
+
+impl TuiState {
+    pub fn new(
+        profile: SystemProfile,
+        runtimes: RuntimeStatus,
+        catalog: Catalog,
+        profiles: UseCases,
+        bench: BenchStore,
+        max_context: Option<u64>,
+    ) -> Self {
+        let mut state = Self {
+            profile,
+            runtimes,
+            catalog,
+            profiles,
+            bench,
+            max_context,
+            use_case: UseCase::General,
+            ranked: Vec::new(),
+            selected: 0,
+            search: String::new(),
+            search_editing: false,
+            perfect_only: false,
+            sort: TuiSort::Score,
+            show_detail: false,
+            show_help: false,
+            should_quit: false,
+        };
+        state.recompute();
+        state
+    }
+
+    /// Re-rank models for the active use case and reset selection bounds.
+    pub fn recompute(&mut self) {
+        self.ranked = rank_models(
+            &self.catalog,
+            &self.profile,
+            &self.profiles,
+            self.use_case,
+            &self.bench,
+            self.max_context,
+        );
+        self.clamp_selection();
+    }
+
+    /// Models visible after search, perfect filter and sort order.
+    pub fn visible(&self) -> Vec<&RankedModel> {
+        let q = self.search.trim().to_lowercase();
+        let mut rows: Vec<&RankedModel> = self
+            .ranked
+            .iter()
+            .filter(|r| r.fit.verdict.is_runnable() || !self.perfect_only)
+            .filter(|r| {
+                if self.perfect_only {
+                    r.fit.verdict == FitLevel::Perfect
+                } else {
+                    true
+                }
+            })
+            .filter(|r| {
+                if q.is_empty() {
+                    true
+                } else {
+                    r.model_id.to_lowercase().contains(&q)
+                        || r.name.to_lowercase().contains(&q)
+                        || r.family.to_lowercase().contains(&q)
+                        || r.ollama_tag.to_lowercase().contains(&q)
+                }
+            })
+            .collect();
+
+        match self.sort {
+            TuiSort::Score => {}
+            TuiSort::Tps => rows.sort_by(|a, b| {
+                let a_run = a.fit.verdict.is_runnable();
+                let b_run = b.fit.verdict.is_runnable();
+                if a_run != b_run {
+                    return b_run.cmp(&a_run);
+                }
+                b.score
+                    .tps
+                    .partial_cmp(&a.score.tps)
+                    .unwrap_or(std::cmp::Ordering::Equal)
+                    .then_with(|| a.model_id.cmp(&b.model_id))
+            }),
+            TuiSort::Mem => rows.sort_by(|a, b| {
+                let a_run = a.fit.verdict.is_runnable();
+                let b_run = b.fit.verdict.is_runnable();
+                if a_run != b_run {
+                    return b_run.cmp(&a_run);
+                }
+                a.fit
+                    .required_gb
+                    .partial_cmp(&b.fit.required_gb)
+                    .unwrap_or(std::cmp::Ordering::Equal)
+                    .then_with(|| a.model_id.cmp(&b.model_id))
+            }),
+        }
+        rows
+    }
+
+    pub fn visible_count(&self) -> usize {
+        self.visible().len()
+    }
+
+    pub fn selected_model(&self) -> Option<RankedModel> {
+        self.visible().get(self.selected).map(|r| (*r).clone())
+    }
+
+    pub fn clamp_selection(&mut self) {
+        let count = self.visible_count();
+        if count == 0 {
+            self.selected = 0;
+        } else if self.selected >= count {
+            self.selected = count - 1;
+        }
+    }
+
+    pub fn set_use_case(&mut self, uc: UseCase) {
+        self.use_case = uc;
+        self.selected = 0;
+        self.show_detail = false;
+        self.recompute();
+    }
+
+    pub fn cycle_sort_to(&mut self, target: TuiSort) {
+        self.sort = target;
+        self.clamp_selection();
+    }
+
+    /// Apply one key event to the state machine.
+    pub fn handle_key(&mut self, key: KeyEvent) {
+        let Some(action) = map_key(&key, self.search_editing) else {
+            return;
+        };
+        match action {
+            Action::AppendChar(c) => {
+                self.search.push(c);
+                self.selected = 0;
+                self.clamp_selection();
+            }
+            Action::Backspace => {
+                self.search.pop();
+                self.selected = 0;
+                self.clamp_selection();
+            }
+            Action::CommitSearch => {
+                self.search_editing = false;
+                self.clamp_selection();
+            }
+            Action::Cancel => {
+                if self.search_editing {
+                    self.search_editing = false;
+                    self.search.clear();
+                    self.selected = 0;
+                    self.clamp_selection();
+                } else if self.show_help || self.show_detail {
+                    self.show_help = false;
+                    self.show_detail = false;
+                } else {
+                    self.should_quit = true;
+                }
+            }
+            Action::Quit => self.should_quit = true,
+            Action::ToggleHelp => self.show_help = !self.show_help,
+            Action::ToggleDetail => {
+                if self.selected_model().is_some() {
+                    self.show_detail = !self.show_detail;
+                }
+            }
+            Action::SelectUseCase(uc) => self.set_use_case(uc),
+            Action::NextTab => {
+                let idx = UseCase::ALL
+                    .iter()
+                    .position(|u| *u == self.use_case)
+                    .unwrap_or(0);
+                let next = UseCase::ALL[(idx + 1) % UseCase::ALL.len()];
+                self.set_use_case(next);
+            }
+            Action::PrevTab => {
+                let idx = UseCase::ALL
+                    .iter()
+                    .position(|u| *u == self.use_case)
+                    .unwrap_or(0);
+                let prev = UseCase::ALL[(idx + UseCase::ALL.len() - 1) % UseCase::ALL.len()];
+                self.set_use_case(prev);
+            }
+            Action::Down => {
+                let count = self.visible_count();
+                if count > 0 && self.selected + 1 < count {
+                    self.selected += 1;
+                }
+            }
+            Action::Up => {
+                self.selected = self.selected.saturating_sub(1);
+            }
+            Action::Home => self.selected = 0,
+            Action::End => {
+                let count = self.visible_count();
+                self.selected = count.saturating_sub(1);
+            }
+            Action::StartSearch => {
+                self.search_editing = true;
+                self.search.clear();
+                self.selected = 0;
+                self.clamp_selection();
+            }
+            Action::TogglePerfect => {
+                self.perfect_only = !self.perfect_only;
+                self.selected = 0;
+                self.clamp_selection();
+            }
+            Action::CycleSort => {
+                let idx = SORT_CYCLE.iter().position(|s| *s == self.sort).unwrap_or(0);
+                let next = SORT_CYCLE[(idx + 1) % SORT_CYCLE.len()];
+                self.cycle_sort_to(next);
+            }
+        }
+    }
+}
