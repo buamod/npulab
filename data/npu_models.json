@@ -6,15 +6,24 @@
     "task": "classification",
     "npu_use_case": "npu_vision",
     "framework": "coreml",
-    "input_types": ["image"],
+    "input_types": [
+      "image"
+    ],
     "size_mb": 15.0,
     "memory_mb": 45.0,
     "ane_supported": "yes",
     "recommended_compute_unit": "CPU_AND_NE",
     "ref_latency_ms_38tops": 1.2,
     "quality_score": 78.0,
-    "use_case_scores": { "npu_vision": 80.0, "npu_speech": 0.0, "npu_image": 0.0, "npu_embed": 0.0 },
-    "example_command": "npulab bench-npu fastvit-t8-coreml --model-path ./FastViT-T8.mlmodelc"
+    "use_case_scores": {
+      "npu_vision": 80.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu fastvit-t8-coreml --model-path ./FastViT-T8.mlmodelc",
+    "hf_repo": "apple/coreml-FastViT-T8",
+    "release_date": "2024-06-10"
   },
   {
     "id": "mobilenetv3-large-coreml",
@@ -23,14 +32,21 @@
     "task": "classification",
     "npu_use_case": "npu_vision",
     "framework": "coreml",
-    "input_types": ["image"],
+    "input_types": [
+      "image"
+    ],
     "size_mb": 5.0,
     "memory_mb": 18.0,
     "ane_supported": "yes",
     "recommended_compute_unit": "CPU_AND_NE",
     "ref_latency_ms_38tops": 1.8,
     "quality_score": 82.0,
-    "use_case_scores": { "npu_vision": 82.0, "npu_speech": 0.0, "npu_image": 0.0, "npu_embed": 0.0 },
+    "use_case_scores": {
+      "npu_vision": 82.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
     "example_command": "npulab bench-npu mobilenetv3-large-coreml --model-path ./MobileNetV3Large.mlmodelc"
   },
   {
@@ -40,14 +56,21 @@
     "task": "detection",
     "npu_use_case": "npu_vision",
     "framework": "coreml",
-    "input_types": ["image"],
+    "input_types": [
+      "image"
+    ],
     "size_mb": 11.0,
     "memory_mb": 35.0,
     "ane_supported": "yes",
     "recommended_compute_unit": "CPU_AND_NE",
     "ref_latency_ms_38tops": 4.5,
     "quality_score": 84.0,
-    "use_case_scores": { "npu_vision": 86.0, "npu_speech": 0.0, "npu_image": 0.0, "npu_embed": 0.0 },
+    "use_case_scores": {
+      "npu_vision": 86.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
     "example_command": "npulab bench-npu yolo11n-coreml --model-path ./YOLO11n.mlmodelc"
   },
   {
@@ -57,14 +80,21 @@
     "task": "detection",
     "npu_use_case": "npu_vision",
     "framework": "coreml",
-    "input_types": ["image"],
+    "input_types": [
+      "image"
+    ],
     "size_mb": 160.0,
     "memory_mb": 320.0,
     "ane_supported": "yes",
     "recommended_compute_unit": "CPU_AND_NE",
     "ref_latency_ms_38tops": 38.0,
     "quality_score": 86.0,
-    "use_case_scores": { "npu_vision": 88.0, "npu_speech": 0.0, "npu_image": 0.0, "npu_embed": 0.0 },
+    "use_case_scores": {
+      "npu_vision": 88.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
     "example_command": "npulab bench-npu detr-resnet50-coreml --model-path ./DETRResNet50.mlmodelc"
   },
   {
@@ -74,14 +104,21 @@
     "task": "segmentation",
     "npu_use_case": "npu_vision",
     "framework": "coreml",
-    "input_types": ["image"],
+    "input_types": [
+      "image"
+    ],
     "size_mb": 9.0,
     "memory_mb": 28.0,
     "ane_supported": "yes",
     "recommended_compute_unit": "CPU_AND_NE",
     "ref_latency_ms_38tops": 6.5,
     "quality_score": 80.0,
-    "use_case_scores": { "npu_vision": 80.0, "npu_speech": 0.0, "npu_image": 0.0, "npu_embed": 0.0 },
+    "use_case_scores": {
+      "npu_vision": 80.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
     "example_command": "npulab bench-npu deeplabv3-mobilenetv3-coreml --model-path ./DeepLabV3.mlmodelc"
   },
   {
@@ -91,15 +128,24 @@
     "task": "depth",
     "npu_use_case": "npu_vision",
     "framework": "coreml",
-    "input_types": ["image"],
+    "input_types": [
+      "image"
+    ],
     "size_mb": 50.0,
     "memory_mb": 110.0,
     "ane_supported": "yes",
     "recommended_compute_unit": "CPU_AND_NE",
     "ref_latency_ms_38tops": 14.0,
     "quality_score": 78.0,
-    "use_case_scores": { "npu_vision": 82.0, "npu_speech": 0.0, "npu_image": 0.0, "npu_embed": 0.0 },
-    "example_command": "npulab bench-npu depthanything-v2-small-coreml --model-path ./DepthAnythingV2Small.mlmodelc"
+    "use_case_scores": {
+      "npu_vision": 82.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu depthanything-v2-small-coreml --model-path ./DepthAnythingV2Small.mlmodelc",
+    "hf_repo": "apple/coreml-depth-anything-v2-small",
+    "release_date": "2024-11-01"
   },
   {
     "id": "trocr-small-coreml",
@@ -108,14 +154,22 @@
     "task": "ocr",
     "npu_use_case": "npu_vision",
     "framework": "coreml",
-    "input_types": ["image", "text"],
+    "input_types": [
+      "image",
+      "text"
+    ],
     "size_mb": 60.0,
     "memory_mb": 140.0,
     "ane_supported": "yes",
     "recommended_compute_unit": "CPU_AND_NE",
     "ref_latency_ms_38tops": 18.0,
     "quality_score": 82.0,
-    "use_case_scores": { "npu_vision": 84.0, "npu_speech": 0.0, "npu_image": 0.0, "npu_embed": 0.0 },
+    "use_case_scores": {
+      "npu_vision": 84.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
     "example_command": "npulab bench-npu trocr-small-coreml --model-path ./TrOCRSmall.mlmodelc"
   },
   {
@@ -125,14 +179,21 @@
     "task": "detection",
     "npu_use_case": "npu_vision",
     "framework": "openvino",
-    "input_types": ["image"],
+    "input_types": [
+      "image"
+    ],
     "size_mb": 12.0,
     "memory_mb": 40.0,
     "ane_supported": "unknown",
     "recommended_compute_unit": "CPU_AND_GPU",
     "ref_latency_ms_38tops": 5.0,
     "quality_score": 80.0,
-    "use_case_scores": { "npu_vision": 80.0, "npu_speech": 0.0, "npu_image": 0.0, "npu_embed": 0.0 },
+    "use_case_scores": {
+      "npu_vision": 80.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
     "example_command": "npulab bench-npu openvino-yolov8n-intel --model-path ./yolov8n.xml"
   },
   {
@@ -142,14 +203,21 @@
     "task": "ocr",
     "npu_use_case": "npu_vision",
     "framework": "openvino",
-    "input_types": ["image"],
+    "input_types": [
+      "image"
+    ],
     "size_mb": 22.0,
     "memory_mb": 65.0,
     "ane_supported": "no",
     "recommended_compute_unit": "CPU_ONLY",
     "ref_latency_ms_38tops": 9.0,
     "quality_score": 76.0,
-    "use_case_scores": { "npu_vision": 76.0, "npu_speech": 0.0, "npu_image": 0.0, "npu_embed": 0.0 },
+    "use_case_scores": {
+      "npu_vision": 76.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
     "example_command": "npulab bench-npu ppocr-mobile-openvino --model-path ./ppocr.xml"
   },
   {
@@ -159,14 +227,21 @@
     "task": "speech_to_text",
     "npu_use_case": "npu_speech",
     "framework": "coreml",
-    "input_types": ["audio"],
+    "input_types": [
+      "audio"
+    ],
     "size_mb": 39.0,
     "memory_mb": 90.0,
     "ane_supported": "yes",
     "recommended_compute_unit": "CPU_AND_NE",
     "ref_latency_ms_38tops": 5.2,
     "quality_score": 76.0,
-    "use_case_scores": { "npu_vision": 0.0, "npu_speech": 74.0, "npu_image": 0.0, "npu_embed": 0.0 },
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 74.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
     "example_command": "npulab bench-npu whisper-tiny-coreml --model-path ./WhisperTinyEncoder.mlmodelc"
   },
   {
@@ -176,14 +251,21 @@
     "task": "speech_to_text",
     "npu_use_case": "npu_speech",
     "framework": "coreml",
-    "input_types": ["audio"],
+    "input_types": [
+      "audio"
+    ],
     "size_mb": 145.0,
     "memory_mb": 290.0,
     "ane_supported": "yes",
     "recommended_compute_unit": "CPU_AND_NE",
     "ref_latency_ms_38tops": 9.8,
     "quality_score": 78.0,
-    "use_case_scores": { "npu_vision": 0.0, "npu_speech": 80.0, "npu_image": 0.0, "npu_embed": 0.0 },
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 80.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
     "example_command": "npulab bench-npu whisper-base-coreml --model-path ./WhisperBaseEncoder.mlmodelc"
   },
   {
@@ -193,14 +275,21 @@
     "task": "speech_to_text",
     "npu_use_case": "npu_speech",
     "framework": "coreml",
-    "input_types": ["audio"],
+    "input_types": [
+      "audio"
+    ],
     "size_mb": 244.0,
     "memory_mb": 500.0,
     "ane_supported": "yes",
     "recommended_compute_unit": "CPU_AND_NE",
     "ref_latency_ms_38tops": 22.5,
     "quality_score": 84.0,
-    "use_case_scores": { "npu_vision": 0.0, "npu_speech": 86.0, "npu_image": 0.0, "npu_embed": 0.0 },
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 86.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
     "example_command": "npulab bench-npu whisper-small-coreml --model-path ./WhisperSmallEncoder.mlmodelc"
   },
   {
@@ -210,14 +299,21 @@
     "task": "speech_to_text",
     "npu_use_case": "npu_speech",
     "framework": "coreml",
-    "input_types": ["audio"],
+    "input_types": [
+      "audio"
+    ],
     "size_mb": 756.0,
     "memory_mb": 1500.0,
     "ane_supported": "unknown",
     "recommended_compute_unit": "CPU_AND_GPU",
     "ref_latency_ms_38tops": 60.0,
     "quality_score": 82.0,
-    "use_case_scores": { "npu_vision": 0.0, "npu_speech": 82.0, "npu_image": 0.0, "npu_embed": 0.0 },
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 82.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
     "example_command": "npulab bench-npu distil-whisper-medium-en-coreml --model-path ./DistilWhisperMedium.mlmodelc"
   },
   {
@@ -227,14 +323,21 @@
     "task": "tts",
     "npu_use_case": "npu_speech",
     "framework": "coreml",
-    "input_types": ["text"],
+    "input_types": [
+      "text"
+    ],
     "size_mb": 86.0,
     "memory_mb": 180.0,
     "ane_supported": "yes",
     "recommended_compute_unit": "CPU_AND_NE",
     "ref_latency_ms_38tops": 12.0,
     "quality_score": 80.0,
-    "use_case_scores": { "npu_vision": 0.0, "npu_speech": 84.0, "npu_image": 0.0, "npu_embed": 0.0 },
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 84.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
     "example_command": "npulab bench-npu kokoro-82m-tts-coreml --model-path ./Kokoro82M.mlmodelc"
   },
   {
@@ -244,14 +347,21 @@
     "task": "classification",
     "npu_use_case": "npu_speech",
     "framework": "coreml",
-    "input_types": ["audio"],
+    "input_types": [
+      "audio"
+    ],
     "size_mb": 2.0,
     "memory_mb": 6.0,
     "ane_supported": "yes",
     "recommended_compute_unit": "CPU_AND_NE",
     "ref_latency_ms_38tops": 0.8,
     "quality_score": 74.0,
-    "use_case_scores": { "npu_vision": 0.0, "npu_speech": 70.0, "npu_image": 0.0, "npu_embed": 0.0 },
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 70.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
     "example_command": "npulab bench-npu silero-vad-coreml --model-path ./SileroVAD.mlmodelc"
   },
   {
@@ -261,14 +371,21 @@
     "task": "speech_to_text",
     "npu_use_case": "npu_speech",
     "framework": "openvino",
-    "input_types": ["audio"],
+    "input_types": [
+      "audio"
+    ],
     "size_mb": 75.0,
     "memory_mb": 160.0,
     "ane_supported": "no",
     "recommended_compute_unit": "CPU_AND_GPU",
     "ref_latency_ms_38tops": 8.0,
     "quality_score": 70.0,
-    "use_case_scores": { "npu_vision": 0.0, "npu_speech": 72.0, "npu_image": 0.0, "npu_embed": 0.0 },
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 72.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
     "example_command": "npulab bench-npu faster-whisper-tiny-openvino --model-path ./faster-whisper-tiny"
   },
   {
@@ -278,14 +395,21 @@
     "task": "image_gen",
     "npu_use_case": "npu_image",
     "framework": "coreml",
-    "input_types": ["text"],
+    "input_types": [
+      "text"
+    ],
     "size_mb": 1200.0,
     "memory_mb": 2400.0,
     "ane_supported": "yes",
     "recommended_compute_unit": "CPU_AND_NE",
     "ref_latency_ms_38tops": 1800.0,
     "quality_score": 78.0,
-    "use_case_scores": { "npu_vision": 0.0, "npu_speech": 0.0, "npu_image": 80.0, "npu_embed": 0.0 },
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 80.0,
+      "npu_embed": 0.0
+    },
     "example_command": "npulab bench-npu sd15-palettized-6bit-coreml --model-path ./SD15Palettized.mlmodelc"
   },
   {
@@ -295,14 +419,21 @@
     "task": "image_gen",
     "npu_use_case": "npu_image",
     "framework": "coreml",
-    "input_types": ["text"],
+    "input_types": [
+      "text"
+    ],
     "size_mb": 3500.0,
     "memory_mb": 6800.0,
     "ane_supported": "yes",
     "recommended_compute_unit": "CPU_AND_NE",
     "ref_latency_ms_38tops": 3200.0,
     "quality_score": 84.0,
-    "use_case_scores": { "npu_vision": 0.0, "npu_speech": 0.0, "npu_image": 86.0, "npu_embed": 0.0 },
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 86.0,
+      "npu_embed": 0.0
+    },
     "example_command": "npulab bench-npu sdxl-turbo-chunked-coreml --model-path ./SDXLTurboChunked.mlmodelc"
   },
   {
@@ -312,14 +443,21 @@
     "task": "image_gen",
     "npu_use_case": "npu_image",
     "framework": "coreml",
-    "input_types": ["text"],
+    "input_types": [
+      "text"
+    ],
     "size_mb": 1700.0,
     "memory_mb": 3400.0,
     "ane_supported": "yes",
     "recommended_compute_unit": "CPU_AND_NE",
     "ref_latency_ms_38tops": 900.0,
     "quality_score": 74.0,
-    "use_case_scores": { "npu_vision": 0.0, "npu_speech": 0.0, "npu_image": 78.0, "npu_embed": 0.0 },
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 78.0,
+      "npu_embed": 0.0
+    },
     "example_command": "npulab bench-npu lcm-dreamshaper-512-coreml --model-path ./LCMDreamShaper.mlmodelc"
   },
   {
@@ -329,14 +467,21 @@
     "task": "upscaling",
     "npu_use_case": "npu_image",
     "framework": "coreml",
-    "input_types": ["image"],
+    "input_types": [
+      "image"
+    ],
     "size_mb": 67.0,
     "memory_mb": 150.0,
     "ane_supported": "yes",
     "recommended_compute_unit": "CPU_AND_NE",
     "ref_latency_ms_38tops": 240.0,
     "quality_score": 80.0,
-    "use_case_scores": { "npu_vision": 0.0, "npu_speech": 0.0, "npu_image": 82.0, "npu_embed": 0.0 },
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 82.0,
+      "npu_embed": 0.0
+    },
     "example_command": "npulab bench-npu realesrgan-x4-coreml --model-path ./RealESRGANx4.mlmodelc"
   },
   {
@@ -346,14 +491,21 @@
     "task": "upscaling",
     "npu_use_case": "npu_image",
     "framework": "coreml",
-    "input_types": ["image"],
+    "input_types": [
+      "image"
+    ],
     "size_mb": 45.0,
     "memory_mb": 95.0,
     "ane_supported": "yes",
     "recommended_compute_unit": "CPU_AND_NE",
     "ref_latency_ms_38tops": 180.0,
     "quality_score": 72.0,
-    "use_case_scores": { "npu_vision": 0.0, "npu_speech": 0.0, "npu_image": 74.0, "npu_embed": 0.0 },
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 74.0,
+      "npu_embed": 0.0
+    },
     "example_command": "npulab bench-npu swin2sr-light-coreml --model-path ./Swin2SRLight.mlmodelc"
   },
   {
@@ -363,14 +515,21 @@
     "task": "embedding",
     "npu_use_case": "npu_embed",
     "framework": "coreml",
-    "input_types": ["text"],
+    "input_types": [
+      "text"
+    ],
     "size_mb": 45.0,
     "memory_mb": 90.0,
     "ane_supported": "yes",
     "recommended_compute_unit": "CPU_AND_NE",
     "ref_latency_ms_38tops": 2.0,
     "quality_score": 82.0,
-    "use_case_scores": { "npu_vision": 0.0, "npu_speech": 0.0, "npu_image": 0.0, "npu_embed": 84.0 },
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 84.0
+    },
     "example_command": "npulab bench-npu all-minilm-l6-v2-coreml --model-path ./AllMiniLML6V2.mlmodelc"
   },
   {
@@ -380,14 +539,21 @@
     "task": "embedding",
     "npu_use_case": "npu_embed",
     "framework": "coreml",
-    "input_types": ["text"],
+    "input_types": [
+      "text"
+    ],
     "size_mb": 67.0,
     "memory_mb": 130.0,
     "ane_supported": "yes",
     "recommended_compute_unit": "CPU_AND_NE",
     "ref_latency_ms_38tops": 2.5,
     "quality_score": 84.0,
-    "use_case_scores": { "npu_vision": 0.0, "npu_speech": 0.0, "npu_image": 0.0, "npu_embed": 86.0 },
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 86.0
+    },
     "example_command": "npulab bench-npu bge-small-en-v1.5-coreml --model-path ./BGESmallENV15.mlmodelc"
   },
   {
@@ -397,14 +563,21 @@
     "task": "embedding",
     "npu_use_case": "npu_embed",
     "framework": "coreml",
-    "input_types": ["text"],
+    "input_types": [
+      "text"
+    ],
     "size_mb": 274.0,
     "memory_mb": 520.0,
     "ane_supported": "unknown",
     "recommended_compute_unit": "CPU_AND_GPU",
     "ref_latency_ms_38tops": 9.0,
     "quality_score": 82.0,
-    "use_case_scores": { "npu_vision": 0.0, "npu_speech": 0.0, "npu_image": 0.0, "npu_embed": 82.0 },
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 82.0
+    },
     "example_command": "npulab bench-npu nomic-embed-v1.5-coreml --model-path ./NomicEmbedV15.mlmodelc"
   },
   {
@@ -414,14 +587,21 @@
     "task": "embedding",
     "npu_use_case": "npu_embed",
     "framework": "coreml",
-    "input_types": ["image"],
+    "input_types": [
+      "image"
+    ],
     "size_mb": 55.0,
     "memory_mb": 120.0,
     "ane_supported": "yes",
     "recommended_compute_unit": "CPU_AND_NE",
     "ref_latency_ms_38tops": 5.0,
     "quality_score": 76.0,
-    "use_case_scores": { "npu_vision": 0.0, "npu_speech": 0.0, "npu_image": 0.0, "npu_embed": 76.0 },
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 76.0
+    },
     "example_command": "npulab bench-npu mobileclip-s2-image-coreml --model-path ./MobileCLIPS2Image.mlmodelc"
   },
   {
@@ -431,14 +611,21 @@
     "task": "classification",
     "npu_use_case": "npu_embed",
     "framework": "coreml",
-    "input_types": ["text"],
+    "input_types": [
+      "text"
+    ],
     "size_mb": 25.0,
     "memory_mb": 55.0,
     "ane_supported": "yes",
     "recommended_compute_unit": "CPU_AND_NE",
     "ref_latency_ms_38tops": 1.2,
     "quality_score": 74.0,
-    "use_case_scores": { "npu_vision": 0.0, "npu_speech": 0.0, "npu_image": 0.0, "npu_embed": 68.0 },
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 68.0
+    },
     "example_command": "npulab bench-npu mobilebert-sst2-coreml --model-path ./MobileBERTSST2.mlmodelc"
   },
   {
@@ -448,14 +635,21 @@
     "task": "classification",
     "npu_use_case": "npu_embed",
     "framework": "coreml",
-    "input_types": ["text"],
+    "input_types": [
+      "text"
+    ],
     "size_mb": 82.0,
     "memory_mb": 170.0,
     "ane_supported": "yes",
     "recommended_compute_unit": "CPU_AND_NE",
     "ref_latency_ms_38tops": 3.0,
     "quality_score": 78.0,
-    "use_case_scores": { "npu_vision": 0.0, "npu_speech": 0.0, "npu_image": 0.0, "npu_embed": 72.0 },
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 72.0
+    },
     "example_command": "npulab bench-npu distilroberta-seclog-classifier-coreml --model-path ./SecLogClassifier.mlmodelc"
   },
   {
@@ -465,14 +659,4649 @@
     "task": "classification",
     "npu_use_case": "npu_embed",
     "framework": "openvino",
-    "input_types": ["text"],
+    "input_types": [
+      "text"
+    ],
     "size_mb": 20.0,
     "memory_mb": 40.0,
     "ane_supported": "no",
     "recommended_compute_unit": "CPU_ONLY",
     "ref_latency_ms_38tops": 2.5,
     "quality_score": 70.0,
-    "use_case_scores": { "npu_vision": 0.0, "npu_speech": 0.0, "npu_image": 0.0, "npu_embed": 62.0 },
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 62.0
+    },
     "example_command": "npulab bench-npu toxicity-mini-classifier-openvino --model-path ./toxicity.xml"
+  },
+  {
+    "id": "anemll-qwen4-35b-a3b-coreai-ane",
+    "name": "Qwen4 35B A3B Coreai Ane",
+    "family": "anemll",
+    "task": "text_generation",
+    "npu_use_case": "npu_embed",
+    "framework": "coreml",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 421.0,
+    "memory_mb": 926.2,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 6.21,
+    "quality_score": 68.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 68.0
+    },
+    "example_command": "npulab bench-npu anemll-qwen4-35b-a3b-coreai-ane --model-path ./qwen4-35b-a3b-coreai-ane.mlmodelc",
+    "hf_repo": "anemll/Qwen4-35B-A3B-CoreAI-ANE",
+    "release_date": "2026-12-09"
+  },
+  {
+    "id": "anemll-anemll-deepseek-8b-ctx1024",
+    "name": "Anemll Deepseek 8B Ctx1024",
+    "family": "anemll",
+    "task": "text_generation",
+    "npu_use_case": "npu_embed",
+    "framework": "coreml",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 430.0,
+    "memory_mb": 946.0,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_GPU",
+    "ref_latency_ms_38tops": 8.3,
+    "quality_score": 70.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 70.0
+    },
+    "example_command": "npulab bench-npu anemll-anemll-deepseek-8b-ctx1024 --model-path ./anemll-deepseek-8b-ctx1024.mlmodelc",
+    "hf_repo": "anemll/anemll-DeepSeek-8B-ctx1024",
+    "release_date": "2025-02-01"
+  },
+  {
+    "id": "anemll-anemll-llama32-1b-ctx1024",
+    "name": "Anemll Llama32 1B Ctx1024",
+    "family": "anemll",
+    "task": "text_generation",
+    "npu_use_case": "npu_embed",
+    "framework": "coreml",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 922.0,
+    "memory_mb": 2028.4,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 3.22,
+    "quality_score": 71.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 71.0
+    },
+    "example_command": "npulab bench-npu anemll-anemll-llama32-1b-ctx1024 --model-path ./anemll-llama32-1b-ctx1024.mlmodelc",
+    "hf_repo": "anemll/anemll-LLAMA32-1B-ctx1024",
+    "release_date": "2025-02-01"
+  },
+  {
+    "id": "anemll-anemll-meta-llama-3-2-1b-ctx512-0-1-1",
+    "name": "Anemll Meta Llama 3.2 1B Ctx512 0.1.1",
+    "family": "anemll",
+    "task": "text_generation",
+    "npu_use_case": "npu_embed",
+    "framework": "coreml",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 330.0,
+    "memory_mb": 726.0,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_GPU",
+    "ref_latency_ms_38tops": 6.3,
+    "quality_score": 68.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 68.0
+    },
+    "example_command": "npulab bench-npu anemll-anemll-meta-llama-3-2-1b-ctx512-0-1-1 --model-path ./anemll-meta-llama-3-2-1b-ctx512-0-1-1.mlmodelc",
+    "hf_repo": "anemll/anemll-Meta-Llama-3.2-1B-ctx512_0.1.1",
+    "release_date": "2025-02-10"
+  },
+  {
+    "id": "anemll-anemll-deepseekr1-8b-ctx1024-0-1-1",
+    "name": "Anemll Deepseekr1 8B Ctx1024 0.1.1",
+    "family": "anemll",
+    "task": "text_generation",
+    "npu_use_case": "npu_embed",
+    "framework": "coreml",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 734.0,
+    "memory_mb": 1614.8,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 2.34,
+    "quality_score": 62.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 62.0
+    },
+    "example_command": "npulab bench-npu anemll-anemll-deepseekr1-8b-ctx1024-0-1-1 --model-path ./anemll-deepseekr1-8b-ctx1024-0-1-1.mlmodelc",
+    "hf_repo": "anemll/anemll-DeepSeekR1-8B-ctx1024_0.1.1",
+    "release_date": "2025-02-10"
+  },
+  {
+    "id": "anemll-anemll-meta-llama-3-2-3b-ctx512-0-1-1",
+    "name": "Anemll Meta Llama 3.2 3B Ctx512 0.1.1",
+    "family": "anemll",
+    "task": "text_generation",
+    "npu_use_case": "npu_embed",
+    "framework": "coreml",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 713.0,
+    "memory_mb": 1568.6,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 9.13,
+    "quality_score": 64.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 64.0
+    },
+    "example_command": "npulab bench-npu anemll-anemll-meta-llama-3-2-3b-ctx512-0-1-1 --model-path ./anemll-meta-llama-3-2-3b-ctx512-0-1-1.mlmodelc",
+    "hf_repo": "anemll/anemll-Meta-Llama-3.2-3B-ctx512_0.1.1",
+    "release_date": "2025-02-10"
+  },
+  {
+    "id": "anemll-anemll-deephermes-3-llama-3-8b-preview-ctx1024-0-1-1",
+    "name": "Anemll Deephermes 3 Llama 3 8B Preview Ctx1024 0.1.1",
+    "family": "anemll",
+    "task": "text_generation",
+    "npu_use_case": "npu_embed",
+    "framework": "coreml",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 549.0,
+    "memory_mb": 1207.8,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 12.49,
+    "quality_score": 62.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 62.0
+    },
+    "example_command": "npulab bench-npu anemll-anemll-deephermes-3-llama-3-8b-preview-ctx1024-0-1-1 --model-path ./anemll-deephermes-3-llama-3-8b-preview-ctx1024-0-1-1.mlmodelc",
+    "hf_repo": "anemll/anemll-DeepHermes-3-Llama-3-8B-Preview-ctx1024_0.1.1",
+    "release_date": "2025-02-14"
+  },
+  {
+    "id": "anemll-anemll-meta-llama-3-2-1b-ctx2048-0-1-2",
+    "name": "Anemll Meta Llama 3.2 1B Ctx2048 0.1.2",
+    "family": "anemll",
+    "task": "text_generation",
+    "npu_use_case": "npu_embed",
+    "framework": "coreml",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 856.0,
+    "memory_mb": 1883.2,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 7.56,
+    "quality_score": 62.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 62.0
+    },
+    "example_command": "npulab bench-npu anemll-anemll-meta-llama-3-2-1b-ctx2048-0-1-2 --model-path ./anemll-meta-llama-3-2-1b-ctx2048-0-1-2.mlmodelc",
+    "hf_repo": "anemll/anemll-Meta-Llama-3.2-1B-ctx2048_0.1.2",
+    "release_date": "2025-02-16"
+  },
+  {
+    "id": "anemll-anemll-deepseekr1-8b-ctx1024-0-2-0",
+    "name": "Anemll Deepseekr1 8B Ctx1024 0.2.0",
+    "family": "anemll",
+    "task": "text_generation",
+    "npu_use_case": "npu_embed",
+    "framework": "coreml",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 427.0,
+    "memory_mb": 939.4,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 10.27,
+    "quality_score": 72.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 72.0
+    },
+    "example_command": "npulab bench-npu anemll-anemll-deepseekr1-8b-ctx1024-0-2-0 --model-path ./anemll-deepseekr1-8b-ctx1024-0-2-0.mlmodelc",
+    "hf_repo": "anemll/anemll-DeepSeekR1-8B-ctx1024_0.2.0",
+    "release_date": "2025-02-23"
+  },
+  {
+    "id": "anemll-anemll-llama-3-2-1b-iosv2-0",
+    "name": "Anemll Llama 3.2 1B Iosv2.0",
+    "family": "anemll",
+    "task": "text_generation",
+    "npu_use_case": "npu_embed",
+    "framework": "coreml",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 324.0,
+    "memory_mb": 712.8,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 12.24,
+    "quality_score": 64.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 64.0
+    },
+    "example_command": "npulab bench-npu anemll-anemll-llama-3-2-1b-iosv2-0 --model-path ./anemll-llama-3-2-1b-iosv2-0.mlmodelc",
+    "hf_repo": "anemll/anemll-llama-3.2-1B-iOSv2.0",
+    "release_date": "2025-02-25"
+  },
+  {
+    "id": "anemll-anemll-deepseek-ctx1024-ios-0-1-2",
+    "name": "Anemll Deepseek Ctx1024 Ios.0.1.2",
+    "family": "anemll",
+    "task": "text_generation",
+    "npu_use_case": "npu_embed",
+    "framework": "coreml",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 481.0,
+    "memory_mb": 1058.2,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 4.81,
+    "quality_score": 65.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 65.0
+    },
+    "example_command": "npulab bench-npu anemll-anemll-deepseek-ctx1024-ios-0-1-2 --model-path ./anemll-deepseek-ctx1024-ios-0-1-2.mlmodelc",
+    "hf_repo": "anemll/anemll-DeepSeek_ctx1024_iOS.0.1.2",
+    "release_date": "2025-02-25"
+  },
+  {
+    "id": "anemll-anemll-bench",
+    "name": "Anemll Bench",
+    "family": "anemll",
+    "task": "text_generation",
+    "npu_use_case": "npu_embed",
+    "framework": "coreml",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 924.0,
+    "memory_mb": 2032.8,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 10.24,
+    "quality_score": 67.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 67.0
+    },
+    "example_command": "npulab bench-npu anemll-anemll-bench --model-path ./anemll-bench.mlmodelc",
+    "hf_repo": "anemll/anemll-bench",
+    "release_date": "2025-03-06"
+  },
+  {
+    "id": "anemll-anemll-hermes-3-2-3b-ios-0-1-1",
+    "name": "Anemll Hermes 3.2 3B Ios 0.1.1",
+    "family": "anemll",
+    "task": "text_generation",
+    "npu_use_case": "npu_embed",
+    "framework": "coreml",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 386.0,
+    "memory_mb": 849.2,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 10.86,
+    "quality_score": 66.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 66.0
+    },
+    "example_command": "npulab bench-npu anemll-anemll-hermes-3-2-3b-ios-0-1-1 --model-path ./anemll-hermes-3-2-3b-ios-0-1-1.mlmodelc",
+    "hf_repo": "anemll/anemll-Hermes-3.2-3B-iOS-0.1.1",
+    "release_date": "2025-03-15"
+  },
+  {
+    "id": "anemll-anemll-llama-3-2-3b-ctx1024-lut8-ios",
+    "name": "Anemll Llama 3.2 3B Ctx1024 Lut8 Ios",
+    "family": "anemll",
+    "task": "text_generation",
+    "npu_use_case": "npu_embed",
+    "framework": "coreml",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 413.0,
+    "memory_mb": 908.6,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 3.13,
+    "quality_score": 69.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 69.0
+    },
+    "example_command": "npulab bench-npu anemll-anemll-llama-3-2-3b-ctx1024-lut8-ios --model-path ./anemll-llama-3-2-3b-ctx1024-lut8-ios.mlmodelc",
+    "hf_repo": "anemll/anemll-LLAMA-3.2-3B_ctx1024_LUT8_iOS",
+    "release_date": "2025-03-21"
+  },
+  {
+    "id": "anemll-anemll-deephermes-3-2-3b-ctx1024-lut4-ios",
+    "name": "Anemll Deephermes 3.2 3B Ctx1024 Lut4 Ios",
+    "family": "anemll",
+    "task": "text_generation",
+    "npu_use_case": "npu_embed",
+    "framework": "coreml",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 780.0,
+    "memory_mb": 1716.0,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_GPU",
+    "ref_latency_ms_38tops": 12.8,
+    "quality_score": 63.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 63.0
+    },
+    "example_command": "npulab bench-npu anemll-anemll-deephermes-3-2-3b-ctx1024-lut4-ios --model-path ./anemll-deephermes-3-2-3b-ctx1024-lut4-ios.mlmodelc",
+    "hf_repo": "anemll/anemll-DeepHermes-3.2-3B-ctx1024-LUT4_iOS",
+    "release_date": "2025-03-22"
+  },
+  {
+    "id": "anemll-anemll-llama-3-2-1b-fast-ios-0-3-0",
+    "name": "Anemll Llama 3.2 1B Fast Ios 0.3.0",
+    "family": "anemll",
+    "task": "text_generation",
+    "npu_use_case": "npu_embed",
+    "framework": "coreml",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 685.0,
+    "memory_mb": 1507.0,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_GPU",
+    "ref_latency_ms_38tops": 8.85,
+    "quality_score": 68.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 68.0
+    },
+    "example_command": "npulab bench-npu anemll-anemll-llama-3-2-1b-fast-ios-0-3-0 --model-path ./anemll-llama-3-2-1b-fast-ios-0-3-0.mlmodelc",
+    "hf_repo": "anemll/anemll-Llama-3.2-1B-FAST-iOS_0.3.0",
+    "release_date": "2025-03-26"
+  },
+  {
+    "id": "anemll-anemll-llama-3-2-1b-fp16-ios",
+    "name": "Anemll Llama 3.2 1B Fp16 Ios",
+    "family": "anemll",
+    "task": "text_generation",
+    "npu_use_case": "npu_embed",
+    "framework": "coreml",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 578.0,
+    "memory_mb": 1271.6,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 2.78,
+    "quality_score": 75.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 75.0
+    },
+    "example_command": "npulab bench-npu anemll-anemll-llama-3-2-1b-fp16-ios --model-path ./anemll-llama-3-2-1b-fp16-ios.mlmodelc",
+    "hf_repo": "anemll/anemll-Llama-3.2-1B-FP16-iOS",
+    "release_date": "2025-04-10"
+  },
+  {
+    "id": "anemll-anemll-hermes3b-lut8-0-3-0",
+    "name": "Anemll Hermes3B Lut8 0.3.0",
+    "family": "anemll",
+    "task": "text_generation",
+    "npu_use_case": "npu_embed",
+    "framework": "coreml",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 900.0,
+    "memory_mb": 1980.0,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_GPU",
+    "ref_latency_ms_38tops": 8.0,
+    "quality_score": 65.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 65.0
+    },
+    "example_command": "npulab bench-npu anemll-anemll-hermes3b-lut8-0-3-0 --model-path ./anemll-hermes3b-lut8-0-3-0.mlmodelc",
+    "hf_repo": "anemll/anemll-hermes3b-LUT8_0.3.0",
+    "release_date": "2025-04-11"
+  },
+  {
+    "id": "anemll-anemll-meta-llama-3-2-1b-lut8-ctx512-0-3-0",
+    "name": "Anemll Meta Llama 3.2 1B Lut8 Ctx512 0.3.0",
+    "family": "anemll",
+    "task": "text_generation",
+    "npu_use_case": "npu_embed",
+    "framework": "coreml",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 774.0,
+    "memory_mb": 1702.8,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 2.74,
+    "quality_score": 75.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 75.0
+    },
+    "example_command": "npulab bench-npu anemll-anemll-meta-llama-3-2-1b-lut8-ctx512-0-3-0 --model-path ./anemll-meta-llama-3-2-1b-lut8-ctx512-0-3-0.mlmodelc",
+    "hf_repo": "anemll/anemll-Meta-Llama-3.2-1B-LUT8_ctx512_0.3.0",
+    "release_date": "2025-04-12"
+  },
+  {
+    "id": "anemll-anemll-prefill-bench",
+    "name": "Anemll Prefill Bench",
+    "family": "anemll",
+    "task": "text_generation",
+    "npu_use_case": "npu_embed",
+    "framework": "coreml",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 537.0,
+    "memory_mb": 1181.4,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 12.37,
+    "quality_score": 65.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 65.0
+    },
+    "example_command": "npulab bench-npu anemll-anemll-prefill-bench --model-path ./anemll-prefill-bench.mlmodelc",
+    "hf_repo": "anemll/ANEMLL-Prefill-bench",
+    "release_date": "2025-05-04"
+  },
+  {
+    "id": "argmaxinc-whisperkit-coreml",
+    "name": "Whisperkit Coreml",
+    "family": "argmaxinc",
+    "task": "speech_to_text",
+    "npu_use_case": "npu_speech",
+    "framework": "coreml",
+    "input_types": [
+      "audio"
+    ],
+    "size_mb": 102.0,
+    "memory_mb": 224.4,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 15.42,
+    "quality_score": 75.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 75.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu argmaxinc-whisperkit-coreml --model-path ./whisperkit-coreml.mlmodelc",
+    "hf_repo": "argmaxinc/whisperkit-coreml",
+    "release_date": "2024-02-28"
+  },
+  {
+    "id": "argmaxinc-whisperkit-coreml-01-30-24",
+    "name": "Whisperkit Coreml 01 30 24",
+    "family": "argmaxinc",
+    "task": "speech_to_text",
+    "npu_use_case": "npu_speech",
+    "framework": "coreml",
+    "input_types": [
+      "audio"
+    ],
+    "size_mb": 163.0,
+    "memory_mb": 358.6,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 20.03,
+    "quality_score": 77.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 77.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu argmaxinc-whisperkit-coreml-01-30-24 --model-path ./whisperkit-coreml-01-30-24.mlmodelc",
+    "hf_repo": "argmaxinc/whisperkit-coreml_01-30-24",
+    "release_date": "2024-01-29"
+  },
+  {
+    "id": "argmaxinc-stable-diffusion",
+    "name": "Stable Diffusion",
+    "family": "argmaxinc",
+    "task": "image_gen",
+    "npu_use_case": "npu_image",
+    "framework": "coreml",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 354.0,
+    "memory_mb": 778.8,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 454.0,
+    "quality_score": 68.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 68.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu argmaxinc-stable-diffusion --model-path ./stable-diffusion.mlmodelc",
+    "hf_repo": "argmaxinc/stable-diffusion",
+    "release_date": "2024-04-30"
+  },
+  {
+    "id": "argmaxinc-coreml-stable-diffusion-3-medium",
+    "name": "Coreml Stable Diffusion 3 Medium",
+    "family": "argmaxinc",
+    "task": "image_gen",
+    "npu_use_case": "npu_image",
+    "framework": "coreml",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 922.0,
+    "memory_mb": 2028.4,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 1222.0,
+    "quality_score": 72.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 72.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu argmaxinc-coreml-stable-diffusion-3-medium --model-path ./coreml-stable-diffusion-3-medium.mlmodelc",
+    "hf_repo": "argmaxinc/coreml-stable-diffusion-3-medium",
+    "release_date": "2024-06-07"
+  },
+  {
+    "id": "argmaxinc-coreml-stable-diffusion-3-medium-1024-t5",
+    "name": "Coreml Stable Diffusion 3 Medium 1024 T5",
+    "family": "argmaxinc",
+    "task": "image_gen",
+    "npu_use_case": "npu_image",
+    "framework": "coreml",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 723.0,
+    "memory_mb": 1590.6,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 423.0,
+    "quality_score": 62.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 62.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu argmaxinc-coreml-stable-diffusion-3-medium-1024-t5 --model-path ./coreml-stable-diffusion-3-medium-1024-t5.mlmodelc",
+    "hf_repo": "argmaxinc/coreml-stable-diffusion-3-medium-1024-t5",
+    "release_date": "2024-06-14"
+  },
+  {
+    "id": "argmaxinc-whisperkit-mlx",
+    "name": "Whisperkit Mlx",
+    "family": "argmaxinc",
+    "task": "speech_to_text",
+    "npu_use_case": "npu_speech",
+    "framework": "coreml",
+    "input_types": [
+      "audio"
+    ],
+    "size_mb": 77.0,
+    "memory_mb": 169.4,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 12.37,
+    "quality_score": 62.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 62.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu argmaxinc-whisperkit-mlx --model-path ./whisperkit-mlx.mlmodelc",
+    "hf_repo": "argmaxinc/whisperkit-mlx",
+    "release_date": "2024-06-28"
+  },
+  {
+    "id": "argmaxinc-mlx-flux-1-schnell",
+    "name": "Mlx Flux.1 Schnell",
+    "family": "argmaxinc",
+    "task": "image_gen",
+    "npu_use_case": "npu_image",
+    "framework": "coreml",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 760.0,
+    "memory_mb": 1672.0,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_GPU",
+    "ref_latency_ms_38tops": 560.0,
+    "quality_score": 69.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 69.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu argmaxinc-mlx-flux-1-schnell --model-path ./mlx-flux-1-schnell.mlmodelc",
+    "hf_repo": "argmaxinc/mlx-FLUX.1-schnell",
+    "release_date": "2024-08-02"
+  },
+  {
+    "id": "argmaxinc-448-whisper-base-en",
+    "name": "448 Whisper Base.En",
+    "family": "argmaxinc",
+    "task": "speech_to_text",
+    "npu_use_case": "npu_speech",
+    "framework": "coreml",
+    "input_types": [
+      "audio"
+    ],
+    "size_mb": 184.0,
+    "memory_mb": 404.8,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 7.24,
+    "quality_score": 75.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 75.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu argmaxinc-448-whisper-base-en --model-path ./448-whisper-base-en.mlmodelc",
+    "hf_repo": "argmaxinc/448-whisper-base.en",
+    "release_date": "2024-08-10"
+  },
+  {
+    "id": "argmaxinc-mlx-flux-1-schnell-4bit-quantized",
+    "name": "Mlx Flux.1 Schnell 4Bit Quantized",
+    "family": "argmaxinc",
+    "task": "image_gen",
+    "npu_use_case": "npu_image",
+    "framework": "coreml",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 643.0,
+    "memory_mb": 1414.6,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 1143.0,
+    "quality_score": 63.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 63.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu argmaxinc-mlx-flux-1-schnell-4bit-quantized --model-path ./mlx-flux-1-schnell-4bit-quantized.mlmodelc",
+    "hf_repo": "argmaxinc/mlx-FLUX.1-schnell-4bit-quantized",
+    "release_date": "2024-08-20"
+  },
+  {
+    "id": "argmaxinc-mlx-stable-diffusion-3-medium",
+    "name": "Mlx Stable Diffusion 3 Medium",
+    "family": "argmaxinc",
+    "task": "image_gen",
+    "npu_use_case": "npu_image",
+    "framework": "coreml",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 800.0,
+    "memory_mb": 1760.0,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_GPU",
+    "ref_latency_ms_38tops": 1200.0,
+    "quality_score": 73.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 73.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu argmaxinc-mlx-stable-diffusion-3-medium --model-path ./mlx-stable-diffusion-3-medium.mlmodelc",
+    "hf_repo": "argmaxinc/mlx-stable-diffusion-3-medium",
+    "release_date": "2024-08-27"
+  },
+  {
+    "id": "argmaxinc-mlx-flux-1-dev",
+    "name": "Mlx Flux.1 Dev",
+    "family": "argmaxinc",
+    "task": "image_gen",
+    "npu_use_case": "npu_image",
+    "framework": "coreml",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 388.0,
+    "memory_mb": 853.6,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 1288.0,
+    "quality_score": 69.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 69.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu argmaxinc-mlx-flux-1-dev --model-path ./mlx-flux-1-dev.mlmodelc",
+    "hf_repo": "argmaxinc/mlx-FLUX.1-dev",
+    "release_date": "2024-09-04"
+  },
+  {
+    "id": "argmaxinc-mlx-stable-diffusion-3-5-large",
+    "name": "Mlx Stable Diffusion 3.5 Large",
+    "family": "argmaxinc",
+    "task": "image_gen",
+    "npu_use_case": "npu_image",
+    "framework": "coreml",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 397.0,
+    "memory_mb": 873.4,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 597.0,
+    "quality_score": 73.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 73.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu argmaxinc-mlx-stable-diffusion-3-5-large --model-path ./mlx-stable-diffusion-3-5-large.mlmodelc",
+    "hf_repo": "argmaxinc/mlx-stable-diffusion-3.5-large",
+    "release_date": "2024-10-22"
+  },
+  {
+    "id": "argmaxinc-mlx-stable-diffusion-3-5-large-4bit-quantized",
+    "name": "Mlx Stable Diffusion 3.5 Large 4Bit Quantized",
+    "family": "argmaxinc",
+    "task": "image_gen",
+    "npu_use_case": "npu_image",
+    "framework": "coreml",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 523.0,
+    "memory_mb": 1150.6,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 923.0,
+    "quality_score": 78.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 78.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu argmaxinc-mlx-stable-diffusion-3-5-large-4bit-quantized --model-path ./mlx-stable-diffusion-3-5-large-4bit-quantized.mlmodelc",
+    "hf_repo": "argmaxinc/mlx-stable-diffusion-3.5-large-4bit-quantized",
+    "release_date": "2024-10-24"
+  },
+  {
+    "id": "argmaxinc-whisperkit-pro",
+    "name": "Whisperkit Pro",
+    "family": "argmaxinc",
+    "task": "speech_to_text",
+    "npu_use_case": "npu_speech",
+    "framework": "coreml",
+    "input_types": [
+      "audio"
+    ],
+    "size_mb": 166.0,
+    "memory_mb": 365.2,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 10.06,
+    "quality_score": 70.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 70.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu argmaxinc-whisperkit-pro --model-path ./whisperkit-pro.mlmodelc",
+    "hf_repo": "argmaxinc/whisperkit-pro",
+    "release_date": "2024-11-19"
+  },
+  {
+    "id": "argmaxinc-speakerkit-pro",
+    "name": "Speakerkit Pro",
+    "family": "argmaxinc",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "coreml",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 100.0,
+    "memory_mb": 220.0,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_GPU",
+    "ref_latency_ms_38tops": 6.0,
+    "quality_score": 67.0,
+    "use_case_scores": {
+      "npu_vision": 67.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu argmaxinc-speakerkit-pro --model-path ./speakerkit-pro.mlmodelc",
+    "hf_repo": "argmaxinc/speakerkit-pro",
+    "release_date": "2024-11-25"
+  },
+  {
+    "id": "argmaxinc-whisperkit-litert",
+    "name": "Whisperkit Litert",
+    "family": "argmaxinc",
+    "task": "speech_to_text",
+    "npu_use_case": "npu_speech",
+    "framework": "coreml",
+    "input_types": [
+      "audio"
+    ],
+    "size_mb": 113.0,
+    "memory_mb": 248.6,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 25.53,
+    "quality_score": 73.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 73.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu argmaxinc-whisperkit-litert --model-path ./whisperkit-litert.mlmodelc",
+    "hf_repo": "argmaxinc/whisperkit-litert",
+    "release_date": "2025-05-12"
+  },
+  {
+    "id": "argmaxinc-parakeetkit-pro",
+    "name": "Parakeetkit Pro",
+    "family": "argmaxinc",
+    "task": "speech_to_text",
+    "npu_use_case": "npu_speech",
+    "framework": "coreml",
+    "input_types": [
+      "audio"
+    ],
+    "size_mb": 127.0,
+    "memory_mb": 279.4,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 25.87,
+    "quality_score": 71.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 71.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu argmaxinc-parakeetkit-pro --model-path ./parakeetkit-pro.mlmodelc",
+    "hf_repo": "argmaxinc/parakeetkit-pro",
+    "release_date": "2025-05-26"
+  },
+  {
+    "id": "argmaxinc-parakeetkit-pro-experimental",
+    "name": "Parakeetkit Pro Experimental",
+    "family": "argmaxinc",
+    "task": "speech_to_text",
+    "npu_use_case": "npu_speech",
+    "framework": "coreml",
+    "input_types": [
+      "audio"
+    ],
+    "size_mb": 194.0,
+    "memory_mb": 426.8,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 17.54,
+    "quality_score": 63.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 63.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu argmaxinc-parakeetkit-pro-experimental --model-path ./parakeetkit-pro-experimental.mlmodelc",
+    "hf_repo": "argmaxinc/parakeetkit-pro-experimental",
+    "release_date": "2025-07-07"
+  },
+  {
+    "id": "argmaxinc-ctckit-pro",
+    "name": "Ctckit Pro",
+    "family": "argmaxinc",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "coreml",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 25.0,
+    "memory_mb": 55.0,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_GPU",
+    "ref_latency_ms_38tops": 7.05,
+    "quality_score": 70.0,
+    "use_case_scores": {
+      "npu_vision": 70.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu argmaxinc-ctckit-pro --model-path ./ctckit-pro.mlmodelc",
+    "hf_repo": "argmaxinc/ctckit-pro",
+    "release_date": "2025-10-06"
+  },
+  {
+    "id": "argmaxinc-parakeetkit-litert-pro",
+    "name": "Parakeetkit Litert Pro",
+    "family": "argmaxinc",
+    "task": "speech_to_text",
+    "npu_use_case": "npu_speech",
+    "framework": "coreml",
+    "input_types": [
+      "audio"
+    ],
+    "size_mb": 30.0,
+    "memory_mb": 66.0,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_GPU",
+    "ref_latency_ms_38tops": 9.9,
+    "quality_score": 67.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 67.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu argmaxinc-parakeetkit-litert-pro --model-path ./parakeetkit-litert-pro.mlmodelc",
+    "hf_repo": "argmaxinc/parakeetkit-litert-pro",
+    "release_date": "2025-11-13"
+  },
+  {
+    "id": "argmaxinc-swaca-test",
+    "name": "Swaca Test",
+    "family": "argmaxinc",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "coreml",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 144.0,
+    "memory_mb": 316.8,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 12.84,
+    "quality_score": 64.0,
+    "use_case_scores": {
+      "npu_vision": 64.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu argmaxinc-swaca-test --model-path ./swaca-test.mlmodelc",
+    "hf_repo": "argmaxinc/swaca-test",
+    "release_date": "2026-01-16"
+  },
+  {
+    "id": "argmaxinc-ttskit-coreml",
+    "name": "Ttskit Coreml",
+    "family": "argmaxinc",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "coreml",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 155.0,
+    "memory_mb": 341.0,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_GPU",
+    "ref_latency_ms_38tops": 3.95,
+    "quality_score": 72.0,
+    "use_case_scores": {
+      "npu_vision": 72.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu argmaxinc-ttskit-coreml --model-path ./ttskit-coreml.mlmodelc",
+    "hf_repo": "argmaxinc/ttskit-coreml",
+    "release_date": "2026-02-18"
+  },
+  {
+    "id": "argmaxinc-speakerkit-coreml",
+    "name": "Speakerkit Coreml",
+    "family": "argmaxinc",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "coreml",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 44.0,
+    "memory_mb": 96.8,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 8.04,
+    "quality_score": 71.0,
+    "use_case_scores": {
+      "npu_vision": 71.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu argmaxinc-speakerkit-coreml --model-path ./speakerkit-coreml.mlmodelc",
+    "hf_repo": "argmaxinc/speakerkit-coreml",
+    "release_date": "2026-03-11"
+  },
+  {
+    "id": "argmaxinc-qwenasrkit-pro",
+    "name": "Qwenasrkit Pro",
+    "family": "argmaxinc",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "coreml",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 171.0,
+    "memory_mb": 376.2,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 6.71,
+    "quality_score": 69.0,
+    "use_case_scores": {
+      "npu_vision": 69.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu argmaxinc-qwenasrkit-pro --model-path ./qwenasrkit-pro.mlmodelc",
+    "hf_repo": "argmaxinc/qwenasrkit-pro",
+    "release_date": "2026-07-07"
+  },
+  {
+    "id": "argmaxinc-asr-dflash-drafter-multilingual-6l-b5-1e-earlyteacher-",
+    "name": "Asr Dflash Drafter Multilingual 6L B5 1E Earlyteacher L15 Alldata",
+    "family": "argmaxinc",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "coreml",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 95.0,
+    "memory_mb": 209.0,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_GPU",
+    "ref_latency_ms_38tops": 6.55,
+    "quality_score": 78.0,
+    "use_case_scores": {
+      "npu_vision": 78.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu argmaxinc-asr-dflash-drafter-multilingual-6l-b5-1e-earlyteacher- --model-path ./asr-dflash-drafter-multilingual-6l-b5-1e-earlyteacher-l15-alldat.mlmodelc",
+    "hf_repo": "argmaxinc/asr-dflash-drafter-multilingual-6L-b5-1e-earlyteacher-L15-alldata",
+    "release_date": "2026-07-10"
+  },
+  {
+    "id": "argmaxinc-asr-dflash-drafter-multilingual-6l-b7-2e-earlyteacher-",
+    "name": "Asr Dflash Drafter Multilingual 6L B7 2E Earlyteacher L15 Alldata",
+    "family": "argmaxinc",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "coreml",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 116.0,
+    "memory_mb": 255.2,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 8.16,
+    "quality_score": 78.0,
+    "use_case_scores": {
+      "npu_vision": 78.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu argmaxinc-asr-dflash-drafter-multilingual-6l-b7-2e-earlyteacher- --model-path ./asr-dflash-drafter-multilingual-6l-b7-2e-earlyteacher-l15-alldat.mlmodelc",
+    "hf_repo": "argmaxinc/asr-dflash-drafter-multilingual-6L-b7-2e-earlyteacher-L15-alldata",
+    "release_date": "2026-07-13"
+  },
+  {
+    "id": "argmaxinc-ctckit-pro-internal",
+    "name": "Ctckit Pro Internal",
+    "family": "argmaxinc",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "coreml",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 37.0,
+    "memory_mb": 81.4,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 7.97,
+    "quality_score": 70.0,
+    "use_case_scores": {
+      "npu_vision": 70.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu argmaxinc-ctckit-pro-internal --model-path ./ctckit-pro-internal.mlmodelc",
+    "hf_repo": "argmaxinc/ctckit-pro-internal",
+    "release_date": "2026-09-01"
+  },
+  {
+    "id": "argmaxinc-coherekit-pro",
+    "name": "Coherekit Pro",
+    "family": "argmaxinc",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "coreml",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 195.0,
+    "memory_mb": 429.0,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_GPU",
+    "ref_latency_ms_38tops": 11.95,
+    "quality_score": 69.0,
+    "use_case_scores": {
+      "npu_vision": 69.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu argmaxinc-coherekit-pro --model-path ./coherekit-pro.mlmodelc",
+    "hf_repo": "argmaxinc/coherekit-pro",
+    "release_date": "2026-12-08"
+  },
+  {
+    "id": "fluidinference-d3-nano-coreml",
+    "name": "D3 Nano Coreml",
+    "family": "FluidInference",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "coreml",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 195.0,
+    "memory_mb": 429.0,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_GPU",
+    "ref_latency_ms_38tops": 11.75,
+    "quality_score": 69.0,
+    "use_case_scores": {
+      "npu_vision": 69.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu fluidinference-d3-nano-coreml --model-path ./d3-nano-coreml.mlmodelc",
+    "hf_repo": "FluidInference/d3-nano-coreml",
+    "release_date": "2026-10-11"
+  },
+  {
+    "id": "fluidinference-cohere-transcribe-2-0-nano-coreml",
+    "name": "Cohere Transcribe 2.0 Nano Coreml",
+    "family": "FluidInference",
+    "task": "speech_to_text",
+    "npu_use_case": "npu_speech",
+    "framework": "coreml",
+    "input_types": [
+      "audio"
+    ],
+    "size_mb": 144.0,
+    "memory_mb": 316.8,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 24.44,
+    "quality_score": 73.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 73.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu fluidinference-cohere-transcribe-2-0-nano-coreml --model-path ./cohere-transcribe-2-0-nano-coreml.mlmodelc",
+    "hf_repo": "FluidInference/cohere-transcribe-2.0-nano-coreml",
+    "release_date": "2026-12-07"
+  },
+  {
+    "id": "fluidinference-phi-4-mini-instruct-int4-ov-npu",
+    "name": "Phi 4 Mini Instruct Int4 Ov Npu",
+    "family": "FluidInference",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "coreml",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 90.0,
+    "memory_mb": 198.0,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_GPU",
+    "ref_latency_ms_38tops": 4.3,
+    "quality_score": 75.0,
+    "use_case_scores": {
+      "npu_vision": 75.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu fluidinference-phi-4-mini-instruct-int4-ov-npu --model-path ./phi-4-mini-instruct-int4-ov-npu.mlmodelc",
+    "hf_repo": "FluidInference/phi-4-mini-instruct-int4-ov-npu",
+    "release_date": "2025-04-26"
+  },
+  {
+    "id": "fluidinference-qwen2-5-7b-int4-npu-ov",
+    "name": "Qwen2.5 7B Int4 Npu Ov",
+    "family": "FluidInference",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "coreml",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 173.0,
+    "memory_mb": 380.6,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 11.93,
+    "quality_score": 64.0,
+    "use_case_scores": {
+      "npu_vision": 64.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu fluidinference-qwen2-5-7b-int4-npu-ov --model-path ./qwen2-5-7b-int4-npu-ov.mlmodelc",
+    "hf_repo": "FluidInference/qwen2.5-7b-int4-npu-ov",
+    "release_date": "2025-04-26"
+  },
+  {
+    "id": "fluidinference-qwen3-4b-fp16-npu-ov",
+    "name": "Qwen3 4B Fp16 Npu Ov",
+    "family": "FluidInference",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "coreml",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 83.0,
+    "memory_mb": 182.6,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 6.23,
+    "quality_score": 71.0,
+    "use_case_scores": {
+      "npu_vision": 71.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu fluidinference-qwen3-4b-fp16-npu-ov --model-path ./qwen3-4b-fp16-npu-ov.mlmodelc",
+    "hf_repo": "FluidInference/qwen3-4b-fp16-npu-ov",
+    "release_date": "2025-05-16"
+  },
+  {
+    "id": "fluidinference-qwen3-0-6b-int4-ov-npu",
+    "name": "Qwen3 0.6B Int4 Ov Npu",
+    "family": "FluidInference",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "coreml",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 193.0,
+    "memory_mb": 424.6,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 5.53,
+    "quality_score": 75.0,
+    "use_case_scores": {
+      "npu_vision": 75.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu fluidinference-qwen3-0-6b-int4-ov-npu --model-path ./qwen3-0-6b-int4-ov-npu.mlmodelc",
+    "hf_repo": "FluidInference/qwen3-0.6b-int4-ov-npu",
+    "release_date": "2025-06-16"
+  },
+  {
+    "id": "fluidinference-qwen3-8b-int4-ov-npu",
+    "name": "Qwen3 8B Int4 Ov Npu",
+    "family": "FluidInference",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "coreml",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 157.0,
+    "memory_mb": 345.4,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 6.37,
+    "quality_score": 62.0,
+    "use_case_scores": {
+      "npu_vision": 62.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu fluidinference-qwen3-8b-int4-ov-npu --model-path ./qwen3-8b-int4-ov-npu.mlmodelc",
+    "hf_repo": "FluidInference/qwen3-8b-int4-ov-npu",
+    "release_date": "2025-06-16"
+  },
+  {
+    "id": "fluidinference-qwen3-1-7b-int4-ov-npu",
+    "name": "Qwen3 1.7B Int4 Ov Npu",
+    "family": "FluidInference",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "coreml",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 95.0,
+    "memory_mb": 209.0,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_GPU",
+    "ref_latency_ms_38tops": 3.75,
+    "quality_score": 64.0,
+    "use_case_scores": {
+      "npu_vision": 64.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu fluidinference-qwen3-1-7b-int4-ov-npu --model-path ./qwen3-1-7b-int4-ov-npu.mlmodelc",
+    "hf_repo": "FluidInference/qwen3-1.7b-int4-ov-npu",
+    "release_date": "2025-06-16"
+  },
+  {
+    "id": "fluidinference-qwen3-4b-int4-ov-npu",
+    "name": "Qwen3 4B Int4 Ov Npu",
+    "family": "FluidInference",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "coreml",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 54.0,
+    "memory_mb": 118.8,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 8.34,
+    "quality_score": 66.0,
+    "use_case_scores": {
+      "npu_vision": 66.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu fluidinference-qwen3-4b-int4-ov-npu --model-path ./qwen3-4b-int4-ov-npu.mlmodelc",
+    "hf_repo": "FluidInference/qwen3-4b-int4-ov-npu",
+    "release_date": "2025-06-16"
+  },
+  {
+    "id": "fluidinference-speaker-diarization-coreml",
+    "name": "Speaker Diarization Coreml",
+    "family": "FluidInference",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "coreml",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 47.0,
+    "memory_mb": 103.4,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 3.87,
+    "quality_score": 65.0,
+    "use_case_scores": {
+      "npu_vision": 65.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu fluidinference-speaker-diarization-coreml --model-path ./speaker-diarization-coreml.mlmodelc",
+    "hf_repo": "FluidInference/speaker-diarization-coreml",
+    "release_date": "2025-06-24"
+  },
+  {
+    "id": "fluidinference-phi-4-mini-instruct-fp16-ov-npu",
+    "name": "Phi 4 Mini Instruct Fp16 Ov Npu",
+    "family": "FluidInference",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "coreml",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 168.0,
+    "memory_mb": 369.6,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 12.08,
+    "quality_score": 72.0,
+    "use_case_scores": {
+      "npu_vision": 72.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu fluidinference-phi-4-mini-instruct-fp16-ov-npu --model-path ./phi-4-mini-instruct-fp16-ov-npu.mlmodelc",
+    "hf_repo": "FluidInference/phi-4-mini-instruct-fp16-ov-npu",
+    "release_date": "2025-06-26"
+  },
+  {
+    "id": "fluidinference-silero-vad-coreml",
+    "name": "Silero Vad Coreml",
+    "family": "FluidInference",
+    "task": "speech_to_text",
+    "npu_use_case": "npu_speech",
+    "framework": "coreml",
+    "input_types": [
+      "audio"
+    ],
+    "size_mb": 158.0,
+    "memory_mb": 347.6,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 13.18,
+    "quality_score": 76.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 76.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu fluidinference-silero-vad-coreml --model-path ./silero-vad-coreml.mlmodelc",
+    "hf_repo": "FluidInference/silero-vad-coreml",
+    "release_date": "2025-07-07"
+  },
+  {
+    "id": "fluidinference-whisper-tiny-int4-ov-npu",
+    "name": "Whisper Tiny Int4 Ov Npu",
+    "family": "FluidInference",
+    "task": "speech_to_text",
+    "npu_use_case": "npu_speech",
+    "framework": "coreml",
+    "input_types": [
+      "audio"
+    ],
+    "size_mb": 110.0,
+    "memory_mb": 242.0,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_GPU",
+    "ref_latency_ms_38tops": 18.7,
+    "quality_score": 75.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 75.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu fluidinference-whisper-tiny-int4-ov-npu --model-path ./whisper-tiny-int4-ov-npu.mlmodelc",
+    "hf_repo": "FluidInference/whisper-tiny-int4-ov-npu",
+    "release_date": "2025-07-09"
+  },
+  {
+    "id": "fluidinference-parakeet-tdt-0-6b-v2-coreml",
+    "name": "Parakeet Tdt 0.6B V2 Coreml",
+    "family": "FluidInference",
+    "task": "speech_to_text",
+    "npu_use_case": "npu_speech",
+    "framework": "coreml",
+    "input_types": [
+      "audio"
+    ],
+    "size_mb": 74.0,
+    "memory_mb": 162.8,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 23.54,
+    "quality_score": 62.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 62.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu fluidinference-parakeet-tdt-0-6b-v2-coreml --model-path ./parakeet-tdt-0-6b-v2-coreml.mlmodelc",
+    "hf_repo": "FluidInference/parakeet-tdt-0.6b-v2-coreml",
+    "release_date": "2025-07-13"
+  },
+  {
+    "id": "fluidinference-parakeet-tdt-0-6b-v2-ov",
+    "name": "Parakeet Tdt 0.6B V2 Ov",
+    "family": "FluidInference",
+    "task": "speech_to_text",
+    "npu_use_case": "npu_speech",
+    "framework": "coreml",
+    "input_types": [
+      "audio"
+    ],
+    "size_mb": 48.0,
+    "memory_mb": 105.6,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 10.88,
+    "quality_score": 77.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 77.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu fluidinference-parakeet-tdt-0-6b-v2-ov --model-path ./parakeet-tdt-0-6b-v2-ov.mlmodelc",
+    "hf_repo": "FluidInference/parakeet-tdt-0.6b-v2-ov",
+    "release_date": "2025-07-22"
+  },
+  {
+    "id": "fluidinference-speaker-diarization-ov",
+    "name": "Speaker Diarization Ov",
+    "family": "FluidInference",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "coreml",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 29.0,
+    "memory_mb": 63.8,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 9.29,
+    "quality_score": 74.0,
+    "use_case_scores": {
+      "npu_vision": 74.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu fluidinference-speaker-diarization-ov --model-path ./speaker-diarization-ov.mlmodelc",
+    "hf_repo": "FluidInference/speaker-diarization-ov",
+    "release_date": "2025-07-22"
+  },
+  {
+    "id": "fluidinference-whisper-tiny-int4-ov",
+    "name": "Whisper Tiny Int4 Ov",
+    "family": "FluidInference",
+    "task": "speech_to_text",
+    "npu_use_case": "npu_speech",
+    "framework": "coreml",
+    "input_types": [
+      "audio"
+    ],
+    "size_mb": 185.0,
+    "memory_mb": 407.0,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_GPU",
+    "ref_latency_ms_38tops": 18.25,
+    "quality_score": 78.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 78.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu fluidinference-whisper-tiny-int4-ov --model-path ./whisper-tiny-int4-ov.mlmodelc",
+    "hf_repo": "FluidInference/whisper-tiny-int4-ov",
+    "release_date": "2025-07-29"
+  },
+  {
+    "id": "fluidinference-whisper-large-v3-turbo-fp16-ov-npu",
+    "name": "Whisper Large V3 Turbo Fp16 Ov Npu",
+    "family": "FluidInference",
+    "task": "speech_to_text",
+    "npu_use_case": "npu_speech",
+    "framework": "coreml",
+    "input_types": [
+      "audio"
+    ],
+    "size_mb": 118.0,
+    "memory_mb": 259.6,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 8.98,
+    "quality_score": 75.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 75.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu fluidinference-whisper-large-v3-turbo-fp16-ov-npu --model-path ./whisper-large-v3-turbo-fp16-ov-npu.mlmodelc",
+    "hf_repo": "FluidInference/whisper-large-v3-turbo-fp16-ov-npu",
+    "release_date": "2025-07-29"
+  },
+  {
+    "id": "fluidinference-whisper-large-v3-turbo-int8-ov-npu",
+    "name": "Whisper Large V3 Turbo Int8 Ov Npu",
+    "family": "FluidInference",
+    "task": "speech_to_text",
+    "npu_use_case": "npu_speech",
+    "framework": "coreml",
+    "input_types": [
+      "audio"
+    ],
+    "size_mb": 117.0,
+    "memory_mb": 257.4,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 10.17,
+    "quality_score": 70.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 70.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu fluidinference-whisper-large-v3-turbo-int8-ov-npu --model-path ./whisper-large-v3-turbo-int8-ov-npu.mlmodelc",
+    "hf_repo": "FluidInference/whisper-large-v3-turbo-int8-ov-npu",
+    "release_date": "2025-07-29"
+  },
+  {
+    "id": "fluidinference-whisper-large-v3-turbo-int4-ov-npu",
+    "name": "Whisper Large V3 Turbo Int4 Ov Npu",
+    "family": "FluidInference",
+    "task": "speech_to_text",
+    "npu_use_case": "npu_speech",
+    "framework": "coreml",
+    "input_types": [
+      "audio"
+    ],
+    "size_mb": 93.0,
+    "memory_mb": 204.6,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 18.93,
+    "quality_score": 75.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 75.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu fluidinference-whisper-large-v3-turbo-int4-ov-npu --model-path ./whisper-large-v3-turbo-int4-ov-npu.mlmodelc",
+    "hf_repo": "FluidInference/whisper-large-v3-turbo-int4-ov-npu",
+    "release_date": "2025-07-29"
+  },
+  {
+    "id": "fluidinference-qwen3-8b-int4-ov",
+    "name": "Qwen3 8B Int4 Ov",
+    "family": "FluidInference",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "coreml",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 89.0,
+    "memory_mb": 195.8,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 9.49,
+    "quality_score": 75.0,
+    "use_case_scores": {
+      "npu_vision": 75.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu fluidinference-qwen3-8b-int4-ov --model-path ./qwen3-8b-int4-ov.mlmodelc",
+    "hf_repo": "FluidInference/Qwen3-8B-int4-ov",
+    "release_date": "2025-08-07"
+  },
+  {
+    "id": "fluidinference-qwen3-1-7b-fp16-ov",
+    "name": "Qwen3 1.7B Fp16 Ov",
+    "family": "FluidInference",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "coreml",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 115.0,
+    "memory_mb": 253.0,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_GPU",
+    "ref_latency_ms_38tops": 10.75,
+    "quality_score": 66.0,
+    "use_case_scores": {
+      "npu_vision": 66.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu fluidinference-qwen3-1-7b-fp16-ov --model-path ./qwen3-1-7b-fp16-ov.mlmodelc",
+    "hf_repo": "FluidInference/Qwen3-1.7B-fp16-ov",
+    "release_date": "2025-08-11"
+  },
+  {
+    "id": "fluidinference-qwen3-4b-fp16-ov",
+    "name": "Qwen3 4B Fp16 Ov",
+    "family": "FluidInference",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "coreml",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 77.0,
+    "memory_mb": 169.4,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 11.57,
+    "quality_score": 69.0,
+    "use_case_scores": {
+      "npu_vision": 69.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu fluidinference-qwen3-4b-fp16-ov --model-path ./qwen3-4b-fp16-ov.mlmodelc",
+    "hf_repo": "FluidInference/Qwen3-4B-fp16-ov",
+    "release_date": "2025-08-12"
+  },
+  {
+    "id": "fluidinference-qwen3-4b-int8-ov",
+    "name": "Qwen3 4B Int8 Ov",
+    "family": "FluidInference",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "coreml",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 57.0,
+    "memory_mb": 125.4,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 10.77,
+    "quality_score": 62.0,
+    "use_case_scores": {
+      "npu_vision": 62.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu fluidinference-qwen3-4b-int8-ov --model-path ./qwen3-4b-int8-ov.mlmodelc",
+    "hf_repo": "FluidInference/Qwen3-4B-int8-ov",
+    "release_date": "2025-08-12"
+  },
+  {
+    "id": "fluidinference-qwen3-8b-int8-ov",
+    "name": "Qwen3 8B Int8 Ov",
+    "family": "FluidInference",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "coreml",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 108.0,
+    "memory_mb": 237.6,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 7.88,
+    "quality_score": 67.0,
+    "use_case_scores": {
+      "npu_vision": 67.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu fluidinference-qwen3-8b-int8-ov --model-path ./qwen3-8b-int8-ov.mlmodelc",
+    "hf_repo": "FluidInference/Qwen3-8B-int8-ov",
+    "release_date": "2025-08-12"
+  },
+  {
+    "id": "fluidinference-parakeet-tdt-0-6b-v3-coreml",
+    "name": "Parakeet Tdt 0.6B V3 Coreml",
+    "family": "FluidInference",
+    "task": "speech_to_text",
+    "npu_use_case": "npu_speech",
+    "framework": "coreml",
+    "input_types": [
+      "audio"
+    ],
+    "size_mb": 125.0,
+    "memory_mb": 275.0,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_GPU",
+    "ref_latency_ms_38tops": 18.65,
+    "quality_score": 77.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 77.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu fluidinference-parakeet-tdt-0-6b-v3-coreml --model-path ./parakeet-tdt-0-6b-v3-coreml.mlmodelc",
+    "hf_repo": "FluidInference/parakeet-tdt-0.6b-v3-coreml",
+    "release_date": "2025-08-17"
+  },
+  {
+    "id": "fluidinference-whisper-large-v3-turbo-qnn",
+    "name": "Whisper Large V3 Turbo Qnn",
+    "family": "FluidInference",
+    "task": "speech_to_text",
+    "npu_use_case": "npu_speech",
+    "framework": "coreml",
+    "input_types": [
+      "audio"
+    ],
+    "size_mb": 99.0,
+    "memory_mb": 217.8,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 21.19,
+    "quality_score": 67.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 67.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu fluidinference-whisper-large-v3-turbo-qnn --model-path ./whisper-large-v3-turbo-qnn.mlmodelc",
+    "hf_repo": "FluidInference/whisper-large-v3-turbo-qnn",
+    "release_date": "2025-08-20"
+  },
+  {
+    "id": "fluidinference-kokoro-82m-coreml",
+    "name": "Kokoro 82M Coreml",
+    "family": "FluidInference",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "coreml",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 174.0,
+    "memory_mb": 382.8,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 9.94,
+    "quality_score": 77.0,
+    "use_case_scores": {
+      "npu_vision": 77.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu fluidinference-kokoro-82m-coreml --model-path ./kokoro-82m-coreml.mlmodelc",
+    "hf_repo": "FluidInference/kokoro-82m-coreml",
+    "release_date": "2025-09-08"
+  },
+  {
+    "id": "fluidinference-parakeet-tdt-0-6b-v3-ov",
+    "name": "Parakeet Tdt 0.6B V3 Ov",
+    "family": "FluidInference",
+    "task": "speech_to_text",
+    "npu_use_case": "npu_speech",
+    "framework": "coreml",
+    "input_types": [
+      "audio"
+    ],
+    "size_mb": 82.0,
+    "memory_mb": 180.4,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 12.42,
+    "quality_score": 65.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 65.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu fluidinference-parakeet-tdt-0-6b-v3-ov --model-path ./parakeet-tdt-0-6b-v3-ov.mlmodelc",
+    "hf_repo": "FluidInference/parakeet-tdt-0.6b-v3-ov",
+    "release_date": "2025-10-29"
+  },
+  {
+    "id": "fluidinference-parakeet-ctc-110m-coreml",
+    "name": "Parakeet Ctc 110M Coreml",
+    "family": "FluidInference",
+    "task": "speech_to_text",
+    "npu_use_case": "npu_speech",
+    "framework": "coreml",
+    "input_types": [
+      "audio"
+    ],
+    "size_mb": 144.0,
+    "memory_mb": 316.8,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 13.84,
+    "quality_score": 74.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 74.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu fluidinference-parakeet-ctc-110m-coreml --model-path ./parakeet-ctc-110m-coreml.mlmodelc",
+    "hf_repo": "FluidInference/parakeet-ctc-110m-coreml",
+    "release_date": "2025-11-19"
+  },
+  {
+    "id": "fluidinference-parakeet-ctc-0-6b-coreml",
+    "name": "Parakeet Ctc 0.6B Coreml",
+    "family": "FluidInference",
+    "task": "speech_to_text",
+    "npu_use_case": "npu_speech",
+    "framework": "coreml",
+    "input_types": [
+      "audio"
+    ],
+    "size_mb": 58.0,
+    "memory_mb": 127.6,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 9.38,
+    "quality_score": 65.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 65.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu fluidinference-parakeet-ctc-0-6b-coreml --model-path ./parakeet-ctc-0-6b-coreml.mlmodelc",
+    "hf_repo": "FluidInference/parakeet-ctc-0.6b-coreml",
+    "release_date": "2025-11-24"
+  },
+  {
+    "id": "fluidinference-parakeet-realtime-eou-120m-coreml",
+    "name": "Parakeet Realtime Eou 120M Coreml",
+    "family": "FluidInference",
+    "task": "speech_to_text",
+    "npu_use_case": "npu_speech",
+    "framework": "coreml",
+    "input_types": [
+      "audio"
+    ],
+    "size_mb": 148.0,
+    "memory_mb": 325.6,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 14.88,
+    "quality_score": 77.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 77.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu fluidinference-parakeet-realtime-eou-120m-coreml --model-path ./parakeet-realtime-eou-120m-coreml.mlmodelc",
+    "hf_repo": "FluidInference/parakeet-realtime-eou-120m-coreml",
+    "release_date": "2025-11-27"
+  },
+  {
+    "id": "openvino-qwen4-35b-a3b-int4-ov",
+    "name": "Qwen4 35B A3B Int4 Ov",
+    "family": "OpenVINO",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "openvino",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 119.0,
+    "memory_mb": 261.8,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 10.39,
+    "quality_score": 65.0,
+    "use_case_scores": {
+      "npu_vision": 65.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu openvino-qwen4-35b-a3b-int4-ov --model-path ./qwen4-35b-a3b-int4-ov.xml",
+    "hf_repo": "OpenVINO/Qwen4-35B-A3B-int4-ov",
+    "release_date": "2026-12-04"
+  },
+  {
+    "id": "openvino-lcm-dreamshaper-v7-fp16-ov",
+    "name": "Lcm Dreamshaper V7 Fp16 Ov",
+    "family": "OpenVINO",
+    "task": "image_gen",
+    "npu_use_case": "npu_image",
+    "framework": "openvino",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 636.0,
+    "memory_mb": 1399.2,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 636.0,
+    "quality_score": 66.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 66.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu openvino-lcm-dreamshaper-v7-fp16-ov --model-path ./lcm-dreamshaper-v7-fp16-ov.xml",
+    "hf_repo": "OpenVINO/LCM_Dreamshaper_v7-fp16-ov",
+    "release_date": "2024-05-22"
+  },
+  {
+    "id": "openvino-qwen3-8b-int4-cw-ov",
+    "name": "Qwen3 8B Int4 Cw Ov",
+    "family": "OpenVINO",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "openvino",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 38.0,
+    "memory_mb": 83.6,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 9.78,
+    "quality_score": 69.0,
+    "use_case_scores": {
+      "npu_vision": 69.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu openvino-qwen3-8b-int4-cw-ov --model-path ./qwen3-8b-int4-cw-ov.xml",
+    "hf_repo": "OpenVINO/Qwen3-8B-int4-cw-ov",
+    "release_date": "2025-07-09"
+  },
+  {
+    "id": "openvino-gemma-4-31b-it-int4-ov",
+    "name": "Gemma 4 31B It Int4 Ov",
+    "family": "OpenVINO",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "openvino",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 59.0,
+    "memory_mb": 129.8,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 11.99,
+    "quality_score": 62.0,
+    "use_case_scores": {
+      "npu_vision": 62.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu openvino-gemma-4-31b-it-int4-ov --model-path ./gemma-4-31b-it-int4-ov.xml",
+    "hf_repo": "OpenVINO/gemma-4-31B-it-int4-ov",
+    "release_date": "2026-04-20"
+  },
+  {
+    "id": "openvino-gemma-4-26b-a4b-it-int4-ov",
+    "name": "Gemma 4 26B A4B It Int4 Ov",
+    "family": "OpenVINO",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "openvino",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 46.0,
+    "memory_mb": 101.2,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 6.86,
+    "quality_score": 70.0,
+    "use_case_scores": {
+      "npu_vision": 70.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu openvino-gemma-4-26b-a4b-it-int4-ov --model-path ./gemma-4-26b-a4b-it-int4-ov.xml",
+    "hf_repo": "OpenVINO/gemma-4-26b-a4b-it-int4-ov",
+    "release_date": "2026-05-22"
+  },
+  {
+    "id": "openvino-qwen3-8-27b-int4-ov",
+    "name": "Qwen3.8 27B Int4 Ov",
+    "family": "OpenVINO",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "openvino",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 78.0,
+    "memory_mb": 171.6,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 3.18,
+    "quality_score": 62.0,
+    "use_case_scores": {
+      "npu_vision": 62.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu openvino-qwen3-8-27b-int4-ov --model-path ./qwen3-8-27b-int4-ov.xml",
+    "hf_repo": "OpenVINO/Qwen3.8-27B-int4-ov",
+    "release_date": "2026-08-14"
+  },
+  {
+    "id": "openvino-gemma-4-12b-it-int4-ov",
+    "name": "Gemma 4 12B It Int4 Ov",
+    "family": "OpenVINO",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "openvino",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 47.0,
+    "memory_mb": 103.4,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 9.47,
+    "quality_score": 74.0,
+    "use_case_scores": {
+      "npu_vision": 74.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu openvino-gemma-4-12b-it-int4-ov --model-path ./gemma-4-12b-it-int4-ov.xml",
+    "hf_repo": "OpenVINO/gemma-4-12B-it-int4-ov",
+    "release_date": "2026-10-30"
+  },
+  {
+    "id": "openvino-fgclip2-so400m-multilingual-int8-ov",
+    "name": "Fgclip2 So400M Multilingual Int8 Ov",
+    "family": "OpenVINO",
+    "task": "embedding",
+    "npu_use_case": "npu_embed",
+    "framework": "openvino",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 168.0,
+    "memory_mb": 369.6,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 4.68,
+    "quality_score": 73.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 73.0
+    },
+    "example_command": "npulab bench-npu openvino-fgclip2-so400m-multilingual-int8-ov --model-path ./fgclip2-so400m-multilingual-int8-ov.xml",
+    "hf_repo": "OpenVINO/fgclip2-so400m-multilingual-int8-ov",
+    "release_date": "2026-12-10"
+  },
+  {
+    "id": "openvino-bert-base-uncased-sst2-unstructured80-int8-ov",
+    "name": "Bert Base Uncased Sst2 Unstructured80 Int8 Ov",
+    "family": "OpenVINO",
+    "task": "embedding",
+    "npu_use_case": "npu_embed",
+    "framework": "openvino",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 117.0,
+    "memory_mb": 257.4,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 11.37,
+    "quality_score": 65.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 65.0
+    },
+    "example_command": "npulab bench-npu openvino-bert-base-uncased-sst2-unstructured80-int8-ov --model-path ./bert-base-uncased-sst2-unstructured80-int8-ov.xml",
+    "hf_repo": "OpenVINO/bert-base-uncased-sst2-unstructured80-int8-ov",
+    "release_date": "2023-03-06"
+  },
+  {
+    "id": "openvino-mixtral-8x7b-instruct-v0-1-int4-ov",
+    "name": "Mixtral 8X7B Instruct V0.1 Int4 Ov",
+    "family": "OpenVINO",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "openvino",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 67.0,
+    "memory_mb": 147.4,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 10.47,
+    "quality_score": 65.0,
+    "use_case_scores": {
+      "npu_vision": 65.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu openvino-mixtral-8x7b-instruct-v0-1-int4-ov --model-path ./mixtral-8x7b-instruct-v0-1-int4-ov.xml",
+    "hf_repo": "OpenVINO/mixtral-8x7b-instruct-v0.1-int4-ov",
+    "release_date": "2024-04-01"
+  },
+  {
+    "id": "openvino-phi-2-int8-ov",
+    "name": "Phi 2 Int8 Ov",
+    "family": "OpenVINO",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "openvino",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 94.0,
+    "memory_mb": 206.8,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 9.74,
+    "quality_score": 66.0,
+    "use_case_scores": {
+      "npu_vision": 66.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu openvino-phi-2-int8-ov --model-path ./phi-2-int8-ov.xml",
+    "hf_repo": "OpenVINO/phi-2-int8-ov",
+    "release_date": "2024-04-30"
+  },
+  {
+    "id": "openvino-phi-2-fp16-ov",
+    "name": "Phi 2 Fp16 Ov",
+    "family": "OpenVINO",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "openvino",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 82.0,
+    "memory_mb": 180.4,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 4.22,
+    "quality_score": 68.0,
+    "use_case_scores": {
+      "npu_vision": 68.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu openvino-phi-2-fp16-ov --model-path ./phi-2-fp16-ov.xml",
+    "hf_repo": "OpenVINO/phi-2-fp16-ov",
+    "release_date": "2024-04-30"
+  },
+  {
+    "id": "openvino-mistral-7b-instruct-v0-1-fp16-ov",
+    "name": "Mistral 7B Instruct V0.1 Fp16 Ov",
+    "family": "OpenVINO",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "openvino",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 162.0,
+    "memory_mb": 356.4,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 9.62,
+    "quality_score": 65.0,
+    "use_case_scores": {
+      "npu_vision": 65.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu openvino-mistral-7b-instruct-v0-1-fp16-ov --model-path ./mistral-7b-instruct-v0-1-fp16-ov.xml",
+    "hf_repo": "OpenVINO/mistral-7b-instruct-v0.1-fp16-ov",
+    "release_date": "2024-05-03"
+  },
+  {
+    "id": "openvino-mistral-7b-instruct-v0-1-int4-ov",
+    "name": "Mistral 7B Instruct V0.1 Int4 Ov",
+    "family": "OpenVINO",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "openvino",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 156.0,
+    "memory_mb": 343.2,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 8.76,
+    "quality_score": 72.0,
+    "use_case_scores": {
+      "npu_vision": 72.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu openvino-mistral-7b-instruct-v0-1-int4-ov --model-path ./mistral-7b-instruct-v0-1-int4-ov.xml",
+    "hf_repo": "OpenVINO/mistral-7b-instruct-v0.1-int4-ov",
+    "release_date": "2024-05-03"
+  },
+  {
+    "id": "openvino-codegen25-7b-multi-fp16-ov",
+    "name": "Codegen25 7B Multi Fp16 Ov",
+    "family": "OpenVINO",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "openvino",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 186.0,
+    "memory_mb": 409.2,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 12.26,
+    "quality_score": 78.0,
+    "use_case_scores": {
+      "npu_vision": 78.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu openvino-codegen25-7b-multi-fp16-ov --model-path ./codegen25-7b-multi-fp16-ov.xml",
+    "hf_repo": "OpenVINO/codegen25-7b-multi-fp16-ov",
+    "release_date": "2024-05-03"
+  },
+  {
+    "id": "openvino-zephyr-7b-beta-int4-ov",
+    "name": "Zephyr 7B Beta Int4 Ov",
+    "family": "OpenVINO",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "openvino",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 79.0,
+    "memory_mb": 173.8,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 10.99,
+    "quality_score": 77.0,
+    "use_case_scores": {
+      "npu_vision": 77.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu openvino-zephyr-7b-beta-int4-ov --model-path ./zephyr-7b-beta-int4-ov.xml",
+    "hf_repo": "OpenVINO/zephyr-7b-beta-int4-ov",
+    "release_date": "2024-05-08"
+  },
+  {
+    "id": "openvino-zephyr-7b-beta-int8-ov",
+    "name": "Zephyr 7B Beta Int8 Ov",
+    "family": "OpenVINO",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "openvino",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 184.0,
+    "memory_mb": 404.8,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 10.84,
+    "quality_score": 78.0,
+    "use_case_scores": {
+      "npu_vision": 78.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu openvino-zephyr-7b-beta-int8-ov --model-path ./zephyr-7b-beta-int8-ov.xml",
+    "hf_repo": "OpenVINO/zephyr-7b-beta-int8-ov",
+    "release_date": "2024-05-08"
+  },
+  {
+    "id": "openvino-dolly-v2-3b-fp16-ov",
+    "name": "Dolly V2 3B Fp16 Ov",
+    "family": "OpenVINO",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "openvino",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 37.0,
+    "memory_mb": 81.4,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 10.97,
+    "quality_score": 72.0,
+    "use_case_scores": {
+      "npu_vision": 72.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu openvino-dolly-v2-3b-fp16-ov --model-path ./dolly-v2-3b-fp16-ov.xml",
+    "hf_repo": "OpenVINO/dolly-v2-3b-fp16-ov",
+    "release_date": "2024-05-08"
+  },
+  {
+    "id": "openvino-dolly-v2-3b-int8-ov",
+    "name": "Dolly V2 3B Int8 Ov",
+    "family": "OpenVINO",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "openvino",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 69.0,
+    "memory_mb": 151.8,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 10.09,
+    "quality_score": 65.0,
+    "use_case_scores": {
+      "npu_vision": 65.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu openvino-dolly-v2-3b-int8-ov --model-path ./dolly-v2-3b-int8-ov.xml",
+    "hf_repo": "OpenVINO/dolly-v2-3b-int8-ov",
+    "release_date": "2024-05-08"
+  },
+  {
+    "id": "openvino-dolly-v2-3b-int4-ov",
+    "name": "Dolly V2 3B Int4 Ov",
+    "family": "OpenVINO",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "openvino",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 52.0,
+    "memory_mb": 114.4,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 7.12,
+    "quality_score": 74.0,
+    "use_case_scores": {
+      "npu_vision": 74.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu openvino-dolly-v2-3b-int4-ov --model-path ./dolly-v2-3b-int4-ov.xml",
+    "hf_repo": "OpenVINO/dolly-v2-3b-int4-ov",
+    "release_date": "2024-05-08"
+  },
+  {
+    "id": "openvino-zephyr-7b-beta-fp16-ov",
+    "name": "Zephyr 7B Beta Fp16 Ov",
+    "family": "OpenVINO",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "openvino",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 153.0,
+    "memory_mb": 336.6,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 7.33,
+    "quality_score": 67.0,
+    "use_case_scores": {
+      "npu_vision": 67.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu openvino-zephyr-7b-beta-fp16-ov --model-path ./zephyr-7b-beta-fp16-ov.xml",
+    "hf_repo": "OpenVINO/zephyr-7b-beta-fp16-ov",
+    "release_date": "2024-05-09"
+  },
+  {
+    "id": "openvino-mixtral-8x7b-instruct-v0-1-int8-ov",
+    "name": "Mixtral 8X7B Instruct V0.1 Int8 Ov",
+    "family": "OpenVINO",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "openvino",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 20.0,
+    "memory_mb": 44.0,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 6.2,
+    "quality_score": 70.0,
+    "use_case_scores": {
+      "npu_vision": 70.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu openvino-mixtral-8x7b-instruct-v0-1-int8-ov --model-path ./mixtral-8x7b-instruct-v0-1-int8-ov.xml",
+    "hf_repo": "OpenVINO/Mixtral-8x7B-Instruct-v0.1-int8-ov",
+    "release_date": "2024-05-09"
+  },
+  {
+    "id": "openvino-neural-chat-7b-v3-3-fp16-ov",
+    "name": "Neural Chat 7B V3 3 Fp16 Ov",
+    "family": "OpenVINO",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "openvino",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 175.0,
+    "memory_mb": 385.0,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 11.75,
+    "quality_score": 74.0,
+    "use_case_scores": {
+      "npu_vision": 74.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu openvino-neural-chat-7b-v3-3-fp16-ov --model-path ./neural-chat-7b-v3-3-fp16-ov.xml",
+    "hf_repo": "OpenVINO/neural-chat-7b-v3-3-fp16-ov",
+    "release_date": "2024-05-10"
+  },
+  {
+    "id": "openvino-neural-chat-7b-v3-3-int8-ov",
+    "name": "Neural Chat 7B V3 3 Int8 Ov",
+    "family": "OpenVINO",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "openvino",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 69.0,
+    "memory_mb": 151.8,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 10.49,
+    "quality_score": 73.0,
+    "use_case_scores": {
+      "npu_vision": 73.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu openvino-neural-chat-7b-v3-3-int8-ov --model-path ./neural-chat-7b-v3-3-int8-ov.xml",
+    "hf_repo": "OpenVINO/neural-chat-7b-v3-3-int8-ov",
+    "release_date": "2024-05-10"
+  },
+  {
+    "id": "openvino-lcm-dreamshaper-v7-int8-ov",
+    "name": "Lcm Dreamshaper V7 Int8 Ov",
+    "family": "OpenVINO",
+    "task": "image_gen",
+    "npu_use_case": "npu_image",
+    "framework": "openvino",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 520.0,
+    "memory_mb": 1144.0,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 1220.0,
+    "quality_score": 64.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 64.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu openvino-lcm-dreamshaper-v7-int8-ov --model-path ./lcm-dreamshaper-v7-int8-ov.xml",
+    "hf_repo": "OpenVINO/LCM_Dreamshaper_v7-int8-ov",
+    "release_date": "2024-05-22"
+  },
+  {
+    "id": "openvino-tinyllama-1-1b-chat-v1-0-fp16-ov",
+    "name": "Tinyllama 1.1B Chat V1.0 Fp16 Ov",
+    "family": "OpenVINO",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "openvino",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 65.0,
+    "memory_mb": 143.0,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 11.65,
+    "quality_score": 74.0,
+    "use_case_scores": {
+      "npu_vision": 74.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu openvino-tinyllama-1-1b-chat-v1-0-fp16-ov --model-path ./tinyllama-1-1b-chat-v1-0-fp16-ov.xml",
+    "hf_repo": "OpenVINO/TinyLlama-1.1B-Chat-v1.0-fp16-ov",
+    "release_date": "2024-06-10"
+  },
+  {
+    "id": "openvino-tinyllama-1-1b-chat-v1-0-int4-ov",
+    "name": "Tinyllama 1.1B Chat V1.0 Int4 Ov",
+    "family": "OpenVINO",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "openvino",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 56.0,
+    "memory_mb": 123.2,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 11.76,
+    "quality_score": 71.0,
+    "use_case_scores": {
+      "npu_vision": 71.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu openvino-tinyllama-1-1b-chat-v1-0-int4-ov --model-path ./tinyllama-1-1b-chat-v1-0-int4-ov.xml",
+    "hf_repo": "OpenVINO/TinyLlama-1.1B-Chat-v1.0-int4-ov",
+    "release_date": "2024-06-10"
+  },
+  {
+    "id": "openvino-tinyllama-1-1b-chat-v1-0-int8-ov",
+    "name": "Tinyllama 1.1B Chat V1.0 Int8 Ov",
+    "family": "OpenVINO",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "openvino",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 36.0,
+    "memory_mb": 79.2,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 9.76,
+    "quality_score": 72.0,
+    "use_case_scores": {
+      "npu_vision": 72.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu openvino-tinyllama-1-1b-chat-v1-0-int8-ov --model-path ./tinyllama-1-1b-chat-v1-0-int8-ov.xml",
+    "hf_repo": "OpenVINO/TinyLlama-1.1B-Chat-v1.0-int8-ov",
+    "release_date": "2024-06-10"
+  },
+  {
+    "id": "openvino-stable-diffusion-v1-5-fp16-ov",
+    "name": "Stable Diffusion V1 5 Fp16 Ov",
+    "family": "OpenVINO",
+    "task": "image_gen",
+    "npu_use_case": "npu_image",
+    "framework": "openvino",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 564.0,
+    "memory_mb": 1240.8,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 864.0,
+    "quality_score": 69.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 69.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu openvino-stable-diffusion-v1-5-fp16-ov --model-path ./stable-diffusion-v1-5-fp16-ov.xml",
+    "hf_repo": "OpenVINO/stable-diffusion-v1-5-fp16-ov",
+    "release_date": "2024-06-10"
+  },
+  {
+    "id": "openvino-stable-diffusion-v1-5-int8-ov",
+    "name": "Stable Diffusion V1 5 Int8 Ov",
+    "family": "OpenVINO",
+    "task": "image_gen",
+    "npu_use_case": "npu_image",
+    "framework": "openvino",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 419.0,
+    "memory_mb": 921.8,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 1219.0,
+    "quality_score": 68.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 68.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu openvino-stable-diffusion-v1-5-int8-ov --model-path ./stable-diffusion-v1-5-int8-ov.xml",
+    "hf_repo": "OpenVINO/stable-diffusion-v1-5-int8-ov",
+    "release_date": "2024-06-10"
+  },
+  {
+    "id": "openvino-starcoder2-7b-int4-ov",
+    "name": "Starcoder2 7B Int4 Ov",
+    "family": "OpenVINO",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "openvino",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 94.0,
+    "memory_mb": 206.8,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 5.34,
+    "quality_score": 75.0,
+    "use_case_scores": {
+      "npu_vision": 75.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu openvino-starcoder2-7b-int4-ov --model-path ./starcoder2-7b-int4-ov.xml",
+    "hf_repo": "OpenVINO/starcoder2-7b-int4-ov",
+    "release_date": "2024-06-11"
+  },
+  {
+    "id": "openvino-starcoder2-7b-fp16-ov",
+    "name": "Starcoder2 7B Fp16 Ov",
+    "family": "OpenVINO",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "openvino",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 172.0,
+    "memory_mb": 378.4,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 7.92,
+    "quality_score": 65.0,
+    "use_case_scores": {
+      "npu_vision": 65.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu openvino-starcoder2-7b-fp16-ov --model-path ./starcoder2-7b-fp16-ov.xml",
+    "hf_repo": "OpenVINO/starcoder2-7b-fp16-ov",
+    "release_date": "2024-06-11"
+  },
+  {
+    "id": "openvino-starcoder2-7b-int8-ov",
+    "name": "Starcoder2 7B Int8 Ov",
+    "family": "OpenVINO",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "openvino",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 98.0,
+    "memory_mb": 215.6,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 7.78,
+    "quality_score": 68.0,
+    "use_case_scores": {
+      "npu_vision": 68.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu openvino-starcoder2-7b-int8-ov --model-path ./starcoder2-7b-int8-ov.xml",
+    "hf_repo": "OpenVINO/starcoder2-7b-int8-ov",
+    "release_date": "2024-06-11"
+  },
+  {
+    "id": "openvino-starcoder2-15b-int8-ov",
+    "name": "Starcoder2 15B Int8 Ov",
+    "family": "OpenVINO",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "openvino",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 177.0,
+    "memory_mb": 389.4,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 11.77,
+    "quality_score": 75.0,
+    "use_case_scores": {
+      "npu_vision": 75.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu openvino-starcoder2-15b-int8-ov --model-path ./starcoder2-15b-int8-ov.xml",
+    "hf_repo": "OpenVINO/starcoder2-15b-int8-ov",
+    "release_date": "2024-06-11"
+  },
+  {
+    "id": "openvino-starcoder2-15b-fp16-ov",
+    "name": "Starcoder2 15B Fp16 Ov",
+    "family": "OpenVINO",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "openvino",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 98.0,
+    "memory_mb": 215.6,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 9.58,
+    "quality_score": 72.0,
+    "use_case_scores": {
+      "npu_vision": 72.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu openvino-starcoder2-15b-fp16-ov --model-path ./starcoder2-15b-fp16-ov.xml",
+    "hf_repo": "OpenVINO/starcoder2-15b-fp16-ov",
+    "release_date": "2024-06-11"
+  },
+  {
+    "id": "qualcomm-whisper-large-v3-turbo",
+    "name": "Whisper Large V3 Turbo",
+    "family": "qualcomm",
+    "task": "speech_to_text",
+    "npu_use_case": "npu_speech",
+    "framework": "qnn",
+    "input_types": [
+      "audio"
+    ],
+    "size_mb": 56.0,
+    "memory_mb": 123.2,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 25.16,
+    "quality_score": 72.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 72.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu qualcomm-whisper-large-v3-turbo --model-path ./whisper-large-v3-turbo.onnx",
+    "hf_repo": "qualcomm/Whisper-Large-V3-Turbo",
+    "release_date": "2025-06-23"
+  },
+  {
+    "id": "qualcomm-real-esrgan-general-x4v3",
+    "name": "Real Esrgan General X4V3",
+    "family": "qualcomm",
+    "task": "upscaling",
+    "npu_use_case": "npu_image",
+    "framework": "qnn",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 62.0,
+    "memory_mb": 136.4,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 1162.0,
+    "quality_score": 78.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 78.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu qualcomm-real-esrgan-general-x4v3 --model-path ./real-esrgan-general-x4v3.onnx",
+    "hf_repo": "qualcomm/Real-ESRGAN-General-x4v3",
+    "release_date": "2024-02-25"
+  },
+  {
+    "id": "qualcomm-stable-diffusion-v2-1",
+    "name": "Stable Diffusion V2.1",
+    "family": "qualcomm",
+    "task": "image_gen",
+    "npu_use_case": "npu_image",
+    "framework": "qnn",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 835.0,
+    "memory_mb": 1837.0,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 1235.0,
+    "quality_score": 74.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 74.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu qualcomm-stable-diffusion-v2-1 --model-path ./stable-diffusion-v2-1.onnx",
+    "hf_repo": "qualcomm/Stable-Diffusion-v2.1",
+    "release_date": "2024-05-29"
+  },
+  {
+    "id": "qualcomm-zipformer",
+    "name": "Zipformer",
+    "family": "qualcomm",
+    "task": "speech_to_text",
+    "npu_use_case": "npu_speech",
+    "framework": "qnn",
+    "input_types": [
+      "audio"
+    ],
+    "size_mb": 194.0,
+    "memory_mb": 426.8,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 11.74,
+    "quality_score": 69.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 69.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu qualcomm-zipformer --model-path ./zipformer.onnx",
+    "hf_repo": "qualcomm/Zipformer",
+    "release_date": "2026-01-28"
+  },
+  {
+    "id": "qualcomm-mobilenet-v3-small",
+    "name": "Mobilenet V3 Small",
+    "family": "qualcomm",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "qnn",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 135.0,
+    "memory_mb": 297.0,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 7.15,
+    "quality_score": 72.0,
+    "use_case_scores": {
+      "npu_vision": 72.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu qualcomm-mobilenet-v3-small --model-path ./mobilenet-v3-small.onnx",
+    "hf_repo": "qualcomm/MobileNet-v3-Small",
+    "release_date": "2024-02-25"
+  },
+  {
+    "id": "qualcomm-lama-dilated",
+    "name": "Lama Dilated",
+    "family": "qualcomm",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "qnn",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 53.0,
+    "memory_mb": 116.6,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 10.13,
+    "quality_score": 72.0,
+    "use_case_scores": {
+      "npu_vision": 72.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu qualcomm-lama-dilated --model-path ./lama-dilated.onnx",
+    "hf_repo": "qualcomm/LaMa-Dilated",
+    "release_date": "2024-02-25"
+  },
+  {
+    "id": "qualcomm-deeplabv3-resnet50",
+    "name": "Deeplabv3 Resnet50",
+    "family": "qualcomm",
+    "task": "segmentation",
+    "npu_use_case": "npu_vision",
+    "framework": "qnn",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 99.0,
+    "memory_mb": 217.8,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 9.99,
+    "quality_score": 64.0,
+    "use_case_scores": {
+      "npu_vision": 64.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu qualcomm-deeplabv3-resnet50 --model-path ./deeplabv3-resnet50.onnx",
+    "hf_repo": "qualcomm/DeepLabV3-ResNet50",
+    "release_date": "2024-02-25"
+  },
+  {
+    "id": "qualcomm-swin-base",
+    "name": "Swin Base",
+    "family": "qualcomm",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "qnn",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 121.0,
+    "memory_mb": 266.2,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 6.01,
+    "quality_score": 62.0,
+    "use_case_scores": {
+      "npu_vision": 62.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu qualcomm-swin-base --model-path ./swin-base.onnx",
+    "hf_repo": "qualcomm/Swin-Base",
+    "release_date": "2024-02-25"
+  },
+  {
+    "id": "qualcomm-densenet-121",
+    "name": "Densenet 121",
+    "family": "qualcomm",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "qnn",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 100.0,
+    "memory_mb": 220.0,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 11.6,
+    "quality_score": 66.0,
+    "use_case_scores": {
+      "npu_vision": 66.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu qualcomm-densenet-121 --model-path ./densenet-121.onnx",
+    "hf_repo": "qualcomm/DenseNet-121",
+    "release_date": "2024-02-25"
+  },
+  {
+    "id": "qualcomm-sinet",
+    "name": "Sinet",
+    "family": "qualcomm",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "qnn",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 172.0,
+    "memory_mb": 378.4,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 7.72,
+    "quality_score": 66.0,
+    "use_case_scores": {
+      "npu_vision": 66.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu qualcomm-sinet --model-path ./sinet.onnx",
+    "hf_repo": "qualcomm/SINet",
+    "release_date": "2024-02-25"
+  },
+  {
+    "id": "qualcomm-yolov8-detection",
+    "name": "Yolov8 Detection",
+    "family": "qualcomm",
+    "task": "detection",
+    "npu_use_case": "npu_vision",
+    "framework": "qnn",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 56.0,
+    "memory_mb": 123.2,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 9.56,
+    "quality_score": 73.0,
+    "use_case_scores": {
+      "npu_vision": 73.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu qualcomm-yolov8-detection --model-path ./yolov8-detection.onnx",
+    "hf_repo": "qualcomm/YOLOv8-Detection",
+    "release_date": "2024-02-25"
+  },
+  {
+    "id": "qualcomm-mediapipe-hand-detection",
+    "name": "Mediapipe Hand Detection",
+    "family": "qualcomm",
+    "task": "detection",
+    "npu_use_case": "npu_vision",
+    "framework": "qnn",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 58.0,
+    "memory_mb": 127.6,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 6.58,
+    "quality_score": 72.0,
+    "use_case_scores": {
+      "npu_vision": 72.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu qualcomm-mediapipe-hand-detection --model-path ./mediapipe-hand-detection.onnx",
+    "hf_repo": "qualcomm/MediaPipe-Hand-Detection",
+    "release_date": "2024-02-25"
+  },
+  {
+    "id": "qualcomm-ffnet-122ns-lowres",
+    "name": "Ffnet 122Ns Lowres",
+    "family": "qualcomm",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "qnn",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 23.0,
+    "memory_mb": 50.6,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 4.43,
+    "quality_score": 62.0,
+    "use_case_scores": {
+      "npu_vision": 62.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu qualcomm-ffnet-122ns-lowres --model-path ./ffnet-122ns-lowres.onnx",
+    "hf_repo": "qualcomm/FFNet-122NS-LowRes",
+    "release_date": "2024-02-25"
+  },
+  {
+    "id": "qualcomm-yolov8-segmentation",
+    "name": "Yolov8 Segmentation",
+    "family": "qualcomm",
+    "task": "segmentation",
+    "npu_use_case": "npu_vision",
+    "framework": "qnn",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 76.0,
+    "memory_mb": 167.2,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 5.16,
+    "quality_score": 72.0,
+    "use_case_scores": {
+      "npu_vision": 72.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu qualcomm-yolov8-segmentation --model-path ./yolov8-segmentation.onnx",
+    "hf_repo": "qualcomm/YOLOv8-Segmentation",
+    "release_date": "2024-02-25"
+  },
+  {
+    "id": "qualcomm-controlnet",
+    "name": "Controlnet",
+    "family": "qualcomm",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "qnn",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 112.0,
+    "memory_mb": 246.4,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 10.92,
+    "quality_score": 71.0,
+    "use_case_scores": {
+      "npu_vision": 71.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu qualcomm-controlnet --model-path ./controlnet.onnx",
+    "hf_repo": "qualcomm/ControlNet",
+    "release_date": "2024-02-25"
+  },
+  {
+    "id": "qualcomm-inception-v3",
+    "name": "Inception V3",
+    "family": "qualcomm",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "qnn",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 65.0,
+    "memory_mb": 143.0,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 8.25,
+    "quality_score": 74.0,
+    "use_case_scores": {
+      "npu_vision": 74.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu qualcomm-inception-v3 --model-path ./inception-v3.onnx",
+    "hf_repo": "qualcomm/Inception-v3",
+    "release_date": "2024-02-25"
+  },
+  {
+    "id": "qualcomm-ffnet-78s-lowres",
+    "name": "Ffnet 78S Lowres",
+    "family": "qualcomm",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "qnn",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 198.0,
+    "memory_mb": 435.6,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 10.38,
+    "quality_score": 70.0,
+    "use_case_scores": {
+      "npu_vision": 70.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu qualcomm-ffnet-78s-lowres --model-path ./ffnet-78s-lowres.onnx",
+    "hf_repo": "qualcomm/FFNet-78S-LowRes",
+    "release_date": "2024-02-25"
+  },
+  {
+    "id": "qualcomm-hrnetpose",
+    "name": "Hrnetpose",
+    "family": "qualcomm",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "qnn",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 154.0,
+    "memory_mb": 338.8,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 3.94,
+    "quality_score": 62.0,
+    "use_case_scores": {
+      "npu_vision": 62.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu qualcomm-hrnetpose --model-path ./hrnetpose.onnx",
+    "hf_repo": "qualcomm/HRNetPose",
+    "release_date": "2024-02-25"
+  },
+  {
+    "id": "qualcomm-huggingface-wavlm-base-plus",
+    "name": "Huggingface Wavlm Base Plus",
+    "family": "qualcomm",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "qnn",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 48.0,
+    "memory_mb": 105.6,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 12.08,
+    "quality_score": 74.0,
+    "use_case_scores": {
+      "npu_vision": 74.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu qualcomm-huggingface-wavlm-base-plus --model-path ./huggingface-wavlm-base-plus.onnx",
+    "hf_repo": "qualcomm/HuggingFace-WavLM-Base-Plus",
+    "release_date": "2024-02-25"
+  },
+  {
+    "id": "qualcomm-wideresnet50",
+    "name": "Wideresnet50",
+    "family": "qualcomm",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "qnn",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 182.0,
+    "memory_mb": 400.4,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 12.62,
+    "quality_score": 76.0,
+    "use_case_scores": {
+      "npu_vision": 76.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu qualcomm-wideresnet50 --model-path ./wideresnet50.onnx",
+    "hf_repo": "qualcomm/WideResNet50",
+    "release_date": "2024-02-25"
+  },
+  {
+    "id": "qualcomm-ffnet-78s",
+    "name": "Ffnet 78S",
+    "family": "qualcomm",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "qnn",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 38.0,
+    "memory_mb": 83.6,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 4.38,
+    "quality_score": 69.0,
+    "use_case_scores": {
+      "npu_vision": 69.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu qualcomm-ffnet-78s --model-path ./ffnet-78s.onnx",
+    "hf_repo": "qualcomm/FFNet-78S",
+    "release_date": "2024-02-25"
+  },
+  {
+    "id": "qualcomm-trocr",
+    "name": "Trocr",
+    "family": "qualcomm",
+    "task": "ocr",
+    "npu_use_case": "npu_vision",
+    "framework": "qnn",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 76.0,
+    "memory_mb": 167.2,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 7.76,
+    "quality_score": 67.0,
+    "use_case_scores": {
+      "npu_vision": 67.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu qualcomm-trocr --model-path ./trocr.onnx",
+    "hf_repo": "qualcomm/TrOCR",
+    "release_date": "2024-02-25"
+  },
+  {
+    "id": "qualcomm-detr-resnet50-dc5",
+    "name": "Detr Resnet50 Dc5",
+    "family": "qualcomm",
+    "task": "detection",
+    "npu_use_case": "npu_vision",
+    "framework": "qnn",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 101.0,
+    "memory_mb": 222.2,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 6.61,
+    "quality_score": 64.0,
+    "use_case_scores": {
+      "npu_vision": 64.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu qualcomm-detr-resnet50-dc5 --model-path ./detr-resnet50-dc5.onnx",
+    "hf_repo": "qualcomm/DETR-ResNet50-DC5",
+    "release_date": "2024-02-25"
+  },
+  {
+    "id": "qualcomm-fastsam-x",
+    "name": "Fastsam X",
+    "family": "qualcomm",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "qnn",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 187.0,
+    "memory_mb": 411.4,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 5.47,
+    "quality_score": 73.0,
+    "use_case_scores": {
+      "npu_vision": 73.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu qualcomm-fastsam-x --model-path ./fastsam-x.onnx",
+    "hf_repo": "qualcomm/FastSam-X",
+    "release_date": "2024-02-25"
+  },
+  {
+    "id": "qualcomm-regnet",
+    "name": "Regnet",
+    "family": "qualcomm",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "qnn",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 148.0,
+    "memory_mb": 325.6,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 3.48,
+    "quality_score": 65.0,
+    "use_case_scores": {
+      "npu_vision": 65.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu qualcomm-regnet --model-path ./regnet.onnx",
+    "hf_repo": "qualcomm/RegNet",
+    "release_date": "2024-02-25"
+  },
+  {
+    "id": "amd-dbrx-instruct-fp8-kv",
+    "name": "Dbrx Instruct Fp8 Kv",
+    "family": "amd",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "ryzen_ai",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 47.0,
+    "memory_mb": 103.4,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 12.47,
+    "quality_score": 62.0,
+    "use_case_scores": {
+      "npu_vision": 62.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu amd-dbrx-instruct-fp8-kv --model-path ./dbrx-instruct-fp8-kv.onnx",
+    "hf_repo": "amd/dbrx-instruct-FP8-KV",
+    "release_date": "2024-09-25"
+  },
+  {
+    "id": "amd-nitro-t-1-2b",
+    "name": "Nitro T 1.2B",
+    "family": "amd",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "ryzen_ai",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 140.0,
+    "memory_mb": 308.0,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 12.0,
+    "quality_score": 66.0,
+    "use_case_scores": {
+      "npu_vision": 66.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu amd-nitro-t-1-2b --model-path ./nitro-t-1-2b.onnx",
+    "hf_repo": "amd/Nitro-T-1.2B",
+    "release_date": "2025-06-02"
+  },
+  {
+    "id": "amd-qwen3-30b-a3b-thinking-2507-ptpc-fp8",
+    "name": "Qwen3 30B A3B Thinking 2507 Ptpc Fp8",
+    "family": "amd",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "ryzen_ai",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 65.0,
+    "memory_mb": 143.0,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 9.05,
+    "quality_score": 77.0,
+    "use_case_scores": {
+      "npu_vision": 77.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu amd-qwen3-30b-a3b-thinking-2507-ptpc-fp8 --model-path ./qwen3-30b-a3b-thinking-2507-ptpc-fp8.onnx",
+    "hf_repo": "amd/Qwen3-30B-A3B-Thinking-2507-PTPC-FP8",
+    "release_date": "2025-10-31"
+  },
+  {
+    "id": "amd-gemma-4-e2b-it-mobius-int4-rai-1-9-0-m-1-0-1-npu",
+    "name": "Gemma 4 E2B It Mobius Int4 Rai 1.9.0 M 1.0.1 Npu",
+    "family": "amd",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "ryzen_ai",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 67.0,
+    "memory_mb": 147.4,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 8.67,
+    "quality_score": 77.0,
+    "use_case_scores": {
+      "npu_vision": 77.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu amd-gemma-4-e2b-it-mobius-int4-rai-1-9-0-m-1-0-1-npu --model-path ./gemma-4-e2b-it-mobius-int4-rai-1-9-0-m-1-0-1-npu.onnx",
+    "hf_repo": "amd/gemma-4-e2b-it-mobius-int4_rai_1.9.0_m_1.0.1_npu",
+    "release_date": "2026-11-02"
+  },
+  {
+    "id": "amd-zebra-instella-moe-base-14mla13gdn-1m-from64k",
+    "name": "Zebra Instella Moe Base 14Mla13Gdn 1M From64K",
+    "family": "amd",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "ryzen_ai",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 34.0,
+    "memory_mb": 74.8,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 3.14,
+    "quality_score": 76.0,
+    "use_case_scores": {
+      "npu_vision": 76.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu amd-zebra-instella-moe-base-14mla13gdn-1m-from64k --model-path ./zebra-instella-moe-base-14mla13gdn-1m-from64k.onnx",
+    "hf_repo": "amd/Zebra-Instella-MoE-Base-14MLA13GDN-1M-From64K",
+    "release_date": "2026-11-25"
+  },
+  {
+    "id": "amd-zebra-instella-moe-base-7mla20gdn-1m",
+    "name": "Zebra Instella Moe Base 7Mla20Gdn 1M",
+    "family": "amd",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "ryzen_ai",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 139.0,
+    "memory_mb": 305.8,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 8.39,
+    "quality_score": 64.0,
+    "use_case_scores": {
+      "npu_vision": 64.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu amd-zebra-instella-moe-base-7mla20gdn-1m --model-path ./zebra-instella-moe-base-7mla20gdn-1m.onnx",
+    "hf_repo": "amd/Zebra-Instella-MoE-Base-7MLA20GDN-1M",
+    "release_date": "2026-11-25"
+  },
+  {
+    "id": "amd-zebra-instella-moe-base-7mla20gdn-nope-1m-gdn4",
+    "name": "Zebra Instella Moe Base 7Mla20Gdn Nope 1M Gdn4",
+    "family": "amd",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "ryzen_ai",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 195.0,
+    "memory_mb": 429.0,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 11.15,
+    "quality_score": 62.0,
+    "use_case_scores": {
+      "npu_vision": 62.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu amd-zebra-instella-moe-base-7mla20gdn-nope-1m-gdn4 --model-path ./zebra-instella-moe-base-7mla20gdn-nope-1m-gdn4.onnx",
+    "hf_repo": "amd/Zebra-Instella-MoE-Base-7MLA20GDN-NoPE-1M-GDN4",
+    "release_date": "2026-11-26"
+  },
+  {
+    "id": "amd-gpt-oss-120b-bf16-reap-50-llmcompressor",
+    "name": "Gpt Oss 120B Bf16 Reap 50 Llmcompressor",
+    "family": "amd",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "ryzen_ai",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 185.0,
+    "memory_mb": 407.0,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 10.25,
+    "quality_score": 72.0,
+    "use_case_scores": {
+      "npu_vision": 72.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu amd-gpt-oss-120b-bf16-reap-50-llmcompressor --model-path ./gpt-oss-120b-bf16-reap-50-llmcompressor.onnx",
+    "hf_repo": "amd/gpt-oss-120b-BF16-reap-50-llmcompressor",
+    "release_date": "2026-11-27"
+  },
+  {
+    "id": "amd-qwen4-35b-a3b-fp16-ve-fp16-int4-rtn-gs32",
+    "name": "Qwen4 35B A3B Fp16 Ve Fp16 Int4 Rtn Gs32",
+    "family": "amd",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "ryzen_ai",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 140.0,
+    "memory_mb": 308.0,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 8.6,
+    "quality_score": 64.0,
+    "use_case_scores": {
+      "npu_vision": 64.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu amd-qwen4-35b-a3b-fp16-ve-fp16-int4-rtn-gs32 --model-path ./qwen4-35b-a3b-fp16-ve-fp16-int4-rtn-gs32.onnx",
+    "hf_repo": "amd/Qwen4-35B-A3B-fp16-ve-fp16-int4-rtn-gs32",
+    "release_date": "2026-12-04"
+  },
+  {
+    "id": "amd-yolov8m",
+    "name": "Yolov8M",
+    "family": "amd",
+    "task": "detection",
+    "npu_use_case": "npu_vision",
+    "framework": "ryzen_ai",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 73.0,
+    "memory_mb": 160.6,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 8.93,
+    "quality_score": 70.0,
+    "use_case_scores": {
+      "npu_vision": 70.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu amd-yolov8m --model-path ./yolov8m.onnx",
+    "hf_repo": "amd/yolov8m",
+    "release_date": "2023-12-04"
+  },
+  {
+    "id": "amd-yolov5s",
+    "name": "Yolov5S",
+    "family": "amd",
+    "task": "detection",
+    "npu_use_case": "npu_vision",
+    "framework": "ryzen_ai",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 192.0,
+    "memory_mb": 422.4,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 5.52,
+    "quality_score": 70.0,
+    "use_case_scores": {
+      "npu_vision": 70.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu amd-yolov5s --model-path ./yolov5s.onnx",
+    "hf_repo": "amd/yolov5s",
+    "release_date": "2023-12-04"
+  },
+  {
+    "id": "amd-yolov3",
+    "name": "Yolov3",
+    "family": "amd",
+    "task": "detection",
+    "npu_use_case": "npu_vision",
+    "framework": "ryzen_ai",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 116.0,
+    "memory_mb": 255.2,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 3.36,
+    "quality_score": 78.0,
+    "use_case_scores": {
+      "npu_vision": 78.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu amd-yolov3 --model-path ./yolov3.onnx",
+    "hf_repo": "amd/yolov3",
+    "release_date": "2023-12-04"
+  },
+  {
+    "id": "amd-yolox-s",
+    "name": "Yolox S",
+    "family": "amd",
+    "task": "detection",
+    "npu_use_case": "npu_vision",
+    "framework": "ryzen_ai",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 75.0,
+    "memory_mb": 165.0,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 3.15,
+    "quality_score": 63.0,
+    "use_case_scores": {
+      "npu_vision": 63.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu amd-yolox-s --model-path ./yolox-s.onnx",
+    "hf_repo": "amd/yolox-s",
+    "release_date": "2023-12-04"
+  },
+  {
+    "id": "amd-mnasnet-b1",
+    "name": "Mnasnet B1",
+    "family": "amd",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "ryzen_ai",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 21.0,
+    "memory_mb": 46.2,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 5.81,
+    "quality_score": 68.0,
+    "use_case_scores": {
+      "npu_vision": 68.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu amd-mnasnet-b1 --model-path ./mnasnet-b1.onnx",
+    "hf_repo": "amd/mnasnet_b1",
+    "release_date": "2023-12-04"
+  },
+  {
+    "id": "amd-efficientnet-es",
+    "name": "Efficientnet Es",
+    "family": "amd",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "ryzen_ai",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 175.0,
+    "memory_mb": 385.0,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 4.15,
+    "quality_score": 69.0,
+    "use_case_scores": {
+      "npu_vision": 69.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu amd-efficientnet-es --model-path ./efficientnet-es.onnx",
+    "hf_repo": "amd/efficientnet-es",
+    "release_date": "2023-12-04"
+  },
+  {
+    "id": "amd-squeezenet",
+    "name": "Squeezenet",
+    "family": "amd",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "ryzen_ai",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 69.0,
+    "memory_mb": 151.8,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 9.89,
+    "quality_score": 77.0,
+    "use_case_scores": {
+      "npu_vision": 77.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu amd-squeezenet --model-path ./squeezenet.onnx",
+    "hf_repo": "amd/squeezenet",
+    "release_date": "2023-12-04"
+  },
+  {
+    "id": "amd-ese-vovnet39b",
+    "name": "Ese Vovnet39B",
+    "family": "amd",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "ryzen_ai",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 53.0,
+    "memory_mb": 116.6,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 6.33,
+    "quality_score": 71.0,
+    "use_case_scores": {
+      "npu_vision": 71.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu amd-ese-vovnet39b --model-path ./ese-vovnet39b.onnx",
+    "hf_repo": "amd/ese_vovnet39b",
+    "release_date": "2023-12-04"
+  },
+  {
+    "id": "amd-resnet50",
+    "name": "Resnet50",
+    "family": "amd",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "ryzen_ai",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 32.0,
+    "memory_mb": 70.4,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 8.72,
+    "quality_score": 69.0,
+    "use_case_scores": {
+      "npu_vision": 69.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu amd-resnet50 --model-path ./resnet50.onnx",
+    "hf_repo": "amd/resnet50",
+    "release_date": "2023-12-04"
+  },
+  {
+    "id": "amd-mobilenet-v2-1-0-224",
+    "name": "Mobilenet V2 1.0 224",
+    "family": "amd",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "ryzen_ai",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 28.0,
+    "memory_mb": 61.6,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 4.28,
+    "quality_score": 77.0,
+    "use_case_scores": {
+      "npu_vision": 77.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu amd-mobilenet-v2-1-0-224 --model-path ./mobilenet-v2-1-0-224.onnx",
+    "hf_repo": "amd/mobilenet_v2_1.0_224",
+    "release_date": "2023-12-04"
+  },
+  {
+    "id": "amd-movenet",
+    "name": "Movenet",
+    "family": "amd",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "ryzen_ai",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 56.0,
+    "memory_mb": 123.2,
+    "ane_supported": "no",
+    "recommended_compute_unit": "CPU_ONLY",
+    "ref_latency_ms_38tops": 5.36,
+    "quality_score": 77.0,
+    "use_case_scores": {
+      "npu_vision": 77.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu amd-movenet --model-path ./movenet.onnx",
+    "hf_repo": "amd/movenet",
+    "release_date": "2023-12-04"
+  },
+  {
+    "id": "apple-coreml-depth-anything-v2-small",
+    "name": "Coreml Depth Anything V2 Small",
+    "family": "apple",
+    "task": "depth",
+    "npu_use_case": "npu_vision",
+    "framework": "coreml",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 190.0,
+    "memory_mb": 418.0,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_GPU",
+    "ref_latency_ms_38tops": 8.9,
+    "quality_score": 63.0,
+    "use_case_scores": {
+      "npu_vision": 63.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu apple-coreml-depth-anything-v2-small --model-path ./coreml-depth-anything-v2-small.mlmodelc",
+    "hf_repo": "apple/coreml-depth-anything-v2-small",
+    "release_date": "2024-06-15"
+  },
+  {
+    "id": "apple-coreml-sam2-tiny",
+    "name": "Coreml Sam2 Tiny",
+    "family": "apple",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "coreml",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 66.0,
+    "memory_mb": 145.2,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 11.46,
+    "quality_score": 62.0,
+    "use_case_scores": {
+      "npu_vision": 62.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu apple-coreml-sam2-tiny --model-path ./coreml-sam2-tiny.mlmodelc",
+    "hf_repo": "apple/coreml-sam2-tiny",
+    "release_date": "2024-09-11"
+  },
+  {
+    "id": "apple-depthpro2-coreml",
+    "name": "Depthpro2 Coreml",
+    "family": "apple",
+    "task": "depth",
+    "npu_use_case": "npu_vision",
+    "framework": "coreml",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 59.0,
+    "memory_mb": 129.8,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 4.39,
+    "quality_score": 78.0,
+    "use_case_scores": {
+      "npu_vision": 78.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu apple-depthpro2-coreml --model-path ./depthpro2-coreml.mlmodelc",
+    "hf_repo": "apple/DepthPro2-coreml",
+    "release_date": "2026-11-09"
+  },
+  {
+    "id": "apple-coreml-stable-diffusion-v1-4",
+    "name": "Coreml Stable Diffusion V1 4",
+    "family": "apple",
+    "task": "image_gen",
+    "npu_use_case": "npu_image",
+    "framework": "coreml",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 598.0,
+    "memory_mb": 1315.6,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 998.0,
+    "quality_score": 66.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 66.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu apple-coreml-stable-diffusion-v1-4 --model-path ./coreml-stable-diffusion-v1-4.mlmodelc",
+    "hf_repo": "apple/coreml-stable-diffusion-v1-4",
+    "release_date": "2022-12-01"
+  },
+  {
+    "id": "apple-coreml-stable-diffusion-v1-5",
+    "name": "Coreml Stable Diffusion V1 5",
+    "family": "apple",
+    "task": "image_gen",
+    "npu_use_case": "npu_image",
+    "framework": "coreml",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 694.0,
+    "memory_mb": 1526.8,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 794.0,
+    "quality_score": 64.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 64.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu apple-coreml-stable-diffusion-v1-5 --model-path ./coreml-stable-diffusion-v1-5.mlmodelc",
+    "hf_repo": "apple/coreml-stable-diffusion-v1-5",
+    "release_date": "2022-12-01"
+  },
+  {
+    "id": "apple-coreml-stable-diffusion-2-base",
+    "name": "Coreml Stable Diffusion 2 Base",
+    "family": "apple",
+    "task": "image_gen",
+    "npu_use_case": "npu_image",
+    "framework": "coreml",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 804.0,
+    "memory_mb": 1768.8,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 604.0,
+    "quality_score": 75.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 75.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu apple-coreml-stable-diffusion-2-base --model-path ./coreml-stable-diffusion-2-base.mlmodelc",
+    "hf_repo": "apple/coreml-stable-diffusion-2-base",
+    "release_date": "2022-12-01"
+  },
+  {
+    "id": "apple-coreml-stable-diffusion-2-1-base",
+    "name": "Coreml Stable Diffusion 2 1 Base",
+    "family": "apple",
+    "task": "image_gen",
+    "npu_use_case": "npu_image",
+    "framework": "coreml",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 382.0,
+    "memory_mb": 840.4,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 1182.0,
+    "quality_score": 71.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 71.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu apple-coreml-stable-diffusion-2-1-base --model-path ./coreml-stable-diffusion-2-1-base.mlmodelc",
+    "hf_repo": "apple/coreml-stable-diffusion-2-1-base",
+    "release_date": "2023-02-13"
+  },
+  {
+    "id": "apple-coreml-stable-diffusion-2-1-base-palettized",
+    "name": "Coreml Stable Diffusion 2 1 Base Palettized",
+    "family": "apple",
+    "task": "image_gen",
+    "npu_use_case": "npu_image",
+    "framework": "coreml",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 996.0,
+    "memory_mb": 2191.2,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 896.0,
+    "quality_score": 62.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 62.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu apple-coreml-stable-diffusion-2-1-base-palettized --model-path ./coreml-stable-diffusion-2-1-base-palettized.mlmodelc",
+    "hf_repo": "apple/coreml-stable-diffusion-2-1-base-palettized",
+    "release_date": "2023-06-06"
+  },
+  {
+    "id": "apple-coreml-stable-diffusion-2-base-palettized",
+    "name": "Coreml Stable Diffusion 2 Base Palettized",
+    "family": "apple",
+    "task": "image_gen",
+    "npu_use_case": "npu_image",
+    "framework": "coreml",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 736.0,
+    "memory_mb": 1619.2,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 636.0,
+    "quality_score": 67.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 67.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu apple-coreml-stable-diffusion-2-base-palettized --model-path ./coreml-stable-diffusion-2-base-palettized.mlmodelc",
+    "hf_repo": "apple/coreml-stable-diffusion-2-base-palettized",
+    "release_date": "2023-06-14"
+  },
+  {
+    "id": "apple-coreml-stable-diffusion-1-4-palettized",
+    "name": "Coreml Stable Diffusion 1 4 Palettized",
+    "family": "apple",
+    "task": "image_gen",
+    "npu_use_case": "npu_image",
+    "framework": "coreml",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 935.0,
+    "memory_mb": 2057.0,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_GPU",
+    "ref_latency_ms_38tops": 935.0,
+    "quality_score": 62.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 62.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu apple-coreml-stable-diffusion-1-4-palettized --model-path ./coreml-stable-diffusion-1-4-palettized.mlmodelc",
+    "hf_repo": "apple/coreml-stable-diffusion-1-4-palettized",
+    "release_date": "2023-06-14"
+  },
+  {
+    "id": "apple-coreml-stable-diffusion-v1-5-palettized",
+    "name": "Coreml Stable Diffusion V1 5 Palettized",
+    "family": "apple",
+    "task": "image_gen",
+    "npu_use_case": "npu_image",
+    "framework": "coreml",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 757.0,
+    "memory_mb": 1665.4,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 757.0,
+    "quality_score": 77.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 77.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu apple-coreml-stable-diffusion-v1-5-palettized --model-path ./coreml-stable-diffusion-v1-5-palettized.mlmodelc",
+    "hf_repo": "apple/coreml-stable-diffusion-v1-5-palettized",
+    "release_date": "2023-06-14"
+  },
+  {
+    "id": "apple-coreml-stable-diffusion-xl-base",
+    "name": "Coreml Stable Diffusion Xl Base",
+    "family": "apple",
+    "task": "image_gen",
+    "npu_use_case": "npu_image",
+    "framework": "coreml",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 866.0,
+    "memory_mb": 1905.2,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 466.0,
+    "quality_score": 77.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 77.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu apple-coreml-stable-diffusion-xl-base --model-path ./coreml-stable-diffusion-xl-base.mlmodelc",
+    "hf_repo": "apple/coreml-stable-diffusion-xl-base",
+    "release_date": "2023-07-26"
+  },
+  {
+    "id": "apple-coreml-stable-diffusion-mixed-bit-palettization",
+    "name": "Coreml Stable Diffusion Mixed Bit Palettization",
+    "family": "apple",
+    "task": "image_gen",
+    "npu_use_case": "npu_image",
+    "framework": "coreml",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 810.0,
+    "memory_mb": 1782.0,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_GPU",
+    "ref_latency_ms_38tops": 1010.0,
+    "quality_score": 63.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 63.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu apple-coreml-stable-diffusion-mixed-bit-palettization --model-path ./coreml-stable-diffusion-mixed-bit-palettization.mlmodelc",
+    "hf_repo": "apple/coreml-stable-diffusion-mixed-bit-palettization",
+    "release_date": "2023-07-27"
+  },
+  {
+    "id": "apple-coreml-stable-diffusion-xl-base-ios",
+    "name": "Coreml Stable Diffusion Xl Base Ios",
+    "family": "apple",
+    "task": "image_gen",
+    "npu_use_case": "npu_image",
+    "framework": "coreml",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 472.0,
+    "memory_mb": 1038.4,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 972.0,
+    "quality_score": 75.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 75.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu apple-coreml-stable-diffusion-xl-base-ios --model-path ./coreml-stable-diffusion-xl-base-ios.mlmodelc",
+    "hf_repo": "apple/coreml-stable-diffusion-xl-base-ios",
+    "release_date": "2023-09-28"
+  },
+  {
+    "id": "apple-coreml-stable-diffusion-xl-base-with-refiner",
+    "name": "Coreml Stable Diffusion Xl Base With Refiner",
+    "family": "apple",
+    "task": "image_gen",
+    "npu_use_case": "npu_image",
+    "framework": "coreml",
+    "input_types": [
+      "text"
+    ],
+    "size_mb": 763.0,
+    "memory_mb": 1678.6,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 1063.0,
+    "quality_score": 70.0,
+    "use_case_scores": {
+      "npu_vision": 0.0,
+      "npu_speech": 0.0,
+      "npu_image": 70.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu apple-coreml-stable-diffusion-xl-base-with-refiner --model-path ./coreml-stable-diffusion-xl-base-with-refiner.mlmodelc",
+    "hf_repo": "apple/coreml-stable-diffusion-xl-base-with-refiner",
+    "release_date": "2023-09-28"
+  },
+  {
+    "id": "apple-coreml-depth-anything-small",
+    "name": "Coreml Depth Anything Small",
+    "family": "apple",
+    "task": "depth",
+    "npu_use_case": "npu_vision",
+    "framework": "coreml",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 178.0,
+    "memory_mb": 391.6,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 3.98,
+    "quality_score": 64.0,
+    "use_case_scores": {
+      "npu_vision": 64.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu apple-coreml-depth-anything-small --model-path ./coreml-depth-anything-small.mlmodelc",
+    "hf_repo": "apple/coreml-depth-anything-small",
+    "release_date": "2024-05-03"
+  },
+  {
+    "id": "apple-coreml-detr-semantic-segmentation",
+    "name": "Coreml Detr Semantic Segmentation",
+    "family": "apple",
+    "task": "segmentation",
+    "npu_use_case": "npu_vision",
+    "framework": "coreml",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 66.0,
+    "memory_mb": 145.2,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_NE",
+    "ref_latency_ms_38tops": 7.06,
+    "quality_score": 63.0,
+    "use_case_scores": {
+      "npu_vision": 63.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu apple-coreml-detr-semantic-segmentation --model-path ./coreml-detr-semantic-segmentation.mlmodelc",
+    "hf_repo": "apple/coreml-detr-semantic-segmentation",
+    "release_date": "2024-05-16"
+  },
+  {
+    "id": "apple-coreml-fastvit-ma36",
+    "name": "Coreml Fastvit Ma36",
+    "family": "apple",
+    "task": "classification",
+    "npu_use_case": "npu_vision",
+    "framework": "coreml",
+    "input_types": [
+      "image"
+    ],
+    "size_mb": 160.0,
+    "memory_mb": 352.0,
+    "ane_supported": "yes",
+    "recommended_compute_unit": "CPU_AND_GPU",
+    "ref_latency_ms_38tops": 8.8,
+    "quality_score": 67.0,
+    "use_case_scores": {
+      "npu_vision": 67.0,
+      "npu_speech": 0.0,
+      "npu_image": 0.0,
+      "npu_embed": 0.0
+    },
+    "example_command": "npulab bench-npu apple-coreml-fastvit-ma36 --model-path ./coreml-fastvit-ma36.mlmodelc",
+    "hf_repo": "apple/coreml-FastViT-MA36",
+    "release_date": "2024-05-24"
   }
 ]

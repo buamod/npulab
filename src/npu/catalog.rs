@@ -88,6 +88,7 @@ pub enum Task {
     ImageGen,
     Upscaling,
     Embedding,
+    TextGeneration,
 }
 
 impl Task {
@@ -103,6 +104,7 @@ impl Task {
             Task::ImageGen => "image_gen",
             Task::Upscaling => "upscaling",
             Task::Embedding => "embedding",
+            Task::TextGeneration => "text_generation",
         }
     }
 }
@@ -220,6 +222,10 @@ pub struct NpuModel {
     pub quality_score: f64,
     pub use_case_scores: BTreeMap<NpuUseCase, f64>,
     pub example_command: String,
+    #[serde(default)]
+    pub hf_repo: String,
+    #[serde(default)]
+    pub release_date: String,
 }
 
 impl NpuModel {

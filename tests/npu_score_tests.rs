@@ -207,6 +207,8 @@ fn oversized_model_is_unsupported_and_scored_zero() {
             .map(|&u| (u, if u == NpuUseCase::NpuImage { 90.0 } else { 0.0 }))
             .collect(),
         example_command: "x".to_string(),
+        hf_repo: String::new(),
+        release_date: String::new(),
     };
     let r = score_npu_model(
         &big,

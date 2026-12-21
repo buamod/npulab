@@ -37,6 +37,10 @@ pub struct Model {
     pub capabilities: Vec<Capability>,
     pub ollama_tag: String,
     pub use_case_scores: BTreeMap<UseCase, f64>,
+    #[serde(default)]
+    pub hf_repo: String,
+    #[serde(default)]
+    pub release_date: String,
 }
 
 impl Model {
