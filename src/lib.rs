@@ -13,6 +13,7 @@ pub mod output;
 pub mod runtime;
 pub mod score;
 pub mod tui;
+pub mod unified;
 pub mod usecase;
 
 /// Crate version reported by the CLI.
