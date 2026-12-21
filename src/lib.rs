@@ -4,6 +4,7 @@
 //! per use case, and pick the best model to run.
 
 pub mod catalog;
+pub mod fit;
 pub mod hardware;
 pub mod usecase;
 
