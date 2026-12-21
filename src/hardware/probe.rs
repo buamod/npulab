@@ -2,6 +2,7 @@ use std::process::Command;
 
 use super::amd::{build_rocm_profile, parse_rocm_smi_csv};
 use super::apple::build_apple_profile;
+use super::npu::{NpuStatus, coreml_available, parse_other_npu};
 use super::nvidia::{build_nvidia_profile, parse_nvidia_smi_csv};
 use super::types::{Backend, BandwidthSource, SystemProfile};
 
@@ -73,9 +74,37 @@ pub fn cpu_only_profile(
         unified_memory: false,
         backend,
         ane_present: false,
+        npu: NpuStatus::none(),
         memory_bandwidth_gbps: backend.fallback_bandwidth_gbps(),
         bandwidth_source: BandwidthSource::Fallback,
     }
+}
+
+fn accel_driver_names() -> String {
+    let Ok(entries) = std::fs::read_dir("/sys/class/accel") else {
+        return String::new();
+    };
+    let mut names = Vec::new();
+    for entry in entries.flatten() {
+        let link = entry.path().join("device/driver");
+        if let Ok(target) = std::fs::read_link(&link) {
+            if let Some(name) = target.file_name() {
+                names.push(name.to_string_lossy().to_string());
+            }
+        }
+    }
+    names.join("\n")
+}
+
+fn linux_npu_status(runner: &dyn ProbeRunner) -> NpuStatus {
+    let lspci = runner.run("lspci", &[]).unwrap_or_else(|_| String::new());
+    let accel_drivers = accel_driver_names();
+    let xrt_smi = runner
+        .run("xrt-smi", &["examine"])
+        .unwrap_or_else(|_| String::new());
+    let dt_model = std::fs::read_to_string("/sys/firmware/devicetree/base/model")
+        .unwrap_or_else(|_| String::new());
+    parse_other_npu(&lspci, &accel_drivers, &xrt_smi, &dt_model)
 }
 
 /// Detect hardware using the supplied command runner.
@@ -96,6 +125,10 @@ pub fn detect_with(runner: &dyn ProbeRunner) -> SystemProfile {
                 runner.run("ioreg", &["-l"]).unwrap_or_default()
             };
             if let Ok(mut profile) = build_apple_profile(&hw, &disp, &combined, &arch) {
+                // Fixture parsing assumes Core ML; live probing uses the host truth.
+                profile.npu.coreml_available = coreml_available();
+                profile.ane_present =
+                    profile.npu.present && profile.npu.vendor == super::npu::NpuVendor::AppleAne;
                 // Prefer live RAM total if the probe reported zero.
                 if profile.ram_total_gb <= 0.0 {
                     profile.ram_total_gb = ram_total;
@@ -120,17 +153,23 @@ pub fn detect_with(runner: &dyn ProbeRunner) -> SystemProfile {
         ],
     ) && let Ok(gpus) = parse_nvidia_smi_csv(&out)
     {
-        return build_nvidia_profile(&gpus, cores, ram_total, &arch);
+        let mut profile = build_nvidia_profile(&gpus, cores, ram_total, &arch);
+        profile.npu = linux_npu_status(runner);
+        return profile;
     }
 
     // AMD ROCm
     if let Ok(out) = runner.run("rocm-smi", &["--showmeminfo", "vram", "--csv"])
         && let Ok(gpus) = parse_rocm_smi_csv(&out)
     {
-        return build_rocm_profile(&gpus, cores, ram_total, &arch);
+        let mut profile = build_rocm_profile(&gpus, cores, ram_total, &arch);
+        profile.npu = linux_npu_status(runner);
+        return profile;
     }
 
-    cpu_only_profile(cores, ram_total, ram_avail, &arch)
+    let mut profile = cpu_only_profile(cores, ram_total, ram_avail, &arch);
+    profile.npu = linux_npu_status(runner);
+    profile
 }
 
 impl SystemProfile {

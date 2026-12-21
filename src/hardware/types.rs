@@ -1,5 +1,7 @@
 use serde::{Deserialize, Serialize};
 
+use super::npu::NpuStatus;
+
 /// Acceleration backend used for local inference.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -63,6 +65,8 @@ pub struct SystemProfile {
     pub backend: Backend,
     /// Neural Engine detected. Informational only: Ollama/llama.cpp don't run on the ANE.
     pub ane_present: bool,
+    /// First-class neural accelerator capability (Apple ANE, Intel NPU, AMD XDNA, Qualcomm Hexagon).
+    pub npu: NpuStatus,
     pub memory_bandwidth_gbps: f64,
     pub bandwidth_source: BandwidthSource,
 }

@@ -31,6 +31,7 @@ fn metal_profile(pool_gb: f64, ram_gb: f64) -> SystemProfile {
         unified_memory: true,
         backend: Backend::Metal,
         ane_present: true,
+        npu: npulab::hardware::NpuStatus::none(),
         memory_bandwidth_gbps: 410.0,
         bandwidth_source: BandwidthSource::Table,
     }

@@ -1,0 +1,1 @@
+c4:00.0 Processing accelerators: Advanced Micro Devices, Inc. [AMD] Strix Point NPU

@@ -1,3 +1,4 @@
+use super::npu::parse_apple_npu;
 use super::types::{Backend, BandwidthSource, SystemProfile, lookup_bandwidth};
 
 /// Parse a human memory string like `"36 GB"` into GB.
@@ -140,6 +141,9 @@ pub fn build_apple_profile(
         parse_sp_hardware_json(hardware_json)?;
     let (gpu_name, gpu_cores, metal) = parse_sp_displays_json(displays_json)?;
     let ane_present = parse_ioreg_ane(ioreg);
+    // Fixture profiles describe Apple Silicon targets; live probing overrides
+    // this with the actual host Core ML availability.
+    let npu = parse_apple_npu(&chip_name, ioreg, true);
     let backend = if metal {
         Backend::Metal
     } else {
@@ -164,6 +168,7 @@ pub fn build_apple_profile(
         unified_memory: true,
         backend,
         ane_present,
+        npu,
         memory_bandwidth_gbps,
         bandwidth_source,
     })

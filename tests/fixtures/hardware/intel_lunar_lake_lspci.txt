@@ -1,0 +1,2 @@
+00:02.0 VGA compatible controller: Intel Corporation Lunar Lake [Intel Arc Graphics] (rev 08)
+00:0b.0 Processing accelerators: Intel Corporation Lunar Lake NPU (rev 04)

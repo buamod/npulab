@@ -1,0 +1,1 @@
+Device: Ryzen AI NPU (Strix Point)

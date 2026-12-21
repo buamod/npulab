@@ -1,3 +1,4 @@
+use super::npu::NpuStatus;
 use super::types::{Backend, BandwidthSource, SystemProfile, lookup_bandwidth};
 
 #[derive(Debug, Clone, PartialEq)]
@@ -73,6 +74,7 @@ pub fn build_nvidia_profile(
         unified_memory: false,
         backend: Backend::Cuda,
         ane_present: false,
+        npu: NpuStatus::none(),
         memory_bandwidth_gbps: bw,
         bandwidth_source: src,
     }

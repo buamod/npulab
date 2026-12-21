@@ -1,3 +1,4 @@
+use super::npu::NpuStatus;
 use super::types::{Backend, BandwidthSource, SystemProfile, lookup_bandwidth};
 
 /// One AMD GPU row parsed from `rocm-smi --showmeminfo vram --csv`.
@@ -67,6 +68,7 @@ pub fn build_rocm_profile(
         unified_memory: false,
         backend: Backend::Rocm,
         ane_present: false,
+        npu: NpuStatus::none(),
         memory_bandwidth_gbps: lookup_bandwidth(&gpu_name, None).unwrap_or(bw),
         bandwidth_source: src,
     }
