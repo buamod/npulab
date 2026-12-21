@@ -266,7 +266,11 @@ pub fn row_from_npu(
     };
     CatalogRow {
         id: ranked.model_id.clone(),
-        repo_id: ranked.model_id.clone(),
+        repo_id: if ranked.hf_repo.is_empty() {
+            ranked.model_id.clone()
+        } else {
+            ranked.hf_repo.clone()
+        },
         name: ranked.name.clone(),
         provider: ranked.family.clone(),
         family: ranked.family.clone(),

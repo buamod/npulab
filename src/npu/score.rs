@@ -107,6 +107,8 @@ pub struct RankedNpuModel {
     pub execution_path: ExecutionPath,
     pub verdict: NpuFitVerdict,
     pub score: NpuScoreBreakdown,
+    #[serde(default)]
+    pub hf_repo: String,
 }
 
 /// Memory budget in MB (uses the usable pool: unified/Gpu/CPU adjusted).
@@ -303,6 +305,7 @@ pub fn score_npu_model(
             throughput_ips,
             confidence,
         },
+        hf_repo: model.hf_repo.clone(),
     }
 }
 

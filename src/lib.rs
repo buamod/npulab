@@ -6,6 +6,7 @@
 pub mod bench;
 pub mod catalog;
 pub mod cli;
+pub mod download;
 pub mod fit;
 pub mod hardware;
 pub mod npu;
