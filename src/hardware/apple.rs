@@ -94,13 +94,20 @@ pub fn parse_sp_displays_json(json: &str) -> Result<(String, Option<u32>, bool),
             .get("sppci_cores")
             .and_then(|v| v.as_str())
             .and_then(|s| s.trim().parse::<u32>().ok());
+        // Newer macOS reports `spdisplays_mtlgpufamilysupport` (e.g. "spdisplays_metal4");
+        // older releases reported `spdisplays_metal` (e.g. "Metal 4").
         let metal = item
-            .get("spdisplays_metal")
+            .get("spdisplays_mtlgpufamilysupport")
             .and_then(|v| v.as_str())
-            .map(|s| {
-                !s.trim().is_empty()
-                    && !s.eq_ignore_ascii_case("na")
-                    && !s.eq_ignore_ascii_case("no")
+            .map(|s| s.to_lowercase().contains("metal"))
+            .or_else(|| {
+                item.get("spdisplays_metal")
+                    .and_then(|v| v.as_str())
+                    .map(|s| {
+                        !s.trim().is_empty()
+                            && !s.eq_ignore_ascii_case("na")
+                            && !s.eq_ignore_ascii_case("no")
+                    })
             })
             .unwrap_or(false);
         if cores.is_some() || metal || !name.is_empty() {

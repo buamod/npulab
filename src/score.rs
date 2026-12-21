@@ -252,6 +252,21 @@ pub fn rank_models(
     ranked
 }
 
+/// Score a single model for a use case, returning its ranked entry.
+pub fn score_one(
+    model: &Model,
+    profile: &SystemProfile,
+    profiles: &UseCases,
+    use_case: UseCase,
+    bench: &dyn BenchLookup,
+    max_context_override: Option<u64>,
+) -> RankedModel {
+    let uc = profiles.get(use_case);
+    let fit = fit_model(model, profile, uc, max_context_override);
+    let score = score_model(model, profile, uc, &fit, bench, &profile.fingerprint());
+    to_ranked(model, fit, score)
+}
+
 /// The single best pick for a use case. Never returns a Too Tight model.
 pub fn best_pick(
     catalog: &Catalog,

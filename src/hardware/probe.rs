@@ -32,12 +32,15 @@ impl ProbeRunner for LiveProbeRunner {
 
 /// Host CPU/RAM via `sysinfo`.
 fn host_info() -> (u32, f64, f64) {
-    let mut sys = sysinfo::System::new();
+    let mut sys = sysinfo::System::new_all();
     sys.refresh_memory();
     sys.refresh_cpu_all();
     let cores = sys.cpus().len().max(1) as u32;
     let total_gb = sys.total_memory() as f64 / 1e9;
-    let avail_gb = sys.available_memory() as f64 / 1e9;
+    let mut avail_gb = sys.available_memory() as f64 / 1e9;
+    if avail_gb <= 0.0 {
+        avail_gb = total_gb * 0.75;
+    }
     (cores, total_gb, avail_gb)
 }
 
@@ -98,7 +101,11 @@ pub fn detect_with(runner: &dyn ProbeRunner) -> SystemProfile {
                     profile.ram_total_gb = ram_total;
                     profile.vram_pool_gb = ram_total * 0.75;
                 }
-                profile.ram_available_gb = ram_avail;
+                profile.ram_available_gb = if ram_avail > 0.0 {
+                    ram_avail.min(profile.ram_total_gb)
+                } else {
+                    profile.ram_total_gb * 0.75
+                };
                 return profile;
             }
         }
