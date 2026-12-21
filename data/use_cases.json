@@ -1,0 +1,58 @@
+[
+  {
+    "id": "chat",
+    "name": "Chat",
+    "weights": { "quality": 0.30, "speed": 0.40, "fit": 0.20, "context": 0.10 },
+    "target_context": 8192,
+    "target_tps": 45.0,
+    "required_capability": null
+  },
+  {
+    "id": "coder",
+    "name": "Coder",
+    "weights": { "quality": 0.45, "speed": 0.25, "fit": 0.15, "context": 0.15 },
+    "target_context": 32768,
+    "target_tps": 35.0,
+    "required_capability": null
+  },
+  {
+    "id": "cyber",
+    "name": "Cyber",
+    "weights": { "quality": 0.45, "speed": 0.20, "fit": 0.15, "context": 0.20 },
+    "target_context": 32768,
+    "target_tps": 30.0,
+    "required_capability": null
+  },
+  {
+    "id": "reasoning",
+    "name": "Reasoning",
+    "weights": { "quality": 0.55, "speed": 0.15, "fit": 0.15, "context": 0.15 },
+    "target_context": 16384,
+    "target_tps": 25.0,
+    "required_capability": null
+  },
+  {
+    "id": "general",
+    "name": "General",
+    "weights": { "quality": 0.35, "speed": 0.30, "fit": 0.20, "context": 0.15 },
+    "target_context": 8192,
+    "target_tps": 35.0,
+    "required_capability": null
+  },
+  {
+    "id": "multimodal",
+    "name": "Multimodal",
+    "weights": { "quality": 0.45, "speed": 0.25, "fit": 0.20, "context": 0.10 },
+    "target_context": 8192,
+    "target_tps": 25.0,
+    "required_capability": "vision"
+  },
+  {
+    "id": "embedding",
+    "name": "Embedding",
+    "weights": { "quality": 0.40, "speed": 0.35, "fit": 0.15, "context": 0.10 },
+    "target_context": 8192,
+    "target_tps": 200.0,
+    "required_capability": "embedding"
+  }
+]
