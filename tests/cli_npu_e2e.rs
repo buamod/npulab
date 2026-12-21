@@ -262,3 +262,34 @@ fn human_best_npu_shows_winner_card_and_next_command() {
     assert!(text.contains("Next: npulab bench-npu"));
     assert!(text.contains("Runner-ups"));
 }
+
+#[test]
+fn bare_npulab_non_tty_exits_and_prints_npu_gpu_summary() {
+    let dir = tempdir().expect("tempdir");
+    let out = Command::new(bin())
+        .args([
+            "--ollama-url",
+            "http://127.0.0.1:1",
+            "--llamacpp-url",
+            "http://127.0.0.1:1",
+        ])
+        .env("NPULAB_BENCH_FILE", dir.path().join("benchmarks.json"))
+        .env(
+            "NPULAB_NPU_BENCH_FILE",
+            dir.path().join("npu_benchmarks.json"),
+        )
+        .output()
+        .expect("binary runs");
+    assert!(
+        out.status.success(),
+        "bare npulab failed: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert!(text.contains("NPU:"), "summary must mention NPU: {text}");
+    assert!(text.contains("GPU"), "summary must mention GPU: {text}");
+    assert!(
+        text.contains("Ollama"),
+        "summary must mention Ollama: {text}"
+    );
+}

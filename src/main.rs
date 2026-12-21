@@ -1,8 +1,9 @@
 use std::cmp::Ordering;
+use std::io::IsTerminal;
 use std::path::Path;
 use std::process::ExitCode;
 
-use clap::{CommandFactory, Parser};
+use clap::Parser;
 
 use npulab::bench::{
     BenchRuntime, BenchStore, DEFAULT_BENCH_PROMPT, record_benchmark, run_benchmark,
@@ -25,6 +26,7 @@ use npulab::output::{
 use npulab::runtime::coreml::LiveCoreMlRunner;
 use npulab::runtime::probe_runtimes;
 use npulab::score::{RankedModel, rank_models, score_one};
+use npulab::tui::TuiState;
 use npulab::usecase::{UseCase, UseCases};
 
 fn detect_profile(cli: &Cli) -> SystemProfile {
@@ -100,13 +102,65 @@ fn score_npu_fit_rows(
     rows
 }
 
+fn build_tui_state(cli: &Cli) -> Result<TuiState, String> {
+    let profile = detect_profile(cli);
+    let runtimes = probe_runtimes(&cli.ollama_url, &cli.llamacpp_url);
+    let catalog = Catalog::embedded()?;
+    let profiles = UseCases::embedded()?;
+    let bench = BenchStore::load_default().unwrap_or_default();
+    let npu_bench = NpuBenchStore::load_default().unwrap_or_default();
+    let mut state = TuiState::new(profile, runtimes, catalog, profiles, bench, cli.max_context);
+    state.set_npu_bench(npu_bench);
+    Ok(state)
+}
+
+fn print_non_tty_summary(cli: &Cli) -> Result<(), String> {
+    let profile = detect_profile(cli);
+    let runtimes = probe_runtimes(&cli.ollama_url, &cli.llamacpp_url);
+    let npu = &profile.npu;
+    let ollama = match &runtimes.ollama_version {
+        Some(v) => format!("{v} ({} models)", runtimes.ollama_models),
+        None => "not running".to_string(),
+    };
+    if cli.json {
+        print_json(&serde_json::json!({
+            "fingerprint": profile.fingerprint(),
+            "npu": npu,
+            "hardware": profile,
+            "runtimes": runtimes,
+        }))?;
+    } else {
+        println!(
+            "npulab {} — NPU: {}{} · GPU (LLM path): {} ({}) · RAM {:.0} GB · Ollama: {} · llama.cpp: {}",
+            npulab::VERSION,
+            npu.vendor.label(),
+            npu.tops
+                .map(|t| format!(" ({t:.0} TOPS)"))
+                .unwrap_or_default(),
+            profile.gpu_name,
+            profile.backend.label(),
+            profile.ram_total_gb,
+            ollama,
+            if runtimes.llamacpp_running {
+                "running"
+            } else {
+                "not running"
+            }
+        );
+        println!(
+            "Run `npulab best npu` or `npulab best chat` in a terminal for the interactive TUI."
+        );
+    }
+    Ok(())
+}
+
 fn run(cli: &Cli) -> Result<(), String> {
     let Some(command) = &cli.command else {
-        let mut cmd = Cli::command();
-        cmd.print_help()
-            .map_err(|e| format!("failed to print help: {e}"))?;
-        println!();
-        return Ok(());
+        if std::io::stdout().is_terminal() {
+            let state = build_tui_state(cli)?;
+            return npulab::tui::runner::run_tui(state);
+        }
+        return print_non_tty_summary(cli);
     };
 
     let catalog = Catalog::embedded()?;
