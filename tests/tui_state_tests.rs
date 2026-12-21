@@ -4,9 +4,10 @@ use npulab::bench::BenchStore;
 use npulab::catalog::Catalog;
 use npulab::hardware::SystemProfile;
 use npulab::hardware::apple::build_apple_profile;
+use npulab::npu::{AneSupport, NpuUseCase};
 use npulab::runtime::RuntimeStatus;
 use npulab::tui::keymap::{Action, map_key};
-use npulab::tui::{TuiSort, TuiState};
+use npulab::tui::{TuiMode, TuiSort, TuiState};
 use npulab::usecase::{UseCase, UseCases};
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
@@ -29,8 +30,15 @@ fn runtimes() -> RuntimeStatus {
     }
 }
 
-fn state() -> TuiState {
-    TuiState::new(
+fn args() -> (
+    SystemProfile,
+    RuntimeStatus,
+    Catalog,
+    UseCases,
+    BenchStore,
+    Option<u64>,
+) {
+    (
         m4_max(),
         runtimes(),
         Catalog::embedded().expect("catalog"),
@@ -41,6 +49,18 @@ fn state() -> TuiState {
         },
         None,
     )
+}
+
+/// LLM-mode state used by the original LLM TUI tests.
+fn state() -> TuiState {
+    let (p, r, c, u, b, m) = args();
+    TuiState::new_llm(p, r, c, u, b, m)
+}
+
+/// Default NPU-first state.
+fn npu_state() -> TuiState {
+    let (p, r, c, u, b, m) = args();
+    TuiState::new(p, r, c, u, b, m)
 }
 
 fn press(s: &mut TuiState, code: KeyCode) {
@@ -65,7 +85,15 @@ fn keymap_maps_core_keys_and_search_typing() {
     assert_eq!(map_key(&k(KeyCode::BackTab), false), Some(Action::PrevTab));
     assert_eq!(
         map_key(&k(KeyCode::Char('3')), false),
-        Some(Action::SelectUseCase(UseCase::Cyber))
+        Some(Action::SelectTab(2))
+    );
+    assert_eq!(
+        map_key(&k(KeyCode::Char('m')), false),
+        Some(Action::ToggleMode)
+    );
+    assert_eq!(
+        map_key(&k(KeyCode::Char('a')), false),
+        Some(Action::ToggleAne)
     );
     assert_eq!(
         map_key(&k(KeyCode::Enter), true),
@@ -296,4 +324,147 @@ fn selected_model_returns_the_row_under_cursor() {
     assert_ne!(first.model_id, second.model_id);
     press(&mut s, KeyCode::Char('k'));
     assert_eq!(s.selected_model().unwrap().model_id, first.model_id);
+}
+
+#[test]
+fn default_state_is_npu_first_with_npu_tabs() {
+    let s = npu_state();
+    assert_eq!(s.mode, TuiMode::Npu);
+    assert_eq!(s.npu_use_case, NpuUseCase::NpuVision);
+    let rows = s.visible_npu();
+    assert!(!rows.is_empty());
+    assert_eq!(rows[0].model_id, "yolo11n-coreml");
+    assert_eq!(rows[0].execution_path, npulab::npu::ExecutionPath::Npu);
+    assert_eq!(s.selected, 0);
+
+    // The LLM use case is untouched while in NPU mode.
+    assert_eq!(s.use_case, UseCase::General);
+}
+
+#[test]
+fn npu_digit_keys_and_tabs_switch_npu_use_cases() {
+    let mut s = npu_state();
+    press(&mut s, KeyCode::Char('2'));
+    assert_eq!(s.npu_use_case, NpuUseCase::NpuSpeech);
+    assert_eq!(s.visible_npu()[0].model_id, "whisper-small-coreml");
+
+    press(&mut s, KeyCode::Char('3'));
+    assert_eq!(s.npu_use_case, NpuUseCase::NpuImage);
+    assert_eq!(s.visible_npu()[0].model_id, "realesrgan-x4-coreml");
+
+    press(&mut s, KeyCode::Char('4'));
+    assert_eq!(s.npu_use_case, NpuUseCase::NpuEmbed);
+    assert_eq!(s.visible_npu()[0].model_id, "bge-small-en-v1.5-coreml");
+
+    // Keys 5-7 are ignored in NPU mode.
+    press(&mut s, KeyCode::Char('5'));
+    assert_eq!(s.npu_use_case, NpuUseCase::NpuEmbed);
+
+    press(&mut s, KeyCode::Char('1'));
+    assert_eq!(s.npu_use_case, NpuUseCase::NpuVision);
+
+    press(&mut s, KeyCode::Tab);
+    assert_eq!(s.npu_use_case, NpuUseCase::NpuSpeech);
+    press(&mut s, KeyCode::BackTab);
+    assert_eq!(s.npu_use_case, NpuUseCase::NpuVision);
+    press(&mut s, KeyCode::BackTab);
+    assert_eq!(s.npu_use_case, NpuUseCase::NpuEmbed);
+}
+
+#[test]
+fn npu_ane_filter_only_shows_ane_supported_yes() {
+    let mut s = npu_state();
+    let all_count = s.visible_npu().len();
+    press(&mut s, KeyCode::Char('a'));
+    assert!(s.ane_only);
+    let rows = s.visible_npu();
+    assert!(!rows.is_empty());
+    assert!(rows.len() < all_count);
+    let row_count = rows.len();
+    for r in rows {
+        assert_eq!(r.ane_supported, AneSupport::Yes);
+    }
+    assert_eq!(s.visible_count(), row_count);
+    press(&mut s, KeyCode::Char('a'));
+    assert!(!s.ane_only);
+    assert_eq!(s.visible_npu().len(), all_count);
+}
+
+#[test]
+fn npu_mode_search_navigation_and_detail() {
+    let mut s = npu_state();
+    press(&mut s, KeyCode::Char('2')); // Speech/Audio tab
+    press(&mut s, KeyCode::Char('/'));
+    type_text(&mut s, "whisper");
+    press(&mut s, KeyCode::Enter);
+    let rows = s.visible_npu();
+    assert!(!rows.is_empty());
+    for r in rows {
+        let hay = format!("{} {} {}", r.model_id, r.name, r.family).to_lowercase();
+        assert!(hay.contains("whisper"), "row {} not matching", r.model_id);
+    }
+    assert_eq!(s.selected, 0);
+
+    press(&mut s, KeyCode::Char('j'));
+    assert_eq!(s.selected, 1);
+    let second = s.selected_npu_model().expect("second");
+    press(&mut s, KeyCode::Char('k'));
+    assert_eq!(s.selected, 0);
+    assert_ne!(s.selected_npu_model().unwrap().model_id, second.model_id);
+
+    press(&mut s, KeyCode::Enter);
+    assert!(s.show_detail);
+    press(&mut s, KeyCode::Esc);
+    assert!(!s.show_detail);
+    assert!(!s.should_quit);
+}
+
+#[test]
+fn npu_sort_cycle_orders_by_throughput_and_memory() {
+    let mut s = npu_state();
+    press(&mut s, KeyCode::Char('s'));
+    assert_eq!(s.sort, TuiSort::Tps);
+    let ips: Vec<f64> = s
+        .visible_npu()
+        .iter()
+        .filter(|r| r.verdict.is_runnable())
+        .map(|r| r.score.throughput_ips)
+        .collect();
+    assert!(
+        ips.windows(2).all(|w| w[0] >= w[1]),
+        "ips not descending: {ips:?}"
+    );
+
+    press(&mut s, KeyCode::Char('s'));
+    assert_eq!(s.sort, TuiSort::Mem);
+    let mem: Vec<f64> = s
+        .visible_npu()
+        .iter()
+        .filter(|r| r.verdict.is_runnable())
+        .map(|r| r.memory_mb)
+        .collect();
+    assert!(
+        mem.windows(2).all(|w| w[0] <= w[1]),
+        "memory not ascending: {mem:?}"
+    );
+
+    press(&mut s, KeyCode::Char('s'));
+    assert_eq!(s.sort, TuiSort::Score);
+}
+
+#[test]
+fn m_toggles_between_npu_and_llm_modes() {
+    let mut s = npu_state();
+    press(&mut s, KeyCode::Char('m'));
+    assert_eq!(s.mode, TuiMode::Llm);
+    assert_eq!(s.selected, 0);
+    press(&mut s, KeyCode::Char('1'));
+    assert_eq!(s.use_case, UseCase::Chat);
+    assert_eq!(s.visible()[0].model_id, "qwen3-30b-a3b");
+
+    press(&mut s, KeyCode::Char('m'));
+    assert_eq!(s.mode, TuiMode::Npu);
+    assert_eq!(s.npu_use_case, NpuUseCase::NpuVision);
+    assert_eq!(s.use_case, UseCase::Chat);
+    assert_eq!(s.visible_npu()[0].model_id, "yolo11n-coreml");
 }

@@ -239,6 +239,11 @@ pub struct NpuCatalog {
 }
 
 impl NpuCatalog {
+    /// Empty catalog fallback (used only if embedded data failed to load).
+    pub fn empty() -> Self {
+        Self { models: Vec::new() }
+    }
+
     pub fn embedded() -> Result<Self, String> {
         Self::from_json(include_str!("../../data/npu_models.json"))
     }

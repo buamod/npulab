@@ -3,4 +3,4 @@ pub mod state;
 pub mod theme;
 pub mod ui;
 
-pub use state::{TuiSort, TuiState};
+pub use state::{TuiMode, TuiSort, TuiState};

@@ -1,7 +1,5 @@
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
-use crate::usecase::UseCase;
-
 /// Pure TUI action derived from a key press.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Action {
@@ -9,7 +7,7 @@ pub enum Action {
     ToggleHelp,
     ToggleDetail,
     Cancel,
-    SelectUseCase(UseCase),
+    SelectTab(usize),
     NextTab,
     PrevTab,
     Down,
@@ -18,6 +16,8 @@ pub enum Action {
     End,
     StartSearch,
     TogglePerfect,
+    ToggleAne,
+    ToggleMode,
     CycleSort,
     Backspace,
     AppendChar(char),
@@ -45,13 +45,13 @@ pub fn map_key(key: &KeyEvent, search_editing: bool) -> Option<Action> {
         KeyCode::Esc => Some(Action::Cancel),
         KeyCode::Char('?') => Some(Action::ToggleHelp),
         KeyCode::Enter => Some(Action::ToggleDetail),
-        KeyCode::Char('1') => Some(Action::SelectUseCase(UseCase::Chat)),
-        KeyCode::Char('2') => Some(Action::SelectUseCase(UseCase::Coder)),
-        KeyCode::Char('3') => Some(Action::SelectUseCase(UseCase::Cyber)),
-        KeyCode::Char('4') => Some(Action::SelectUseCase(UseCase::Reasoning)),
-        KeyCode::Char('5') => Some(Action::SelectUseCase(UseCase::General)),
-        KeyCode::Char('6') => Some(Action::SelectUseCase(UseCase::Multimodal)),
-        KeyCode::Char('7') => Some(Action::SelectUseCase(UseCase::Embedding)),
+        KeyCode::Char('1') => Some(Action::SelectTab(0)),
+        KeyCode::Char('2') => Some(Action::SelectTab(1)),
+        KeyCode::Char('3') => Some(Action::SelectTab(2)),
+        KeyCode::Char('4') => Some(Action::SelectTab(3)),
+        KeyCode::Char('5') => Some(Action::SelectTab(4)),
+        KeyCode::Char('6') => Some(Action::SelectTab(5)),
+        KeyCode::Char('7') => Some(Action::SelectTab(6)),
         KeyCode::Tab => Some(Action::NextTab),
         KeyCode::BackTab => Some(Action::PrevTab),
         KeyCode::Down | KeyCode::Char('j') => Some(Action::Down),
@@ -60,6 +60,8 @@ pub fn map_key(key: &KeyEvent, search_editing: bool) -> Option<Action> {
         KeyCode::End | KeyCode::Char('G') => Some(Action::End),
         KeyCode::Char('/') => Some(Action::StartSearch),
         KeyCode::Char('p') => Some(Action::TogglePerfect),
+        KeyCode::Char('a') => Some(Action::ToggleAne),
+        KeyCode::Char('m') => Some(Action::ToggleMode),
         KeyCode::Char('s') => Some(Action::CycleSort),
         _ => None,
     }
