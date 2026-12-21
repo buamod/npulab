@@ -1,0 +1,12 @@
+{
+  "SPHardwareDataType": [
+    {
+      "_name": "hardware_overview",
+      "machine_model": "MacBook Air",
+      "machine_name": "MacBook Air",
+      "chip_type": "Apple M3",
+      "physical_memory": "16 GB",
+      "number_processors": "proc 8:4:4"
+    }
+  ]
+}

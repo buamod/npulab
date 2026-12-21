@@ -1,0 +1,12 @@
+{
+  "SPHardwareDataType": [
+    {
+      "_name": "hardware_overview",
+      "machine_model": "MacBook Pro",
+      "machine_name": "MacBook Pro",
+      "chip_type": "Apple M4 Max",
+      "physical_memory": "36 GB",
+      "number_processors": "proc 14:10:4"
+    }
+  ]
+}

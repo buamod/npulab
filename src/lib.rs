@@ -3,5 +3,7 @@
 //! Pure Rust: detect hardware, fit open models across quantizations, score them
 //! per use case, and pick the best model to run.
 
+pub mod hardware;
+
 /// Crate version reported by the CLI.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

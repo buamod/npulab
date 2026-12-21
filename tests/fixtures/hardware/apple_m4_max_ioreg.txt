@@ -1,0 +1,3 @@
++-o ANEHWDevice  <class ANEHWDevice, registered, matched, active, busy 0 (0 ms), retain 8>
+    "ANEScheduler" = 1
+    "ANEClientDevice" = 1
