@@ -8,6 +8,7 @@ pub mod catalog;
 pub mod cli;
 pub mod fit;
 pub mod hardware;
+pub mod npu;
 pub mod output;
 pub mod runtime;
 pub mod score;
