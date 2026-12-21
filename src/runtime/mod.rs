@@ -1,3 +1,4 @@
+pub mod coreml;
 pub mod llamacpp;
 pub mod ollama;
 
