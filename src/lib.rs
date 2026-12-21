@@ -3,9 +3,11 @@
 //! Pure Rust: detect hardware, fit open models across quantizations, score them
 //! per use case, and pick the best model to run.
 
+pub mod bench;
 pub mod catalog;
 pub mod fit;
 pub mod hardware;
+pub mod runtime;
 pub mod score;
 pub mod usecase;
 
