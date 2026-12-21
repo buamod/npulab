@@ -3,6 +3,9 @@ use serde::Serialize;
 use crate::bench::BenchRecord;
 use crate::catalog::Model;
 use crate::hardware::SystemProfile;
+use crate::npu::bench::NpuBenchRecord;
+use crate::npu::catalog::{ComputeUnit, NpuModel};
+use crate::npu::score::RankedNpuModel;
 use crate::runtime::RuntimeStatus;
 use crate::score::{Confidence, RankedModel};
 use crate::usecase::UseCase;
@@ -24,6 +27,25 @@ pub struct InfoOutput {
     pub hardware: SystemProfile,
     pub model: Model,
     pub ranked: RankedModel,
+}
+
+/// JSON envelope for NPU `best`.
+#[derive(Debug, Clone, Serialize)]
+pub struct BestNpuOutput {
+    pub use_case: String,
+    pub use_case_name: String,
+    pub hardware: SystemProfile,
+    pub best: Option<RankedNpuModel>,
+    pub runner_ups: Vec<RankedNpuModel>,
+}
+
+/// JSON envelope for NPU `info`.
+#[derive(Debug, Clone, Serialize)]
+pub struct NpuInfoOutput {
+    pub use_case: String,
+    pub hardware: SystemProfile,
+    pub model: NpuModel,
+    pub ranked: RankedNpuModel,
 }
 
 /// JSON envelope for `doctor`.
@@ -382,6 +404,211 @@ pub fn render_bench(record: &BenchRecord, store_path: &str) -> String {
         record.runtime,
         store_path
     )
+}
+
+fn npu_rows(ranked: &[RankedNpuModel], start_rank: usize) -> Vec<Vec<String>> {
+    ranked
+        .iter()
+        .enumerate()
+        .map(|(i, r)| {
+            vec![
+                format!("#{}", start_rank + i),
+                r.name.clone(),
+                r.task.id().to_string(),
+                r.execution_path.label().to_string(),
+                r.ane_supported.label().to_string(),
+                r.compute_unit.label().to_string(),
+                format!("{:.2}", r.score.latency_ms),
+                format!("{:.1}", r.score.throughput_ips),
+                format!("{:.1}", r.score.composite),
+            ]
+        })
+        .collect()
+}
+
+/// NPU ranked table.
+pub fn render_npu_table(ranked: &[RankedNpuModel]) -> String {
+    let headers = [
+        "#", "Model", "Task", "Path", "ANE", "Unit", "ms", "inf/s", "Score",
+    ];
+    format_table(&headers, &npu_rows(ranked, 1))
+}
+
+/// Render `npulab best npu*` human output.
+pub fn render_best_npu(
+    use_case_name: &str,
+    ranked: &[RankedNpuModel],
+    profile: &SystemProfile,
+) -> String {
+    let mut out = String::new();
+    let npu = &profile.npu;
+    out.push_str(&format!(
+        "Hardware: {} · NPU: {} — {}{} · Core ML: {}\n\n",
+        profile.chip_name,
+        npu.vendor.label(),
+        npu.name,
+        npu.tops
+            .map(|t| format!(" ({t:.1} TOPS)"))
+            .unwrap_or_default(),
+        if npu.coreml_available {
+            "available"
+        } else {
+            "unavailable"
+        }
+    ));
+    let Some(winner) = ranked.first() else {
+        out.push_str(&format!(
+            "No runnable NPU model found for {use_case_name}.\n"
+        ));
+        return out;
+    };
+    out.push_str(&format!(
+        "★ BEST {} MODEL — {} ({})\n",
+        use_case_name.to_uppercase(),
+        winner.name,
+        winner.model_id
+    ));
+    out.push_str(&format!(
+        "  Task: {} · Framework: {} · ANE: {} · Unit: {}\n",
+        winner.task.id(),
+        winner.framework.label(),
+        winner.ane_supported.label(),
+        winner.compute_unit.label()
+    ));
+    out.push_str(&format!(
+        "  Path: {} · Verdict: {} · Memory: {:.0} MB\n",
+        winner.execution_path.label(),
+        winner.verdict.label(),
+        winner.memory_mb
+    ));
+    out.push_str(&format!(
+        "  Score: {:.1}/100 (quality {:.1} · speed {:.1} · fit {:.1} · hw {:.1})\n",
+        winner.score.composite,
+        winner.score.quality,
+        winner.score.speed,
+        winner.score.fit,
+        winner.score.hardware_match
+    ));
+    out.push_str(&format!(
+        "  Latency: {:.2} ms ({}) · {:.1} inf/s\n",
+        winner.score.latency_ms,
+        confidence_label(winner.score.confidence),
+        winner.score.throughput_ips
+    ));
+    out.push_str(&format!("  Next: {}\n", winner.example_command));
+
+    if ranked.len() > 1 {
+        out.push_str("\nRunner-ups\n");
+        let headers = [
+            "#", "Model", "Task", "Path", "ANE", "Unit", "ms", "inf/s", "Score",
+        ];
+        out.push_str(&format_table(&headers, &npu_rows(&ranked[1..], 2)));
+    }
+    out
+}
+
+/// Render `npulab fit --npu --csv`.
+pub fn render_npu_csv(ranked: &[RankedNpuModel]) -> String {
+    let mut out = String::from(
+        "model,task,npu_use_case,framework,ane_supported,compute_unit,execution_path,verdict,latency_ms,throughput_ips,score,memory_mb\n",
+    );
+    for r in ranked {
+        out.push_str(&format!(
+            "{},{},{},{},{},{},{},{},{:.2},{:.2},{:.2},{:.1}\n",
+            r.model_id,
+            r.task.id(),
+            r.npu_use_case.id(),
+            r.framework.label(),
+            r.ane_supported.label(),
+            r.compute_unit.label(),
+            r.execution_path.label(),
+            r.verdict.label(),
+            r.score.latency_ms,
+            r.score.throughput_ips,
+            r.score.composite,
+            r.memory_mb
+        ));
+    }
+    out
+}
+
+/// Render NPU `npulab info <id>` human output.
+pub fn render_npu_info(info: &NpuInfoOutput) -> String {
+    let m = &info.model;
+    let r = &info.ranked;
+    let mut out = String::new();
+    out.push_str(&format!("{} ({}) · {}\n", m.name, m.id, m.family));
+    out.push_str(&format!(
+        "  Task: {} · NPU use case: {} · Framework: {}\n",
+        m.task.id(),
+        m.npu_use_case.id(),
+        m.framework.label()
+    ));
+    out.push_str(&format!(
+        "  Inputs: {} · Size: {:.1} MB · Memory: {:.1} MB\n",
+        m.input_types
+            .iter()
+            .map(|i| format!("{i:?}").to_lowercase())
+            .collect::<Vec<_>>()
+            .join(", "),
+        m.size_mb,
+        m.memory_mb
+    ));
+    out.push_str(&format!(
+        "  ANE supported: {} · Recommended unit: {}\n",
+        m.ane_supported.label(),
+        m.recommended_compute_unit.label()
+    ));
+    out.push_str(&format!(
+        "  Execution path: {} · Verdict: {}\n",
+        r.execution_path.label(),
+        r.verdict.label()
+    ));
+    out.push_str(&format!(
+        "  Score: {:.1}/100 (quality {:.1} · speed {:.1} · fit {:.1} · hw {:.1})\n",
+        r.score.composite, r.score.quality, r.score.speed, r.score.fit, r.score.hardware_match
+    ));
+    out.push_str(&format!(
+        "  Latency: {:.2} ms ({}) · estimated {:.2} ms · {:.1} inf/s\n",
+        r.score.latency_ms,
+        confidence_label(r.score.confidence),
+        r.score.latency_estimated_ms,
+        r.score.throughput_ips
+    ));
+    out.push_str(&format!("  Next: {}\n", r.example_command));
+    out
+}
+
+/// Render `npulab bench-npu` human output.
+pub fn render_bench_npu(records: &[NpuBenchRecord], store_path: &str) -> String {
+    let mut out = String::new();
+    for r in records {
+        out.push_str(&format!(
+            "{}: {:.2} ms · {:.1} inf/s ({} iterations, runtime {})\n",
+            r.compute_unit.label(),
+            r.median_latency_ms,
+            r.throughput_ips,
+            r.iterations,
+            r.runtime
+        ));
+    }
+    let cpu = records
+        .iter()
+        .find(|r| r.compute_unit == ComputeUnit::CpuOnly);
+    let ne = records
+        .iter()
+        .find(|r| r.compute_unit == ComputeUnit::CpuAndNe);
+    if let (Some(c), Some(n)) = (cpu, ne)
+        && c.median_latency_ms > 0.0
+        && n.median_latency_ms > 0.0
+    {
+        out.push_str(&format!(
+            "ANE speedup vs CPU_ONLY: {:.2}x\n",
+            c.median_latency_ms / n.median_latency_ms
+        ));
+    }
+    out.push_str(&format!("Saved to {store_path}\n"));
+    out
 }
 
 /// Render `npulab doctor` human output.
