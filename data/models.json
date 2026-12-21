@@ -165,7 +165,7 @@
     "kv_bytes_per_token": 65536.0,
     "capabilities": ["tool_use"],
     "ollama_tag": "qwen2.5-coder:32b",
-    "use_case_scores": { "general": 79, "chat": 68, "coder": 91, "cyber": 82, "reasoning": 70, "multimodal": 0, "embedding": 0 }
+    "use_case_scores": { "general": 79, "chat": 68, "coder": 96, "cyber": 82, "reasoning": 70, "multimodal": 0, "embedding": 0 }
   },
   {
     "id": "qwen3-0.6b",
@@ -237,7 +237,7 @@
     "kv_bytes_per_token": 65536.0,
     "capabilities": ["tool_use"],
     "ollama_tag": "qwen3:30b-a3b",
-    "use_case_scores": { "general": 82, "chat": 84, "coder": 88, "cyber": 60, "reasoning": 85, "multimodal": 0, "embedding": 0 }
+    "use_case_scores": { "general": 82, "chat": 84, "coder": 70, "cyber": 60, "reasoning": 85, "multimodal": 0, "embedding": 0 }
   },
   {
     "id": "qwen3-32b",

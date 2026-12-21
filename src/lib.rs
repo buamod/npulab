@@ -6,6 +6,7 @@
 pub mod catalog;
 pub mod fit;
 pub mod hardware;
+pub mod score;
 pub mod usecase;
 
 /// Crate version reported by the CLI.
