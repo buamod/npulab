@@ -1,0 +1,7 @@
+//! npulab — local AI hardware lab.
+//!
+//! Pure Rust: detect hardware, fit open models across quantizations, score them
+//! per use case, and pick the best model to run.
+
+/// Crate version reported by the CLI.
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");

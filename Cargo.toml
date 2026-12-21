@@ -1,0 +1,34 @@
+[package]
+name = "npulab"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Local AI hardware lab: detect hardware, fit open models, and pick the best model per use case"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/buamod/npulab"
+keywords = ["llm", "hardware", "benchmark", "ollama", "cli"]
+categories = ["command-line-utilities", "hardware-support"]
+
+[[bin]]
+name = "npulab"
+path = "src/main.rs"
+
+[lib]
+name = "npulab"
+path = "src/lib.rs"
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sysinfo = "0.33"
+ureq = { version = "2", default-features = false }
+ratatui = "0.29"
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

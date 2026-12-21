@@ -1,0 +1,22 @@
+name: Model addition
+description: Request a model in the catalog
+labels: [model]
+body:
+  - type: input
+    id: model
+    attributes:
+      label: Model name or Hugging Face ID
+    validations:
+      required: true
+  - type: input
+    id: ollama
+    attributes:
+      label: Ollama tag
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it should be included and which use cases it fits
+    validations:
+      required: true
