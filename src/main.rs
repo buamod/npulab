@@ -54,6 +54,8 @@ fn run(cli: &Cli) -> Result<(), String> {
             if cli.json {
                 print_json(&serde_json::json!({
                     "fingerprint": profile.fingerprint(),
+                    "npu": profile.npu,
+                    "npu_catalog_models": catalog.len(),
                     "hardware": profile,
                     "runtimes": runtimes,
                 }))?;
@@ -282,6 +284,15 @@ fn run(cli: &Cli) -> Result<(), String> {
                 path: path.clone(),
                 records: Vec::new(),
             });
+            let npu_catalog = npulab::npu::NpuCatalog::embedded()?;
+            let npu_path = npulab::npu::bench::NpuBenchStore::default_path();
+            let npu_store =
+                npulab::npu::bench::NpuBenchStore::load(&npu_path).unwrap_or_else(|_| {
+                    npulab::npu::bench::NpuBenchStore {
+                        path: npu_path.clone(),
+                        records: Vec::new(),
+                    }
+                });
             let out = DoctorOutput {
                 version: npulab::VERSION.to_string(),
                 fingerprint: profile.fingerprint(),
@@ -290,6 +301,9 @@ fn run(cli: &Cli) -> Result<(), String> {
                 catalog_models: catalog.len(),
                 bench_file: path.display().to_string(),
                 bench_records: store.len(),
+                npu_catalog_models: npu_catalog.len(),
+                npu_bench_file: npu_path.display().to_string(),
+                npu_bench_records: npu_store.len(),
             };
             if cli.json {
                 print_json(&out)?;

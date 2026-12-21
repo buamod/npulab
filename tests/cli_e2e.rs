@@ -190,6 +190,44 @@ fn doctor_json_reports_catalog_and_bench_store() {
 }
 
 #[test]
+fn system_and_doctor_json_report_npu_capability_and_catalog() {
+    let sys = json_stdout(&run(&[
+        "system",
+        "--json",
+        "--ollama-url",
+        "http://127.0.0.1:1",
+        "--llamacpp-url",
+        "http://127.0.0.1:1",
+    ]));
+    assert!(sys["npu"]["present"].is_boolean());
+    assert!(sys["npu"]["vendor"].is_string());
+    assert!(sys["npu"]["honest_note"].is_string());
+    assert!(sys["hardware"]["npu"]["present"].is_boolean());
+    assert!(sys["npu_catalog_models"].as_u64().unwrap() >= 20);
+
+    let dir = tempdir().expect("tempdir");
+    let npu_bench = dir.path().join("npu_benchmarks.json");
+    let out = Command::new(bin())
+        .args([
+            "doctor",
+            "--json",
+            "--ollama-url",
+            "http://127.0.0.1:1",
+            "--llamacpp-url",
+            "http://127.0.0.1:1",
+        ])
+        .env("NPULAB_BENCH_FILE", dir.path().join("benchmarks.json"))
+        .env("NPULAB_NPU_BENCH_FILE", &npu_bench)
+        .output()
+        .expect("run");
+    let doc = json_stdout(&out);
+    assert!(doc["npu_catalog_models"].as_u64().unwrap() >= 20);
+    assert_eq!(doc["npu_bench_file"], npu_bench.display().to_string());
+    assert_eq!(doc["npu_bench_records"], 0);
+    assert!(doc["hardware"]["npu"]["vendor"].is_string());
+}
+
+#[test]
 fn invalid_model_and_invalid_flags_fail_nonzero_with_message() {
     let out = run(&["info", "totally-not-a-model"]);
     assert!(!out.status.success());

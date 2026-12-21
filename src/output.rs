@@ -36,6 +36,9 @@ pub struct DoctorOutput {
     pub catalog_models: usize,
     pub bench_file: String,
     pub bench_records: usize,
+    pub npu_catalog_models: usize,
+    pub npu_bench_file: String,
+    pub npu_bench_records: usize,
 }
 
 fn pad(s: &str, width: usize) -> String {
@@ -120,7 +123,31 @@ pub fn render_ranked_table(ranked: &[RankedModel]) -> String {
 /// Render `npulab system`.
 pub fn render_system(profile: &SystemProfile, runtimes: &RuntimeStatus) -> String {
     let mut out = String::new();
-    out.push_str("Hardware\n");
+    let npu = &profile.npu;
+    out.push_str("NPU / Neural Accelerator\n");
+    out.push_str(&format!(
+        "  Status:      {} — {}{}\n",
+        npu.vendor.label(),
+        npu.name,
+        npu.tops
+            .map(|t| format!(" ({t:.1} TOPS)"))
+            .unwrap_or_default()
+    ));
+    out.push_str(&format!(
+        "  Present:     {}\n",
+        if npu.present { "yes" } else { "no" }
+    ));
+    out.push_str(&format!(
+        "  Core ML:     {}\n",
+        if npu.coreml_available {
+            "available"
+        } else {
+            "unavailable"
+        }
+    ));
+    out.push_str(&format!("  Runtime:     {}\n", npu.runtime_hint));
+    out.push_str(&format!("  Note:        {}\n", npu.honest_note));
+    out.push_str("\nHardware\n");
     out.push_str(&format!(
         "  Chip:        {} ({})\n",
         profile.chip_name, profile.arch
@@ -134,21 +161,13 @@ pub fn render_system(profile: &SystemProfile, runtimes: &RuntimeStatus) -> Strin
             .unwrap_or_default()
     ));
     out.push_str(&format!(
-        "  GPU:         {}{} · {}\n",
+        "  GPU (LLM path): {}{} · {}\n",
         profile.gpu_name,
         profile
             .gpu_cores
             .map(|c| format!(" · {c} cores"))
             .unwrap_or_default(),
         profile.backend.label()
-    ));
-    out.push_str(&format!(
-        "  NPU / ANE:   {}\n",
-        if profile.ane_present {
-            "detected (reporting only — Ollama/llama.cpp run on the GPU, not the Neural Engine)"
-        } else {
-            "not detected"
-        }
     ));
     out.push_str(&format!(
         "  Memory:      {:.1} GB RAM (usable pool {:.1} GB{})\n",
@@ -371,8 +390,13 @@ pub fn render_doctor(d: &DoctorOutput) -> String {
     out.push_str(&format!("npulab doctor (v{})\n\n", d.version));
     out.push_str(&render_system(&d.hardware, &d.runtimes));
     out.push_str(&format!(
-        "\nCatalog:   {} models\nBenchmarks: {} records at {}\n",
-        d.catalog_models, d.bench_records, d.bench_file
+        "\nCatalogs:   LLM {} models · NPU {} models\nBenchmarks: LLM {} records at {}\n            NPU {} records at {}\n",
+        d.catalog_models,
+        d.npu_catalog_models,
+        d.bench_records,
+        d.bench_file,
+        d.npu_bench_records,
+        d.npu_bench_file
     ));
     out
 }
