@@ -458,6 +458,7 @@ fn draw_help_overlay(frame: &mut Frame, area: Rect) {
         Line::from("?                        Toggle this help"),
         Line::from("q                        Quit"),
         Line::from("Esc                      Close overlay or quit"),
+        Line::from("f · t · S · w            Fit filter · Theme · Search Hugging Face · Guide"),
         Line::from(""),
         Line::from(Span::styled(
             "NPU / ANE is used by Core ML tasks; LLM chat runs on the GPU via Ollama/llama.cpp.",
@@ -571,6 +572,10 @@ fn draw_detail_overlay(frame: &mut Frame, area: Rect, state: &TuiState) {
 
 /// Render the full TUI frame.
 pub fn render(frame: &mut Frame, state: &TuiState) {
+    if state.unified {
+        render_unified(frame, state);
+        return;
+    }
     let area = frame.area();
     let chunks = Layout::default()
         .direction(Direction::Vertical)
@@ -602,5 +607,417 @@ pub fn render(frame: &mut Frame, state: &TuiState) {
     }
     if state.show_detail {
         draw_detail_overlay(frame, area, state);
+    }
+}
+
+// ---------------- Unified llmfit-style dense browser ----------------
+
+fn npu_short_label(vendor: NpuVendor) -> &'static str {
+    match vendor {
+        NpuVendor::AppleAne => "Apple ANE",
+        NpuVendor::IntelNpu => "Intel NPU",
+        NpuVendor::AmdXdna => "AMD XDNA",
+        NpuVendor::QualcommHexagon => "Qualcomm Hexagon",
+        NpuVendor::None => "none",
+    }
+}
+
+fn unified_header_lines(
+    state: &TuiState,
+    palette: crate::tui::theme::ThemePalette,
+) -> Vec<Line<'static>> {
+    let p = &state.profile;
+    let npu = &p.npu;
+    let npu_text = if npu.present {
+        format!(
+            "{} {}{} · {}",
+            npu_short_label(npu.vendor),
+            npu.tops
+                .map(|t| format!("{t:.0} TOPS · "))
+                .unwrap_or_default(),
+            npu.name,
+            if npu.coreml_available {
+                "Core ML ✓"
+            } else {
+                "Core ML off"
+            }
+        )
+    } else {
+        format!(
+            "none · Core ML {}",
+            if npu.coreml_available { "✓" } else { "off" }
+        )
+    };
+    let ollama = match &state.runtimes.ollama_version {
+        Some(v) => format!("{v} ({} installed ✓)", state.runtimes.ollama_models),
+        None => "not running".to_string(),
+    };
+    let line1 = format!(
+        " NPU (Core ML / static graphs): {npu_text}  |  GPU (LLM GGUF/MLX): {} · {} · {:.1} GB pool · {:.0} GB/s",
+        p.gpu_name,
+        p.backend.label(),
+        p.vram_pool_gb,
+        p.memory_bandwidth_gbps
+    );
+    let visible = state.visible_count();
+    let total = state.unified_rows.len();
+    let line2 = format!(
+        " Core ML: {}  |  Ollama: {ollama}  |  llama.cpp: {}  |  LLM chat = GPU, not the Neural Engine  |  Showing {visible}/{total}",
+        if npu.coreml_available { "✓" } else { "off" },
+        if state.runtimes.llamacpp_running {
+            "running ✓"
+        } else {
+            "off"
+        }
+    );
+    vec![
+        Line::from(Span::styled(line1, palette.header_style())),
+        Line::from(Span::styled(line2, palette.muted_style())),
+    ]
+}
+
+fn unified_filter_lines(state: &TuiState) -> Vec<Line<'static>> {
+    let line1 = format!(
+        " Fit [f]: {}  Accel [m]: {}  Provider [p]: {}  Use Case [u]: {}",
+        state.fit_filter.label(),
+        state.accel_filter.label(),
+        state.provider_filter.label(),
+        state.use_case_filter.label()
+    );
+    let line2 = format!(
+        " Sort [s]: {}  Avail [a]: {}  Search [/]  More Models [S]  Theme [t]: {}  Guide [w]  Help [?]",
+        state.sort.label(),
+        if state.installed_only {
+            "Installed ✓"
+        } else {
+            "All"
+        },
+        state.theme.label()
+    );
+    vec![Line::from(line1), Line::from(line2)]
+}
+
+fn unified_row_line(
+    r: &crate::unified::CatalogRow,
+    selected: bool,
+    palette: crate::tui::theme::ThemePalette,
+) -> Line<'static> {
+    let marker = if selected { ">" } else { " " };
+    let inst = if r.installed { "✓" } else { "·" };
+    let base_style = if selected {
+        palette.selected_row_style()
+    } else {
+        Style::default()
+    };
+    let fit_style = if selected {
+        palette.selected_row_style()
+    } else if r.fit_badge == "Too Tight"
+        || r.fit_badge == "GPU fallback"
+        || r.fit_badge == "CPU only"
+    {
+        Style::default().fg(palette.warn)
+    } else {
+        palette.verdict_style(&r.fit_badge)
+    };
+    let prefix = format!(
+        "{marker}{inst} {:<24} {:<10} {:<12} {:<7} {:>5.1} {:<11} {:<9} {:>5.0}% ",
+        truncate(&r.name, 24),
+        truncate(&r.provider, 10),
+        truncate(&r.accel, 12),
+        truncate(&r.params_or_size, 7),
+        r.score,
+        truncate(&r.speed_display, 11),
+        truncate(&r.quant_or_unit, 9),
+        r.mem_pct
+    );
+    let suffix = format!(
+        "{:<10} {:<10} {}",
+        truncate(&r.fit_badge, 10),
+        truncate(&r.date, 10),
+        truncate(&r.use_case, 12)
+    );
+    Line::from(vec![
+        Span::styled(prefix, base_style),
+        Span::styled(suffix, fit_style),
+    ])
+}
+
+fn draw_unified_table(frame: &mut Frame, area: Rect, state: &TuiState) {
+    let palette = state.theme.colors();
+    let visible = state.unified_visible();
+    let title = format!(
+        " Models ({}/{}) · Fit: {} · Theme: {} ",
+        visible.len(),
+        state.unified_rows.len(),
+        state.fit_filter.label(),
+        state.theme.label()
+    );
+    let block = Block::default()
+        .borders(Borders::ALL)
+        .border_style(Style::default().fg(palette.accent))
+        .title(Span::styled(title, palette.header_style()));
+    let inner = block.inner(area);
+    frame.render_widget(block, area);
+
+    if visible.is_empty() {
+        let msg = Paragraph::new(
+            "No models match the current filters. Press f to widen Fit or Esc to clear.",
+        )
+        .style(palette.muted_style())
+        .wrap(Wrap { trim: true });
+        frame.render_widget(msg, inner);
+        return;
+    }
+
+    let header = Line::from(Span::styled(
+        format!(
+            "  {} {:<24} {:<10} {:<12} {:<7} {:>5} {:<11} {:<9} {:>6} {:<10} {:<10} {}",
+            "In",
+            "Model",
+            "Provider",
+            "Accel",
+            "Size",
+            "Score",
+            "Speed",
+            "Unit",
+            "Mem%",
+            "Fit",
+            "Date",
+            "Use Case"
+        ),
+        palette.header_style(),
+    ));
+    let mut lines: Vec<Line> = vec![header];
+    let capacity = inner.height.saturating_sub(1) as usize;
+    let offset = list_offset(state.selected, capacity);
+    for (idx, r) in visible
+        .iter()
+        .enumerate()
+        .skip(offset)
+        .take(capacity.max(1))
+    {
+        lines.push(unified_row_line(r, idx == state.selected, palette));
+    }
+    frame.render_widget(Paragraph::new(lines), inner);
+}
+
+fn unified_footer(state: &TuiState, palette: crate::tui::theme::ThemePalette) -> Line<'static> {
+    if state.search_editing {
+        return Line::from(vec![
+            Span::styled("Search: ", palette.header_style()),
+            Span::raw(format!("{}█", state.search)),
+            Span::styled("   (Enter apply · Esc cancel)", palette.muted_style()),
+        ]);
+    }
+    let mut parts = vec![
+        "[/] search".to_string(),
+        "[S] Search Hugging Face".to_string(),
+        "[w] guide".to_string(),
+        "[Enter] action card".to_string(),
+        "[?] help".to_string(),
+        "[q] quit".to_string(),
+    ];
+    if !state.search.is_empty() {
+        parts.insert(0, format!("Filter: \"{}\"", state.search));
+    }
+    Line::from(Span::styled(parts.join("  "), palette.muted_style()))
+}
+
+fn draw_unified_remote_modal(frame: &mut Frame, area: Rect, state: &TuiState) {
+    let palette = state.theme.colors();
+    let popup = centered_rect(76, 60, area);
+    frame.render_widget(Clear, popup);
+    let mut lines = vec![
+        Line::from(Span::styled(
+            "Search Hugging Face for more models",
+            palette.header_style(),
+        )),
+        Line::from(""),
+        Line::from(format!("Query: {}█", state.remote_search_query)),
+        Line::from(Span::styled(
+            "Enter = search live HF Hub · Esc = cancel · + = save first result to catalog",
+            palette.muted_style(),
+        )),
+        Line::from(""),
+    ];
+    if let Some(err) = &state.remote_error {
+        lines.push(Line::from(Span::styled(
+            format!("Error: {err}"),
+            Style::default().fg(palette.bad),
+        )));
+    }
+    if state.remote_results.is_empty() {
+        lines.push(Line::from(Span::styled(
+            "No results yet. Example: whisper coreml · anemll · openvino vision · qwen gguf",
+            palette.muted_style(),
+        )));
+    } else {
+        lines.push(Line::from(Span::styled(
+            format!(
+                "{} results merged into the catalog:",
+                state.remote_results.len()
+            ),
+            palette.header_style(),
+        )));
+        for d in state.remote_results.iter().take(10) {
+            lines.push(Line::from(format!(
+                "  {:<44} {:<14} {:<10} score {:.1}  {}",
+                truncate(&d.row.name, 44),
+                d.framework,
+                d.row.fit_badge,
+                d.row.score,
+                d.row.use_case
+            )));
+        }
+    }
+    let para = Paragraph::new(lines).wrap(Wrap { trim: false }).block(
+        Block::default()
+            .borders(Borders::ALL)
+            .border_style(Style::default().fg(palette.accent))
+            .title(" Search More Models "),
+    );
+    frame.render_widget(para, popup);
+}
+
+fn draw_unified_guide_modal(frame: &mut Frame, area: Rect, state: &TuiState) {
+    let palette = state.theme.colors();
+    let popup = centered_rect(82, 72, area);
+    frame.render_widget(Clear, popup);
+    let mut lines = vec![
+        Line::from(Span::styled(
+            "How to search, download & run a model",
+            palette.header_style(),
+        )),
+        Line::from(""),
+        Line::from(Span::styled(
+            "Scope (honest): Ollama/llama.cpp LLM chat runs on the GPU (Metal/CUDA/ROCm), NOT the Neural Engine. NPU tasks use Core ML / OpenVINO / QNN / Ryzen AI.",
+            palette.muted_style(),
+        )),
+        Line::from(""),
+        Line::from("Step 1 — Search:"),
+        Line::from(
+            "  TUI: / local search · f Fit filter (All Possible ⇄ Fits Laptop ⇄ My NPU Native ⇄ Perfect) · S Search Hugging Face",
+        ),
+        Line::from("  CLI: npulab search \"whisper\" --remote --fit laptop"),
+        Line::from(""),
+        Line::from("Step 2 — Download:"),
+        Line::from("  CLI: npulab pull <model-id or org/repo>"),
+        Line::from(
+            "  NPU models download their .mlpackage/.mlmodelc bundle into ~/.cache/npulab/models/",
+        ),
+        Line::from("  LLM ids stream `ollama pull <tag>` into Ollama (GPU path)."),
+        Line::from(""),
+        Line::from("Step 3 — Run / benchmark:"),
+        Line::from(
+            "  NPU: npulab bench-npu <npu-model-id> --auto-path  (CPU_ONLY vs CPU_AND_GPU vs CPU_AND_NE + ANE speedup)",
+        ),
+        Line::from("  LLM: ollama run <tag>   or   npulab bench <llm-model-id>"),
+        Line::from(""),
+        Line::from("Full CLI walkthrough: npulab guide   or   npulab guide <model-id>"),
+    ];
+    if let Some(r) = state.unified_selected() {
+        lines.push(Line::from(""));
+        lines.push(Line::from(Span::styled(
+            format!("Selected model: {} ({})", r.name, r.id),
+            palette.header_style(),
+        )));
+        lines.push(Line::from(format!(
+            "  {} {} · {} · {} · score {:.1} · {}",
+            r.accel, r.framework, r.fit_badge, r.speed_display, r.score, r.run_command
+        )));
+    }
+    let para = Paragraph::new(lines).wrap(Wrap { trim: false }).block(
+        Block::default()
+            .borders(Borders::ALL)
+            .border_style(Style::default().fg(palette.accent))
+            .title(" How to Search, Download & Run "),
+    );
+    frame.render_widget(para, popup);
+}
+
+fn draw_unified_detail_modal(frame: &mut Frame, area: Rect, state: &TuiState) {
+    let palette = state.theme.colors();
+    let popup = centered_rect(76, 64, area);
+    frame.render_widget(Clear, popup);
+    let lines = match state.unified_selected() {
+        Some(r) => vec![
+            Line::from(Span::styled(r.name.clone(), palette.header_style())),
+            Line::from(format!(
+                "id: {} · repo: {} · provider: {}",
+                r.id, r.repo_id, r.provider
+            )),
+            Line::from(format!(
+                "accel: {} · framework: {} · fit: {}",
+                r.accel, r.framework, r.fit_badge
+            )),
+            Line::from(""),
+            Line::from(format!("Composite score: {:.1}/100", r.score)),
+            Line::from(format!(
+                "Quality {:.1} · Speed {:.1} · Fit {:.1} · Hw/Context {:.1}",
+                r.quality, r.speed_score, r.fit_score, r.context_or_hw_score
+            )),
+            Line::from(format!(
+                "Speed: {} ({}) · size {} · memory {}%",
+                r.speed_display, r.confidence, r.disk_display, r.mem_pct
+            )),
+            Line::from(format!(
+                "Use case: {} · task/ctx: {} · date: {} · installed: {}",
+                r.use_case, r.ctx_or_input, r.date, r.installed
+            )),
+            Line::from(""),
+            Line::from(format!("Run: {}", r.run_command)),
+            Line::from(""),
+            Line::from("Press Enter or Esc to close."),
+        ],
+        None => vec![Line::from("No model selected.")],
+    };
+    let para = Paragraph::new(lines).wrap(Wrap { trim: false }).block(
+        Block::default()
+            .borders(Borders::ALL)
+            .border_style(Style::default().fg(palette.accent))
+            .title(" Model details / Action card "),
+    );
+    frame.render_widget(para, popup);
+}
+
+fn render_unified(frame: &mut Frame, state: &TuiState) {
+    let palette = state.theme.colors();
+    let area = frame.area();
+    let chunks = Layout::default()
+        .direction(Direction::Vertical)
+        .constraints([
+            Constraint::Length(2), // honest NPU + GPU header
+            Constraint::Length(4), // boxed filter strip (2 lines)
+            Constraint::Min(5),    // full-width dense table
+            Constraint::Length(1), // footer
+        ])
+        .split(area);
+
+    frame.render_widget(
+        Paragraph::new(unified_header_lines(state, palette)),
+        chunks[0],
+    );
+    let filter_block = Block::default()
+        .borders(Borders::ALL)
+        .border_style(Style::default().fg(palette.accent))
+        .title(Span::styled(" Filters ", palette.header_style()));
+    let filter_inner = filter_block.inner(chunks[1]);
+    frame.render_widget(filter_block, chunks[1]);
+    frame.render_widget(Paragraph::new(unified_filter_lines(state)), filter_inner);
+
+    draw_unified_table(frame, chunks[2], state);
+    frame.render_widget(Paragraph::new(unified_footer(state, palette)), chunks[3]);
+
+    if state.show_help {
+        draw_help_overlay(frame, area);
+    }
+    if state.show_detail {
+        draw_unified_detail_modal(frame, area, state);
+    }
+    if state.remote_search_open {
+        draw_unified_remote_modal(frame, area, state);
+    }
+    if state.show_guide {
+        draw_unified_guide_modal(frame, area, state);
     }
 }

@@ -252,8 +252,19 @@ fn build_tui_state(cli: &Cli) -> Result<TuiState, String> {
     let profiles = UseCases::embedded()?;
     let bench = BenchStore::load_default().unwrap_or_default();
     let npu_bench = NpuBenchStore::load_default().unwrap_or_default();
-    let mut state = TuiState::new(profile, runtimes, catalog, profiles, bench, cli.max_context);
+    let theme = if let Some(raw) = &cli.theme {
+        raw.parse::<Theme>()
+            .map_err(|e| format!("invalid --theme: {e}"))?
+    } else {
+        Theme::load()
+    };
+    let mut state =
+        TuiState::new_unified(profile, runtimes, catalog, profiles, bench, cli.max_context);
     state.set_npu_bench(npu_bench);
+    let profile = state.profile.clone();
+    let rows = local_catalog_rows(&profile, cli)?;
+    state.set_unified_rows(rows);
+    state.set_theme(theme);
     Ok(state)
 }
 

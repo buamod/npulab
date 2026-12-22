@@ -166,6 +166,7 @@ pub struct TuiState {
     pub remote_search_query: String,
     pub remote_results: Vec<DiscoveredModel>,
     pub remote_search_pending: bool,
+    pub remote_error: Option<String>,
 
     // Rankings
     pub ranked: Vec<RankedModel>,
@@ -222,6 +223,7 @@ impl TuiState {
             remote_search_query: String::new(),
             remote_results: Vec::new(),
             remote_search_pending: false,
+            remote_error: None,
             ranked: Vec::new(),
             ranked_npu: Vec::new(),
             selected: 0,
@@ -349,13 +351,21 @@ impl TuiState {
             return Err("remote search query is empty".to_string());
         }
         let existing: BTreeSet<String> = self.unified_rows.iter().map(|r| r.id.clone()).collect();
-        let discovered = search_remote(&q, 25, client, &self.profile, &existing)?;
+        let discovered = match search_remote(&q, 25, client, &self.profile, &existing) {
+            Ok(d) => d,
+            Err(e) => {
+                self.remote_error = Some(e.clone());
+                self.remote_search_pending = false;
+                return Err(e);
+            }
+        };
         for d in &discovered {
             self.unified_rows.push(d.row.clone());
         }
         let count = discovered.len();
         self.remote_results = discovered;
         self.remote_search_pending = false;
+        self.remote_error = None;
         Ok(count)
     }
 
@@ -667,6 +677,7 @@ impl TuiState {
                 self.remote_search_query.clear();
                 self.remote_results.clear();
                 self.remote_search_pending = false;
+                self.remote_error = None;
             }
         }
     }
@@ -730,6 +741,7 @@ impl TuiState {
                 self.remote_search_query.clear();
                 self.remote_results.clear();
                 self.remote_search_pending = false;
+                self.remote_error = None;
             }
             Action::AppendChar(c) => {
                 self.search.push(c);

@@ -314,3 +314,179 @@ fn npu_help_and_detail_overlays_render() {
     assert!(detail.contains("Compute unit: CPU_AND_NE"));
     assert!(detail.contains("Latency:"));
 }
+
+// ---------------- Unified llmfit-style dense renderer ----------------
+
+fn unified_state() -> TuiState {
+    let (p, r, c, u, b, m) = state_args();
+    TuiState::new_unified(p, r, c, u, b, m)
+}
+
+#[test]
+fn unified_render_140x40_shows_llmfit_layout_and_honest_header() {
+    let s = unified_state();
+    let screen = render_state(&s, 140, 40);
+    assert!(screen.contains("NPU (Core ML / static graphs): Apple ANE"));
+    assert!(screen.contains("GPU (LLM GGUF/MLX)"));
+    assert!(screen.contains("LLM chat = GPU, not the Neural Engine"));
+    assert!(screen.contains("Core ML: ✓"));
+    assert!(screen.contains("Models ("));
+    assert!(screen.contains("Fit [f]: All Possible"));
+    assert!(screen.contains("Accel [m]: All"));
+    assert!(screen.contains("Provider [p]: All"));
+    assert!(screen.contains("Use Case [u]: All"));
+    assert!(screen.contains("Sort [s]: score"));
+    assert!(screen.contains("More Models [S]"));
+    assert!(screen.contains("Theme [t]: Default"));
+    assert!(screen.contains("Model"));
+    assert!(screen.contains("Score"));
+    assert!(screen.contains("Speed"));
+    assert!(screen.contains("Fit"));
+    assert!(screen.contains("Use Case"));
+    assert!(screen.contains("Guide [w]"));
+    let first = s.unified_visible()[0].name.clone();
+    let short: String = first.chars().take(10).collect();
+    assert!(
+        screen.contains(&short),
+        "first row {short:?} missing from screen"
+    );
+}
+
+#[test]
+fn unified_render_80x24_does_not_panic_and_keeps_core_panels() {
+    let s = unified_state();
+    let screen = render_state(&s, 80, 24);
+    assert!(screen.contains("NPU (Core ML"));
+    assert!(screen.contains("Models ("));
+    assert!(screen.contains("Fit [f]"));
+    assert!(screen.contains("Score"));
+    assert_eq!(screen.lines().count(), 24);
+}
+
+#[test]
+fn unified_fit_key_updates_count_on_screen() {
+    let mut s = unified_state();
+    let all = render_state(&s, 140, 40);
+    let total = s.unified_rows.len();
+    let all_count = s.visible_count();
+    let all_marker = format!("Models ({all_count}/{total})");
+    assert!(all.contains(&all_marker), "missing {all_marker}");
+
+    press(&mut s, KeyCode::Char('f'));
+    let laptop_count = s.visible_count();
+    assert!(laptop_count < all_count);
+    let laptop = render_state(&s, 140, 40);
+    assert!(laptop.contains("Fit [f]: Fits Laptop"));
+    assert!(laptop.contains(&format!("Models ({laptop_count}/{total})")));
+    assert!(!laptop.contains(&all_marker));
+
+    press(&mut s, KeyCode::Char('f'));
+    let native = render_state(&s, 140, 40);
+    assert!(native.contains("Fit [f]: My NPU Native"));
+    press(&mut s, KeyCode::Char('f'));
+    let perfect = render_state(&s, 140, 40);
+    assert!(perfect.contains("Fit [f]: Perfect Only"));
+}
+
+#[test]
+fn unified_theme_cycles_label_and_header_color() {
+    use npulab::tui::theme::Theme;
+    use ratatui::Terminal;
+    use ratatui::backend::TestBackend;
+
+    let mut s = unified_state();
+    press(&mut s, KeyCode::Char('t'));
+    assert_eq!(s.theme, Theme::Dracula);
+    let screen = render_state(&s, 140, 40);
+    assert!(screen.contains("Theme [t]: Dracula"));
+    assert!(screen.contains("Theme: Dracula"));
+
+    let mut terminal = Terminal::new(TestBackend::new(140, 40)).expect("terminal");
+    terminal.draw(|frame| ui::render(frame, &s)).expect("draw");
+    let buffer = terminal.backend().buffer().clone();
+    let fg = buffer[(0, 0)].style().fg;
+    assert_eq!(fg, Some(Theme::Dracula.colors().accent));
+}
+
+#[test]
+fn unified_modals_render_guide_remote_search_detail_and_help() {
+    let mut s = unified_state();
+
+    press(&mut s, KeyCode::Char('w'));
+    let guide = render_state(&s, 140, 40);
+    assert!(guide.contains("How to search, download & run"));
+    assert!(guide.contains("NOT the Neural Engine"));
+    assert!(guide.contains("Step 1 — Search"));
+    assert!(guide.contains("Step 2 — Download"));
+    assert!(guide.contains("Step 3 — Run / benchmark"));
+    assert!(guide.contains("npulab pull"));
+    assert!(guide.contains("npulab bench-npu"));
+    press(&mut s, KeyCode::Esc);
+
+    press(&mut s, KeyCode::Char('S'));
+    for ch in "whisper".chars() {
+        press(&mut s, KeyCode::Char(ch));
+    }
+    let remote = render_state(&s, 140, 40);
+    assert!(remote.contains("Search Hugging Face for more models"));
+    assert!(remote.contains("Query: whisper█"));
+    press(&mut s, KeyCode::Esc);
+
+    press(&mut s, KeyCode::Enter);
+    let detail = render_state(&s, 140, 40);
+    assert!(detail.contains("Model details / Action card"));
+    assert!(detail.contains("Composite score:"));
+    assert!(detail.contains("Run:"));
+    press(&mut s, KeyCode::Esc);
+
+    press(&mut s, KeyCode::Char('?'));
+    let help = render_state(&s, 140, 40);
+    assert!(help.contains("Keybindings"));
+    assert!(help.contains("Switch NPU / LLM mode"));
+    assert!(help.contains("Search Hugging Face"));
+}
+
+#[test]
+fn unified_search_prompt_and_empty_state_render() {
+    let mut s = unified_state();
+    press(&mut s, KeyCode::Char('/'));
+    for ch in "whisper".chars() {
+        press(&mut s, KeyCode::Char(ch));
+    }
+    let editing = render_state(&s, 140, 40);
+    assert!(editing.contains("Search: whisper█"));
+    assert!(editing.contains("Enter apply"));
+    press(&mut s, KeyCode::Enter);
+    let filtered = render_state(&s, 140, 40);
+    assert!(filtered.contains("Filter: \"whisper\""));
+    assert!(filtered.contains("Models ("));
+
+    press(&mut s, KeyCode::Char('/'));
+    for ch in "zzzzzz".chars() {
+        press(&mut s, KeyCode::Char(ch));
+    }
+    press(&mut s, KeyCode::Enter);
+    let empty = render_state(&s, 140, 40);
+    assert!(empty.contains("No models match"));
+    assert!(empty.contains("Filter: \"zzzzzz\""));
+}
+
+#[test]
+fn unified_theme_variants_render_without_panic() {
+    use npulab::tui::theme::Theme;
+    let mut s = unified_state();
+    for theme in [
+        Theme::Nord,
+        Theme::Solarized,
+        Theme::Monokai,
+        Theme::Gruvbox,
+        Theme::TokyoNight,
+        Theme::CatppuccinLatte,
+        Theme::CatppuccinFrappe,
+        Theme::CatppuccinMocha,
+    ] {
+        s.set_theme(theme);
+        let screen = render_state(&s, 140, 40);
+        assert!(screen.contains(&format!("Theme: {}", theme.label())));
+    }
+}
