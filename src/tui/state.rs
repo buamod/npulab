@@ -1,6 +1,8 @@
 use std::cmp::Ordering;
+use std::collections::BTreeSet;
+use std::path::Path;
 
-use ratatui::crossterm::event::KeyEvent;
+use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
 use crate::bench::BenchStore;
 use crate::catalog::Catalog;
@@ -11,8 +13,72 @@ use crate::npu::score::{RankedNpuModel, rank_npu_models};
 use crate::npu::{NpuCatalog, NpuUseCase};
 use crate::runtime::RuntimeStatus;
 use crate::score::{RankedModel, rank_models};
+use crate::search_remote::{DiscoveredModel, RemoteSearchClient, SavedModelsStore, search_remote};
 use crate::tui::keymap::{Action, map_key};
+use crate::tui::theme::Theme;
+use crate::unified::{
+    AccelFilter, CatalogRow, FitFilter, ProviderFilter, build_unified_rows, filter_rows,
+};
 use crate::usecase::{UseCase, UseCases};
+
+/// Unified use-case filter cycle for the dense browser.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum UseCaseFilter {
+    All,
+    Npu(NpuUseCase),
+    Llm(UseCase),
+}
+
+impl UseCaseFilter {
+    pub const ALL: [UseCaseFilter; 12] = [
+        UseCaseFilter::All,
+        UseCaseFilter::Npu(NpuUseCase::NpuVision),
+        UseCaseFilter::Npu(NpuUseCase::NpuSpeech),
+        UseCaseFilter::Npu(NpuUseCase::NpuImage),
+        UseCaseFilter::Npu(NpuUseCase::NpuEmbed),
+        UseCaseFilter::Llm(UseCase::Chat),
+        UseCaseFilter::Llm(UseCase::Coder),
+        UseCaseFilter::Llm(UseCase::Cyber),
+        UseCaseFilter::Llm(UseCase::Reasoning),
+        UseCaseFilter::Llm(UseCase::General),
+        UseCaseFilter::Llm(UseCase::Multimodal),
+        UseCaseFilter::Llm(UseCase::Embedding),
+    ];
+
+    pub fn id(self) -> String {
+        match self {
+            UseCaseFilter::All => "all".to_string(),
+            UseCaseFilter::Npu(uc) => uc.id().to_string(),
+            UseCaseFilter::Llm(uc) => uc.id().to_string(),
+        }
+    }
+
+    pub fn label(self) -> String {
+        match self {
+            UseCaseFilter::All => "All".to_string(),
+            UseCaseFilter::Npu(uc) => uc.label().to_string(),
+            UseCaseFilter::Llm(uc) => uc.label().to_string(),
+        }
+    }
+
+    pub fn next(self) -> Self {
+        let idx = Self::ALL.iter().position(|u| *u == self).unwrap_or(0);
+        Self::ALL[(idx + 1) % Self::ALL.len()]
+    }
+
+    pub fn prev(self) -> Self {
+        let idx = Self::ALL.iter().position(|u| *u == self).unwrap_or(0);
+        Self::ALL[(idx + Self::ALL.len() - 1) % Self::ALL.len()]
+    }
+
+    pub fn matches(self, row: &CatalogRow) -> bool {
+        match self {
+            UseCaseFilter::All => true,
+            UseCaseFilter::Npu(uc) => row.use_case == uc.id(),
+            UseCaseFilter::Llm(uc) => row.use_case == uc.id(),
+        }
+    }
+}
 
 /// Top-level TUI mode. NPU is the primary view.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -86,6 +152,21 @@ pub struct TuiState {
     pub ane_only: bool,
     pub perfect_only: bool,
 
+    // Unified llmfit-style dense browser state
+    pub unified: bool,
+    pub theme: Theme,
+    pub unified_rows: Vec<CatalogRow>,
+    pub fit_filter: FitFilter,
+    pub accel_filter: AccelFilter,
+    pub provider_filter: ProviderFilter,
+    pub use_case_filter: UseCaseFilter,
+    pub installed_only: bool,
+    pub show_guide: bool,
+    pub remote_search_open: bool,
+    pub remote_search_query: String,
+    pub remote_results: Vec<DiscoveredModel>,
+    pub remote_search_pending: bool,
+
     // Rankings
     pub ranked: Vec<RankedModel>,
     pub ranked_npu: Vec<RankedNpuModel>,
@@ -128,6 +209,19 @@ impl TuiState {
             use_case: UseCase::General,
             ane_only: false,
             perfect_only: false,
+            unified: false,
+            theme: Theme::Default,
+            unified_rows: Vec::new(),
+            fit_filter: FitFilter::AllPossible,
+            accel_filter: AccelFilter::All,
+            provider_filter: ProviderFilter::All,
+            use_case_filter: UseCaseFilter::All,
+            installed_only: false,
+            show_guide: false,
+            remote_search_open: false,
+            remote_search_query: String::new(),
+            remote_results: Vec::new(),
+            remote_search_pending: false,
             ranked: Vec::new(),
             ranked_npu: Vec::new(),
             selected: 0,
@@ -156,6 +250,134 @@ impl TuiState {
         s.selected = 0;
         s.clamp_selection();
         s
+    }
+
+    /// Create the unified llmfit-style dense browser state (default app mode).
+    pub fn new_unified(
+        profile: SystemProfile,
+        runtimes: RuntimeStatus,
+        catalog: Catalog,
+        profiles: UseCases,
+        bench: BenchStore,
+        max_context: Option<u64>,
+    ) -> Self {
+        let mut s = Self::new(profile, runtimes, catalog, profiles, bench, max_context);
+        s.unified = true;
+        s.mode = TuiMode::Npu;
+        s.recompute_unified();
+        s.selected = 0;
+        s.clamp_selection();
+        s
+    }
+
+    pub fn recompute_unified(&mut self) {
+        self.unified_rows = build_unified_rows(
+            &self.profile,
+            &self.npu_catalog,
+            &self.npu_bench,
+            &self.catalog,
+            &self.profiles,
+            &self.bench,
+            self.max_context,
+            &[],
+        );
+        self.clamp_selection();
+    }
+
+    /// Replace unified rows (e.g. with live installed + saved rows from the CLI).
+    pub fn set_unified_rows(&mut self, rows: Vec<CatalogRow>) {
+        self.unified_rows = rows;
+        self.selected = 0;
+        self.clamp_selection();
+    }
+
+    pub fn set_theme(&mut self, theme: Theme) {
+        self.theme = theme;
+    }
+
+    /// Apply Fit / Accel / Provider / UseCase / Installed filters, search, and sort.
+    pub fn unified_visible(&self) -> Vec<&CatalogRow> {
+        let mut rows = filter_rows(
+            &self.unified_rows,
+            self.fit_filter,
+            self.accel_filter,
+            self.provider_filter,
+            &self.search,
+        );
+        rows.retain(|r| self.use_case_filter.matches(r));
+        if self.installed_only {
+            rows.retain(|r| r.installed);
+        }
+        match self.sort {
+            TuiSort::Score => rows.sort_by(|a, b| {
+                b.score
+                    .partial_cmp(&a.score)
+                    .unwrap_or(Ordering::Equal)
+                    .then_with(|| a.id.cmp(&b.id))
+            }),
+            TuiSort::Tps => rows.sort_by(|a, b| {
+                b.speed_score
+                    .partial_cmp(&a.speed_score)
+                    .unwrap_or(Ordering::Equal)
+                    .then_with(|| b.score.partial_cmp(&a.score).unwrap_or(Ordering::Equal))
+                    .then_with(|| a.id.cmp(&b.id))
+            }),
+            TuiSort::Mem => rows.sort_by(|a, b| {
+                a.mem_pct
+                    .partial_cmp(&b.mem_pct)
+                    .unwrap_or(Ordering::Equal)
+                    .then_with(|| b.score.partial_cmp(&a.score).unwrap_or(Ordering::Equal))
+                    .then_with(|| a.id.cmp(&b.id))
+            }),
+        }
+        rows
+    }
+
+    pub fn unified_selected(&self) -> Option<CatalogRow> {
+        self.unified_visible()
+            .get(self.selected)
+            .map(|r| (*r).clone())
+    }
+
+    /// Run a live remote search using the injected client, merging hits into unified rows.
+    pub fn run_remote_search_with(
+        &mut self,
+        client: &dyn RemoteSearchClient,
+    ) -> Result<usize, String> {
+        let q = self.remote_search_query.trim().to_string();
+        if q.is_empty() {
+            return Err("remote search query is empty".to_string());
+        }
+        let existing: BTreeSet<String> = self.unified_rows.iter().map(|r| r.id.clone()).collect();
+        let discovered = search_remote(&q, 25, client, &self.profile, &existing)?;
+        for d in &discovered {
+            self.unified_rows.push(d.row.clone());
+        }
+        let count = discovered.len();
+        self.remote_results = discovered;
+        self.remote_search_pending = false;
+        Ok(count)
+    }
+
+    /// Save the Nth discovered remote result into a SavedModelsStore file.
+    pub fn save_remote_result_to(&mut self, index: usize, path: &Path) -> Result<(), String> {
+        let model = self
+            .remote_results
+            .get(index)
+            .cloned()
+            .ok_or_else(|| format!("no remote search result at index {index}"))?;
+        let mut store = SavedModelsStore::load(path).unwrap_or_else(|_| SavedModelsStore {
+            path: path.to_path_buf(),
+            models: Vec::new(),
+        });
+        store.add(model);
+        store.save()
+    }
+
+    pub fn save_remote_result(&mut self, index: usize) -> Result<String, String> {
+        let path = SavedModelsStore::default_path();
+        self.save_remote_result_to(index, &path)?;
+        Ok(path.display().to_string())
     }
 
     /// Replace the NPU benchmark store and re-rank.
@@ -294,6 +516,9 @@ impl TuiState {
 
     /// Number of rows visible in the active mode.
     pub fn visible_count(&self) -> usize {
+        if self.unified {
+            return self.unified_visible().len();
+        }
         match self.mode {
             TuiMode::Npu => self.visible_npu().len(),
             TuiMode::Llm => self.visible().len(),
@@ -336,12 +561,176 @@ impl TuiState {
         self.clamp_selection();
     }
 
+    fn apply_unified_action(&mut self, action: Action) {
+        match action {
+            Action::AppendChar(c) => {
+                self.search.push(c);
+                self.selected = 0;
+                self.clamp_selection();
+            }
+            Action::Backspace => {
+                self.search.pop();
+                self.selected = 0;
+                self.clamp_selection();
+            }
+            Action::CommitSearch => {
+                self.search_editing = false;
+                self.clamp_selection();
+            }
+            Action::Cancel => {
+                if self.search_editing {
+                    self.search_editing = false;
+                    self.search.clear();
+                    self.selected = 0;
+                    self.clamp_selection();
+                } else if self.show_help || self.show_detail {
+                    self.show_help = false;
+                    self.show_detail = false;
+                } else {
+                    self.should_quit = true;
+                }
+            }
+            Action::Quit => self.should_quit = true,
+            Action::ToggleHelp => self.show_help = !self.show_help,
+            Action::ToggleDetail => {
+                if self.visible_count() > 0 {
+                    self.show_detail = !self.show_detail;
+                }
+            }
+            Action::SelectTab(i) => {
+                self.use_case_filter = UseCaseFilter::ALL[i % UseCaseFilter::ALL.len()];
+                self.selected = 0;
+                self.clamp_selection();
+            }
+            Action::NextTab => {
+                self.use_case_filter = self.use_case_filter.next();
+                self.selected = 0;
+                self.clamp_selection();
+            }
+            Action::PrevTab => {
+                self.use_case_filter = self.use_case_filter.prev();
+                self.selected = 0;
+                self.clamp_selection();
+            }
+            Action::Down => {
+                let count = self.visible_count();
+                if count > 0 && self.selected + 1 < count {
+                    self.selected += 1;
+                }
+            }
+            Action::Up => self.selected = self.selected.saturating_sub(1),
+            Action::Home => self.selected = 0,
+            Action::End => {
+                let count = self.visible_count();
+                self.selected = count.saturating_sub(1);
+            }
+            Action::StartSearch => {
+                self.search_editing = true;
+                self.search.clear();
+                self.selected = 0;
+                self.clamp_selection();
+            }
+            Action::TogglePerfect => {
+                self.provider_filter = self.provider_filter.next();
+                self.selected = 0;
+                self.clamp_selection();
+            }
+            Action::ToggleAne => {
+                self.installed_only = !self.installed_only;
+                self.selected = 0;
+                self.clamp_selection();
+            }
+            Action::ToggleMode => {
+                self.accel_filter = self.accel_filter.next();
+                self.selected = 0;
+                self.clamp_selection();
+            }
+            Action::CycleFit => {
+                self.fit_filter = self.fit_filter.next();
+                self.selected = 0;
+                self.clamp_selection();
+            }
+            Action::CycleUseCase => {
+                self.use_case_filter = self.use_case_filter.next();
+                self.selected = 0;
+                self.clamp_selection();
+            }
+            Action::CycleSort => {
+                let idx = SORT_CYCLE.iter().position(|s| *s == self.sort).unwrap_or(0);
+                self.sort = SORT_CYCLE[(idx + 1) % SORT_CYCLE.len()];
+                self.clamp_selection();
+            }
+            Action::CycleTheme => self.theme = self.theme.next(),
+            Action::ToggleGuide => self.show_guide = !self.show_guide,
+            Action::OpenRemoteSearch => {
+                self.remote_search_open = true;
+                self.remote_search_query.clear();
+                self.remote_results.clear();
+                self.remote_search_pending = false;
+            }
+        }
+    }
+
+    fn handle_modal_keys(&mut self, key: &KeyEvent) -> bool {
+        if self.remote_search_open {
+            match key.code {
+                KeyCode::Esc => {
+                    self.remote_search_open = false;
+                    self.remote_search_query.clear();
+                    self.remote_results.clear();
+                    self.remote_search_pending = false;
+                }
+                KeyCode::Enter => self.remote_search_pending = true,
+                KeyCode::Backspace => {
+                    self.remote_search_query.pop();
+                }
+                KeyCode::Char('+') => {
+                    let _ = self.save_remote_result(0);
+                }
+                KeyCode::Char(c)
+                    if key.modifiers == KeyModifiers::NONE
+                        || key.modifiers == KeyModifiers::SHIFT =>
+                {
+                    self.remote_search_query.push(c);
+                }
+                _ => {}
+            }
+            return true;
+        }
+        if self.show_guide {
+            if matches!(
+                key.code,
+                KeyCode::Esc | KeyCode::Char('q') | KeyCode::Char('w')
+            ) {
+                self.show_guide = false;
+            }
+            return true;
+        }
+        false
+    }
+
     /// Apply one key event to the state machine.
     pub fn handle_key(&mut self, key: KeyEvent) {
+        if self.handle_modal_keys(&key) {
+            return;
+        }
         let Some(action) = map_key(&key, self.search_editing) else {
             return;
         };
+        if self.unified {
+            self.apply_unified_action(action);
+            return;
+        }
         match action {
+            Action::CycleFit | Action::CycleUseCase => {}
+            Action::CycleTheme => self.theme = self.theme.next(),
+            Action::ToggleGuide => self.show_guide = !self.show_guide,
+            Action::OpenRemoteSearch => {
+                self.remote_search_open = true;
+                self.remote_search_query.clear();
+                self.remote_results.clear();
+                self.remote_search_pending = false;
+            }
             Action::AppendChar(c) => {
                 self.search.push(c);
                 self.selected = 0;

@@ -1,10 +1,12 @@
 use serde::{Deserialize, Serialize};
 
-use crate::catalog::Model;
+use crate::catalog::{Catalog, Model};
 use crate::hardware::SystemProfile;
+use crate::npu::NpuCatalog;
 use crate::npu::NpuUseCase;
-use crate::npu::score::{ExecutionPath, RankedNpuModel};
-use crate::score::{Confidence, RankedModel};
+use crate::npu::score::{ExecutionPath, NpuBenchLookup, RankedNpuModel, score_npu_model};
+use crate::score::{BenchLookup, Confidence, RankedModel, score_one};
+use crate::usecase::{UseCase, UseCases};
 
 /// Laptop fit visibility mode. `AllPossible` never hides a model.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -345,6 +347,49 @@ pub fn row_from_llm(
             Confidence::Estimated => "estimated".to_string(),
         },
     }
+}
+
+/// Build the unified catalog: every NPU model (scored on its own NPU task),
+/// every LLM model (scored on its best LLM use case), plus saved remote rows.
+#[allow(clippy::too_many_arguments)]
+pub fn build_unified_rows(
+    profile: &SystemProfile,
+    npu_catalog: &NpuCatalog,
+    npu_bench: &dyn NpuBenchLookup,
+    llm_catalog: &Catalog,
+    profiles: &UseCases,
+    llm_bench: &dyn BenchLookup,
+    max_context: Option<u64>,
+    saved_rows: &[CatalogRow],
+) -> Vec<CatalogRow> {
+    let fp = profile.fingerprint();
+    let mut rows: Vec<CatalogRow> = Vec::new();
+    for m in npu_catalog.models() {
+        let ranked = score_npu_model(m, profile, m.npu_use_case, npu_bench, &fp);
+        rows.push(row_from_npu(&ranked, profile, false));
+    }
+    for m in llm_catalog.models() {
+        let mut best: Option<(UseCase, RankedModel)> = None;
+        for uc in UseCase::ALL {
+            let ranked = score_one(m, profile, profiles, uc, llm_bench, max_context);
+            let better = best
+                .as_ref()
+                .map(|(_, b)| ranked.score.composite > b.score.composite)
+                .unwrap_or(true);
+            if better {
+                best = Some((uc, ranked));
+            }
+        }
+        if let Some((uc, ranked)) = best {
+            rows.push(row_from_llm(m, &ranked, uc.id(), false));
+        }
+    }
+    for row in saved_rows {
+        let mut r = row.clone();
+        r.installed = false;
+        rows.push(r);
+    }
+    rows
 }
 
 /// Apply Fit / Accel / Provider / search filters to unified rows.

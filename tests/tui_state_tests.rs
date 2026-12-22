@@ -468,3 +468,232 @@ fn m_toggles_between_npu_and_llm_modes() {
     assert_eq!(s.use_case, UseCase::Chat);
     assert_eq!(s.visible_npu()[0].model_id, "yolo11n-coreml");
 }
+
+// ---------------- Unified llmfit-style browser state ----------------
+
+const HF_SEARCH_FIXTURE: &str = r#"[
+  {"id":"apple/coreml-TestVision","author":"apple","createdAt":"2025-01-02T00:00:00Z","downloads":500,"likes":10,"tags":["coreml","vision"]},
+  {"id":"OpenVINO/whisper-small-int8-ov","author":"OpenVINO","createdAt":"2025-02-03T00:00:00Z","downloads":700,"likes":5,"tags":["openvino","whisper"]}
+]"#;
+
+struct MockRemote {
+    body: String,
+}
+
+impl npulab::search_remote::RemoteSearchClient for MockRemote {
+    fn search(&self, _query: &str, _limit: usize) -> Result<String, String> {
+        Ok(self.body.clone())
+    }
+}
+
+fn unified_state() -> TuiState {
+    let (p, r, c, u, b, m) = args();
+    TuiState::new_unified(p, r, c, u, b, m)
+}
+
+#[test]
+fn unified_state_opens_with_all_possible_models_visible() {
+    let s = unified_state();
+    assert!(s.unified);
+    assert_eq!(s.fit_filter, npulab::unified::FitFilter::AllPossible);
+    assert!(s.unified_rows.len() >= 300, "rows={}", s.unified_rows.len());
+    assert!(!s.unified_visible().is_empty());
+    assert_eq!(s.selected, 0);
+    assert!(s.unified_visible().iter().any(|r| !r.runnable_on_host));
+    assert!(s.unified_visible().iter().any(|r| r.framework == "gguf"));
+    assert!(s.unified_visible().iter().any(|r| r.framework == "coreml"));
+}
+
+#[test]
+fn unified_fit_key_cycles_all_laptop_npu_perfect_monotonically() {
+    let mut s = unified_state();
+    let all_count = s.visible_count();
+    press(&mut s, KeyCode::Char('f'));
+    assert_eq!(s.fit_filter, npulab::unified::FitFilter::FitsLaptop);
+    let laptop_count = s.visible_count();
+    assert!(laptop_count > 0 && laptop_count < all_count);
+    assert!(s.unified_visible().iter().all(|r| r.runnable_on_host));
+
+    press(&mut s, KeyCode::Char('f'));
+    assert_eq!(s.fit_filter, npulab::unified::FitFilter::MyNpuNative);
+    let npu_count = s.visible_count();
+    assert!(npu_count > 0 && npu_count <= laptop_count);
+    assert!(s.unified_visible().iter().all(|r| r.native_on_host_npu));
+
+    press(&mut s, KeyCode::Char('f'));
+    assert_eq!(s.fit_filter, npulab::unified::FitFilter::PerfectOnly);
+    assert!(s.unified_visible().iter().all(|r| r.fit_badge == "Perfect"));
+
+    press(&mut s, KeyCode::Char('f'));
+    assert_eq!(s.fit_filter, npulab::unified::FitFilter::AllPossible);
+    assert_eq!(s.visible_count(), all_count);
+}
+
+#[test]
+fn unified_accel_provider_and_use_case_filters_cycle() {
+    let mut s = unified_state();
+    press(&mut s, KeyCode::Char('m'));
+    assert_eq!(s.accel_filter, npulab::unified::AccelFilter::Npu);
+    assert!(!s.unified_visible().is_empty());
+    assert!(s.unified_visible().iter().all(|r| r.is_npu_framework()));
+    press(&mut s, KeyCode::Char('m'));
+    assert_eq!(s.accel_filter, npulab::unified::AccelFilter::LlmGpu);
+    assert!(!s.unified_visible().is_empty());
+    assert!(s.unified_visible().iter().all(|r| !r.is_npu_framework()));
+    press(&mut s, KeyCode::Char('m'));
+    assert_eq!(s.accel_filter, npulab::unified::AccelFilter::All);
+
+    press(&mut s, KeyCode::Char('p'));
+    assert_eq!(s.provider_filter, npulab::unified::ProviderFilter::CoreMl);
+    assert!(!s.unified_visible().is_empty());
+    assert!(
+        s.unified_visible()
+            .iter()
+            .all(|r| r.provider_group() == npulab::unified::ProviderFilter::CoreMl)
+    );
+    press(&mut s, KeyCode::Char('p'));
+    assert_eq!(s.provider_filter, npulab::unified::ProviderFilter::Anemll);
+
+    // Reset provider to All via full cycle (remaining 6 steps).
+    for _ in 0..6 {
+        press(&mut s, KeyCode::Char('p'));
+    }
+    assert_eq!(s.provider_filter, npulab::unified::ProviderFilter::All);
+
+    press(&mut s, KeyCode::Char('u'));
+    assert_eq!(s.use_case_filter.id(), "npu_vision");
+    assert!(!s.unified_visible().is_empty());
+    assert!(
+        s.unified_visible()
+            .iter()
+            .all(|r| r.use_case == "npu_vision")
+    );
+
+    press(&mut s, KeyCode::Tab);
+    assert_eq!(s.use_case_filter.id(), "npu_speech");
+    assert!(
+        s.unified_visible()
+            .iter()
+            .all(|r| r.use_case == "npu_speech")
+    );
+
+    // Digit 6 selects the 6th use-case filter (Chat).
+    press(&mut s, KeyCode::Char('6'));
+    assert_eq!(s.use_case_filter.id(), "chat");
+}
+
+#[test]
+fn unified_theme_sort_and_installed_filters_work() {
+    let mut s = unified_state();
+    assert_eq!(s.theme, npulab::tui::theme::Theme::Default);
+    press(&mut s, KeyCode::Char('t'));
+    assert_eq!(s.theme, npulab::tui::theme::Theme::Dracula);
+    press(&mut s, KeyCode::Char('t'));
+    assert_eq!(s.theme, npulab::tui::theme::Theme::Nord);
+
+    press(&mut s, KeyCode::Char('s'));
+    assert_eq!(s.sort, TuiSort::Tps);
+    let speeds: Vec<f64> = s.unified_visible().iter().map(|r| r.speed_score).collect();
+    assert!(
+        speeds.windows(2).all(|w| w[0] >= w[1]),
+        "speed not descending"
+    );
+    press(&mut s, KeyCode::Char('s'));
+    assert_eq!(s.sort, TuiSort::Mem);
+    let mem: Vec<f64> = s.unified_visible().iter().map(|r| r.mem_pct).collect();
+    assert!(mem.windows(2).all(|w| w[0] <= w[1]), "memory not ascending");
+    press(&mut s, KeyCode::Char('s'));
+    assert_eq!(s.sort, TuiSort::Score);
+
+    s.unified_rows[0].installed = true;
+    let installed_id = s.unified_rows[0].id.clone();
+    press(&mut s, KeyCode::Char('a'));
+    assert!(s.installed_only);
+    let vis = s.unified_visible();
+    assert_eq!(vis.len(), 1);
+    assert_eq!(vis[0].id, installed_id);
+    press(&mut s, KeyCode::Char('a'));
+    assert!(!s.installed_only);
+    assert!(s.visible_count() > 1);
+}
+
+#[test]
+fn unified_remote_search_modal_merges_and_saves_results() {
+    let mut s = unified_state();
+    let before = s.unified_rows.len();
+    press(&mut s, KeyCode::Char('S'));
+    assert!(s.remote_search_open);
+    for ch in "whisper".chars() {
+        press(&mut s, KeyCode::Char(ch));
+    }
+    assert_eq!(s.remote_search_query, "whisper");
+    press(&mut s, KeyCode::Backspace);
+    assert_eq!(s.remote_search_query, "whispe");
+    press(&mut s, KeyCode::Char('r'));
+    press(&mut s, KeyCode::Enter);
+    assert!(s.remote_search_pending);
+
+    let client = MockRemote {
+        body: HF_SEARCH_FIXTURE.to_string(),
+    };
+    let added = s.run_remote_search_with(&client).expect("remote search");
+    assert_eq!(added, 2);
+    assert!(!s.remote_search_pending);
+    assert_eq!(s.remote_results.len(), 2);
+    assert_eq!(s.unified_rows.len(), before + 2);
+    assert!(
+        s.unified_rows
+            .iter()
+            .any(|r| r.id == "apple-coreml-testvision")
+    );
+    let added_row = s
+        .unified_rows
+        .iter()
+        .find(|r| r.id == "apple-coreml-testvision")
+        .unwrap();
+    assert_eq!(added_row.repo_id, "apple/coreml-TestVision");
+    assert!(added_row.native_on_host_npu);
+
+    let dir = tempfile::tempdir().expect("tempdir");
+    let saved_path = dir.path().join("saved_models.json");
+    s.save_remote_result_to(0, &saved_path)
+        .expect("save result");
+    let store = npulab::search_remote::SavedModelsStore::load(&saved_path).expect("load saved");
+    assert_eq!(store.len(), 1);
+    assert_eq!(store.models[0].repo_id, "apple/coreml-TestVision");
+
+    press(&mut s, KeyCode::Esc);
+    assert!(!s.remote_search_open);
+    assert!(s.remote_search_query.is_empty());
+    assert!(s.remote_results.is_empty());
+    assert!(
+        s.unified_rows.len() == before + 2,
+        "merged rows stay after modal closes"
+    );
+
+    // Live modal local filter
+    press(&mut s, KeyCode::Char('/'));
+    type_text(&mut s, "whisper");
+    press(&mut s, KeyCode::Enter);
+    assert!(!s.search_editing && s.search == "whisper");
+    assert!(s.visible_count() > 0);
+}
+
+#[test]
+fn unified_guide_modal_opens_and_closes_without_quitting() {
+    let mut s = unified_state();
+    press(&mut s, KeyCode::Char('w'));
+    assert!(s.show_guide);
+    press(&mut s, KeyCode::Char('x'));
+    assert!(s.show_guide);
+    press(&mut s, KeyCode::Esc);
+    assert!(!s.show_guide);
+    assert!(!s.should_quit);
+    press(&mut s, KeyCode::Char('w'));
+    assert!(s.show_guide);
+    press(&mut s, KeyCode::Char('q'));
+    assert!(!s.show_guide);
+    assert!(!s.should_quit);
+    press(&mut s, KeyCode::Char('q'));
+    assert!(s.should_quit);
+}

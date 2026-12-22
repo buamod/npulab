@@ -18,6 +18,11 @@ pub enum Action {
     TogglePerfect,
     ToggleAne,
     ToggleMode,
+    CycleFit,
+    CycleTheme,
+    CycleUseCase,
+    ToggleGuide,
+    OpenRemoteSearch,
     CycleSort,
     Backspace,
     AppendChar(char),
@@ -63,6 +68,11 @@ pub fn map_key(key: &KeyEvent, search_editing: bool) -> Option<Action> {
         KeyCode::Char('a') => Some(Action::ToggleAne),
         KeyCode::Char('m') => Some(Action::ToggleMode),
         KeyCode::Char('s') => Some(Action::CycleSort),
+        KeyCode::Char('f') => Some(Action::CycleFit),
+        KeyCode::Char('t') => Some(Action::CycleTheme),
+        KeyCode::Char('u') => Some(Action::CycleUseCase),
+        KeyCode::Char('w') => Some(Action::ToggleGuide),
+        KeyCode::Char('S') => Some(Action::OpenRemoteSearch),
         _ => None,
     }
 }

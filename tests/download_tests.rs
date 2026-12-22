@@ -229,6 +229,33 @@ fn ollama_tags_mark_installed_and_errors_are_clean() {
     assert!(err.contains("invalid Hugging Face repo"));
 }
 
+fn read_full_request(stream: &mut std::net::TcpStream) {
+    let mut buf = Vec::new();
+    let mut tmp = [0u8; 4096];
+    loop {
+        match stream.read(&mut tmp) {
+            Ok(0) => break,
+            Ok(n) => {
+                buf.extend_from_slice(&tmp[..n]);
+                if let Some(pos) = buf.windows(4).position(|w| w == b"\r\n\r\n") {
+                    let head = String::from_utf8_lossy(&buf[..pos]).to_string();
+                    let mut content_len = 0usize;
+                    for line in head.lines() {
+                        if let Some(v) = line.to_ascii_lowercase().strip_prefix("content-length:") {
+                            content_len = v.trim().parse().unwrap_or(0);
+                        }
+                    }
+                    let expected = pos + 4 + content_len;
+                    if buf.len() >= expected {
+                        break;
+                    }
+                }
+            }
+            Err(_) => break,
+        }
+    }
+}
+
 #[test]
 fn ollama_pull_streams_ndjson_success_and_reports_errors() {
     // Success mock server
@@ -236,8 +263,7 @@ fn ollama_pull_streams_ndjson_success_and_reports_errors() {
     let addr = listener.local_addr().unwrap();
     let handle = thread::spawn(move || {
         if let Ok((mut stream, _)) = listener.accept() {
-            let mut buf = [0u8; 4096];
-            let _ = stream.read(&mut buf);
+            read_full_request(&mut stream);
             let body = "{\"status\":\"pulling manifest\"}\n{\"status\":\"success\"}\n";
             let resp = format!(
                 "HTTP/1.1 200 OK\r\nContent-Type: application/x-ndjson\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
@@ -255,8 +281,7 @@ fn ollama_pull_streams_ndjson_success_and_reports_errors() {
     let addr = listener.local_addr().unwrap();
     let handle = thread::spawn(move || {
         if let Ok((mut stream, _)) = listener.accept() {
-            let mut buf = [0u8; 4096];
-            let _ = stream.read(&mut buf);
+            read_full_request(&mut stream);
             let body = "{\"error\":\"model not found\"}\n";
             let resp = format!(
                 "HTTP/1.1 200 OK\r\nContent-Type: application/x-ndjson\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",

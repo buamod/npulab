@@ -33,9 +33,7 @@ use npulab::score::{RankedModel, rank_models, score_one};
 use npulab::search_remote::{LiveHfSearchClient, SavedModelsStore, search_remote};
 use npulab::tui::TuiState;
 use npulab::tui::theme::Theme;
-use npulab::unified::{
-    AccelFilter, CatalogRow, FitFilter, ProviderFilter, filter_rows, row_from_llm, row_from_npu,
-};
+use npulab::unified::{AccelFilter, CatalogRow, FitFilter, ProviderFilter, filter_rows};
 use npulab::usecase::{UseCase, UseCases};
 
 fn detect_profile(cli: &Cli) -> SystemProfile {
@@ -63,30 +61,19 @@ fn local_catalog_rows(profile: &SystemProfile, cli: &Cli) -> Result<Vec<CatalogR
     let llm_catalog = Catalog::embedded()?;
     let profiles = UseCases::embedded()?;
     let llm_bench = BenchStore::load_default().unwrap_or_default();
-    let fp = profile.fingerprint();
-
-    let mut rows: Vec<CatalogRow> = Vec::new();
-    for m in npu_catalog.models() {
-        let ranked = score_npu_model(m, profile, m.npu_use_case, &npu_bench, &fp);
-        rows.push(row_from_npu(&ranked, profile, false));
-    }
-    for m in llm_catalog.models() {
-        let ranked = score_one(
-            m,
-            profile,
-            &profiles,
-            UseCase::General,
-            &llm_bench,
-            cli.max_context,
-        );
-        rows.push(row_from_llm(m, &ranked, "general", false));
-    }
-    if let Ok(saved) = SavedModelsStore::load(&SavedModelsStore::default_path()) {
-        for mut row in saved.rows() {
-            row.installed = false;
-            rows.push(row);
-        }
-    }
+    let saved_rows = SavedModelsStore::load(&SavedModelsStore::default_path())
+        .map(|s| s.rows())
+        .unwrap_or_default();
+    let mut rows = npulab::unified::build_unified_rows(
+        profile,
+        &npu_catalog,
+        &npu_bench,
+        &llm_catalog,
+        &profiles,
+        &llm_bench,
+        cli.max_context,
+        &saved_rows,
+    );
     let installed = InstalledIndex::detect_live(&default_models_dir(), &cli.ollama_url);
     installed.mark_rows(&mut rows);
     Ok(rows)
