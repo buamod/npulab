@@ -1,3 +1,5 @@
+![NPU Lab](assets/npu-lab-banner.png)
+
 # npulab
 
 **Honest NPU-first local AI hardware lab** — the complement to [`llmfit`](https://github.com/AlexsJones/llmfit).
