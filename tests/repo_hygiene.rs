@@ -103,7 +103,7 @@ fn readme_has_honest_positioning_at_the_top() {
         "38–50 TOPS NPU",
         "what should I run on this thing, and how fast is it really?",
         "NOT the Neural Engine",
-        "llmfit",
+        "The local NPU & AI hardware lab",
         "9.35",
         "npulab run",
     ] {
@@ -112,6 +112,12 @@ fn readme_has_honest_positioning_at_the_top() {
             "README top section missing required positioning line: {needle:?}"
         );
     }
+    // Brand must stand on its own: never name another tool in the landing page.
+    let other_tool = concat!("llm", "fit");
+    assert!(
+        !content.to_lowercase().contains(other_tool),
+        "README must not reference {other_tool:?}; npulab stands on its own"
+    );
     assert!(
         content.contains("npulab run fastvit-t8-coreml --input"),
         "README must show real run command with input"
@@ -174,6 +180,7 @@ fn repo_contains_no_private_keys_or_work_identity() {
     let work_domain = "example.invalid";
     let work_mail = format!("user@{}", work_domain);
     let corporate_user = "exampleuser";
+    let other_tool = concat!("llm", "fit");
     let key_headers = [
         concat!("-----BEGIN ", "OPENSSH PRIVATE KEY", "-----"),
         concat!("-----BEGIN ", "RSA PRIVATE KEY", "-----"),
@@ -192,6 +199,10 @@ fn repo_contains_no_private_keys_or_work_identity() {
         assert!(
             !lower.contains(corporate_user),
             "work username leaked in {r}"
+        );
+        assert!(
+            !lower.contains(other_tool),
+            "brand must stand on its own: reference to another tool in {r}"
         );
         for header in key_headers {
             assert!(!content.contains(header), "private key material in {r}");

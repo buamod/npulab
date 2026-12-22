@@ -9,6 +9,7 @@ use crate::npu::score::RankedNpuModel;
 use crate::runtime::RuntimeStatus;
 use crate::runtime::coreml::CoreMlOutputValue;
 use crate::score::{Confidence, RankedModel};
+use crate::stack::{SlotProcessor, StackPlan};
 use crate::unified::CatalogRow;
 use crate::usecase::UseCase;
 
@@ -124,6 +125,87 @@ pub fn render_npu_run(out: &NpuRunOutput) -> String {
         out.latency_ms, out.iterations
     ));
     s
+}
+
+/// Render a simultaneous CPU + GPU + NPU stack plan.
+pub fn render_stack(plan: &StackPlan) -> String {
+    let mut out = String::new();
+    out.push_str(&format!(
+        "NPU + GPU simultaneous stack — {} profile\n",
+        plan.profile_label.to_uppercase()
+    ));
+    out.push_str(&format!("{}\n", plan.description));
+    out.push_str(&format!("Hardware: {}\n", plan.hardware_chip));
+    out.push_str(&format!("  NPU: {}\n", plan.npu_summary));
+    out.push_str(&format!("  GPU: {}\n\n", plan.gpu_summary));
+
+    let npu_slots: Vec<_> = plan
+        .slots
+        .iter()
+        .filter(|s| s.processor_kind != SlotProcessor::Gpu)
+        .collect();
+    let gpu_slots: Vec<_> = plan
+        .slots
+        .iter()
+        .filter(|s| s.processor_kind == SlotProcessor::Gpu)
+        .collect();
+
+    out.push_str("NPU slots (offloaded to the Neural Engine):\n");
+    if npu_slots.is_empty() {
+        out.push_str("  (none available for this profile)\n");
+    }
+    for s in &npu_slots {
+        out.push_str(&format!(
+            "  • [{}] {} ({})\n",
+            s.role, s.model_name, s.model_id
+        ));
+        out.push_str(&format!(
+            "      processor: {} · {} · {:.0} MB · fit: {}\n",
+            s.processor, s.framework, s.memory_mb, s.fit_badge
+        ));
+        out.push_str(&format!("      $ {}\n", s.command));
+    }
+    out.push('\n');
+    out.push_str("GPU slot (primary LLM — runs on the GPU, NOT the Neural Engine):\n");
+    if gpu_slots.is_empty() {
+        out.push_str("  (no runnable LLM found)\n");
+    }
+    for s in &gpu_slots {
+        out.push_str(&format!(
+            "  • [{}] {} ({})\n",
+            s.role, s.model_name, s.model_id
+        ));
+        out.push_str(&format!(
+            "      processor: {} · {} · {:.1} GB · fit: {}\n",
+            s.processor,
+            s.framework,
+            s.memory_mb / 1024.0,
+            s.fit_badge
+        ));
+        out.push_str(&format!("      $ {}\n", s.command));
+    }
+    out.push('\n');
+    out.push_str(&format!(
+        "Memory budget: NPU {:.2} GB + GPU {:.2} GB = {:.2} GB / {:.1} GB safe pool — {}\n",
+        plan.total_npu_mb / 1024.0,
+        plan.total_gpu_gb,
+        plan.total_combined_gb,
+        plan.gpu_pool_gb,
+        if plan.memory_ok {
+            "✓ no swap expected"
+        } else {
+            "✗ over budget"
+        }
+    ));
+    out.push_str(&format!("Note: {}\n", plan.note));
+    out.push_str(
+        "Scope (honest): NPU tasks run via Core ML on the Neural Engine; the primary LLM runs on the GPU via Ollama/llama.cpp — NOT the Neural Engine. Running both together uses CPU + GPU + NPU at the same time.\n",
+    );
+    out.push_str(&format!(
+        "Re-run: npulab stack --profile {}   ·   TUI: press c\n",
+        plan.profile.id()
+    ));
+    out
 }
 
 /// JSON envelope for NPU `info`.

@@ -14,6 +14,7 @@ use crate::npu::{NpuCatalog, NpuUseCase};
 use crate::runtime::RuntimeStatus;
 use crate::score::{RankedModel, rank_models};
 use crate::search_remote::{DiscoveredModel, RemoteSearchClient, SavedModelsStore, search_remote};
+use crate::stack::{StackPlan, StackProfile, build_stack};
 use crate::tui::keymap::{Action, map_key};
 use crate::tui::theme::Theme;
 use crate::unified::{
@@ -152,7 +153,7 @@ pub struct TuiState {
     pub ane_only: bool,
     pub perfect_only: bool,
 
-    // Unified llmfit-style dense browser state
+    // Unified dense browser state
     pub unified: bool,
     pub theme: Theme,
     pub unified_rows: Vec<CatalogRow>,
@@ -168,6 +169,9 @@ pub struct TuiState {
     pub remote_search_pending: bool,
     pub remote_error: Option<String>,
     pub status_message: Option<String>,
+    pub show_stack: bool,
+    pub stack_profile: StackProfile,
+    pub stack_plan: Option<StackPlan>,
 
     // Rankings
     pub ranked: Vec<RankedModel>,
@@ -226,6 +230,9 @@ impl TuiState {
             remote_search_pending: false,
             remote_error: None,
             status_message: None,
+            show_stack: false,
+            stack_profile: StackProfile::Cyber,
+            stack_plan: None,
             ranked: Vec::new(),
             ranked_npu: Vec::new(),
             selected: 0,
@@ -256,7 +263,7 @@ impl TuiState {
         s
     }
 
-    /// Create the unified llmfit-style dense browser state (default app mode).
+    /// Create the unified dense browser state (default app mode).
     pub fn new_unified(
         profile: SystemProfile,
         runtimes: RuntimeStatus,
@@ -716,6 +723,21 @@ impl TuiState {
                 self.status_message = None;
             }
             Action::ClearFilters => self.clear_all_filters(),
+            Action::ToggleStack => {
+                self.show_stack = !self.show_stack;
+                if self.show_stack {
+                    self.stack_plan = Some(build_stack(
+                        &self.profile,
+                        self.stack_profile,
+                        &self.npu_catalog,
+                        &self.catalog,
+                        &self.profiles,
+                        &self.bench,
+                        &self.npu_bench,
+                        self.max_context,
+                    ));
+                }
+            }
         }
     }
 
@@ -745,6 +767,15 @@ impl TuiState {
             }
             return true;
         }
+        if self.show_stack {
+            if matches!(
+                key.code,
+                KeyCode::Esc | KeyCode::Char('q') | KeyCode::Char('c')
+            ) {
+                self.show_stack = false;
+            }
+            return true;
+        }
         if self.show_guide {
             if matches!(
                 key.code,
@@ -770,7 +801,7 @@ impl TuiState {
             return;
         }
         match action {
-            Action::CycleFit | Action::CycleUseCase => {}
+            Action::CycleFit | Action::CycleUseCase | Action::ToggleStack => {}
             Action::CycleTheme => self.theme = self.theme.next(),
             Action::ToggleGuide => self.show_guide = !self.show_guide,
             Action::OpenRemoteSearch => {

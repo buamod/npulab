@@ -25,14 +25,15 @@ use npulab::output::{
     BestNpuOutput, BestOutput, DoctorOutput, GuideOutput, GuideStep, InfoOutput, NpuInfoOutput,
     NpuRunOutput, render_bench, render_bench_npu, render_best, render_best_npu, render_doctor,
     render_fit_csv, render_guide, render_info, render_npu_csv, render_npu_info, render_npu_run,
-    render_npu_table, render_ranked_table, render_recommend, render_system, render_unified_csv,
-    render_unified_table,
+    render_npu_table, render_ranked_table, render_recommend, render_stack, render_system,
+    render_unified_csv, render_unified_table,
 };
 use npulab::runtime::coreml::{LiveCoreMlInferRunner, LiveCoreMlRunner, infer_coreml};
 use npulab::runtime::ollama;
 use npulab::runtime::probe_runtimes;
 use npulab::score::{RankedModel, rank_models, score_one};
 use npulab::search_remote::{LiveHfSearchClient, SavedModelsStore, search_remote};
+use npulab::stack::{StackProfile, build_stack};
 use npulab::tui::TuiState;
 use npulab::tui::theme::Theme;
 use npulab::unified::{AccelFilter, CatalogRow, FitFilter, ProviderFilter, filter_rows};
@@ -523,6 +524,32 @@ fn run(cli: &Cli) -> Result<(), String> {
                 print_json(&out)?;
             } else {
                 print!("{}", render_guide(&out));
+            }
+            Ok(())
+        }
+
+        Commands::Stack {
+            profile: stack_profile,
+        } => {
+            let sp = StackProfile::parse(stack_profile)?;
+            let profile_hw = detect_profile(cli);
+            let npu_catalog = NpuCatalog::embedded()?;
+            let llm_bench = BenchStore::load_default().unwrap_or_default();
+            let npu_bench = NpuBenchStore::load_default().unwrap_or_default();
+            let plan = build_stack(
+                &profile_hw,
+                sp,
+                &npu_catalog,
+                &catalog,
+                &profiles,
+                &llm_bench,
+                &npu_bench,
+                cli.max_context,
+            );
+            if cli.json {
+                print_json(&plan)?;
+            } else {
+                print!("{}", render_stack(&plan));
             }
             Ok(())
         }

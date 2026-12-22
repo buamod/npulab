@@ -2,11 +2,10 @@
 
 # npulab
 
-**Honest NPU-first local AI hardware lab** — the complement to [`llmfit`](https://github.com/AlexsJones/llmfit).
+**The local NPU & AI hardware lab, written in pure Rust.**
 
-> Ollama and llama.cpp run LLM chat on your GPU (Metal/CUDA/ROCm), **NOT the Neural Engine**.
-> `npulab` shows what actually runs on your NPU (`Core ML`, `WhisperKit`, `OpenVINO`, `QNN`, `Ryzen AI`),
-> how well each model fits, and benchmarks real Core ML compute units.
+> Most local AI tools ignore your laptop's Neural Processing Unit — `Ollama` and `llama.cpp` run LLM chat on your GPU, **NOT the Neural Engine**.
+> `npulab` detects your NPU, scores what *actually* runs on it (`Core ML`, `WhisperKit`, `OpenVINO`, `QNN`, `Ryzen AI`), downloads ready-to-run bundles, and benchmarks real `CPU` vs `GPU` vs `NPU` speedups on your chip.
 
 **Who it is for:** owners of M1–M4 Macs, Intel Lunar Lake, AMD Ryzen AI, and Snapdragon X laptops who see “38–50 TOPS NPU” on the box and want a trustworthy answer to “what should I run on this thing, and how fast is it really?”
 
@@ -50,8 +49,9 @@ A neural processing unit (NPU) is a specialized integrated circuit designed to a
 - Ollama/llama.cpp never touch the Neural Engine — `npulab` never claims they do.
 - It detects **Apple ANE, Intel NPU, AMD XDNA, Qualcomm Hexagon** and labels every model honestly:
   `NPU` · `GPU fallback` · `CPU only` · `Too Tight`.
-- It keeps NPU-native tasks and GPU LLM chat in **one `llmfit`-style dense browser** with
+- It keeps NPU-native tasks and GPU LLM chat in **one dense browser** with
   `Fit [f]: All Possible ⇄ Fits Laptop ⇄ My NPU Native ⇄ Perfect Only`.
+- **`npulab stack`** plans a simultaneous **CPU + GPU + NPU** stack: small speech/vision/embedding models pinned on the Neural Engine while the primary LLM runs on the GPU inside one safe unified-memory budget.
 - Real Core ML compute-unit benchmarking (`CPU_ONLY` vs `CPU_AND_GPU` vs `CPU_AND_NE`) and real `npulab run` inference — not just catalog estimates.
 
 ## Features
@@ -62,7 +62,7 @@ A neural processing unit (NPU) is a specialized integrated circuit designed to a
 - **Use cases**: NPU Vision / Speech / Image / Classify-Embed + LLM Chat / Coder / Cyber / Reasoning / General / Multimodal / Embedding.
 - **Search → Pull → Run**: pure-Rust Hugging Face `.mlpackage`/`.mlmodelc` bundle downloader, Ollama pull for LLMs, real Core ML image inference, interactive Ollama chat.
 - **Real ANE benchmark card**: median latency per compute unit, throughput, and `ANE speedup vs CPU_ONLY`.
-- **`llmfit`-style interactive TUI**: full-width dense table, 10 themes, boxed filter strip, Action Card, HF search modal, Guide modal, help overlay.
+- **Interactive TUI**: full-width dense table, 10 themes, boxed filter strip, Action Card, HF search modal, Guide modal, Stack planner modal, help overlay.
 - **Pure Rust binary** — zero Python/Node runtime dependencies; fixture-based parsers tested on Linux CI.
 
 ## Install
@@ -108,9 +108,33 @@ npulab best npu-speech
 npulab best cyber
 npulab info fastvit-t8-coreml
 
+# Plan a simultaneous CPU + GPU + NPU stack
+npulab stack --profile cyber         # or coder / voice-agent / creator
+
 # Interactive TUI (default: All Possible models)
 npulab
 ```
+
+## Simultaneous CPU + GPU + NPU stack (`npulab stack`)
+
+Instead of leaving the Neural Engine idle while an LLM hogs the GPU, `npulab stack` assigns each workload to the right processor **at the same time** inside one unified-memory budget:
+
+- **NPU (Apple ANE / vendor NPU):** small static-graph tasks — speech-to-text (`whisper-small-coreml`), TTS (`kokoro-82m-tts-coreml`), OCR/vision (`yolo11n-coreml`, `trocr-small-coreml`), embeddings (`bge-small-en-v1.5-coreml`), upscaling (`realesrgan-x4-coreml`).
+- **GPU (Metal/CUDA/ROCm):** the primary LLM for the profile (`lily-cybersecurity-8b` for `cyber`, `qwen2.5-coder-7b` for `coder`, `qwen3-30b-a3b` for `voice-agent`, etc.).
+- Prints copy-paste commands for every slot and checks `NPU MB + GPU LLM GB <= safe pool` so both run together without swapping.
+
+```bash
+npulab stack --profile cyber
+# NPU slots (offloaded to the Neural Engine):
+#   • [Speech-to-Text] Whisper Small (Core ML ANE) (whisper-small-coreml) · 500 MB · Perfect
+#   • [Embeddings / RAG] BGE Small EN v1.5 (Core ML ANE) (bge-small-en-v1.5-coreml) · 130 MB · Perfect
+#   • [OCR / Log Vision] TrOCR Small (Core ML) (trocr-small-coreml) · 140 MB · Perfect
+# GPU slot (primary LLM — runs on the GPU, NOT the Neural Engine):
+#   • [LLM / Cyber (primary reasoning)] Lily Cybersecurity 8B (lily-cybersecurity-8b) · 9.7 GB · Perfect
+# Memory budget: NPU 0.75 GB + GPU 9.65 GB = 10.40 GB / 27.0 GB safe pool — ✓ no swap expected
+```
+
+TUI: press **`c`** for the Stack planner modal.
 
 ### What gets run, honestly
 
@@ -137,6 +161,7 @@ npulab
 | `w` | Guide modal — how to search, download and run |
 | `Enter` | Action card: score breakdown, `Run:` and `Pull:` commands |
 | `x` | Clear all filters (Fit, Accel, Provider, Use Case, Installed, Search) |
+| `c` | Stack planner modal — simultaneous CPU + GPU + NPU plan |
 | `?` | Keybindings help |
 | `q` / `Esc` | Quit / close overlay |
 

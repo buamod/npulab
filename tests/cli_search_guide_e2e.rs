@@ -312,3 +312,42 @@ fn guide_and_info_show_real_run_commands_by_model_kind() {
     let ttext = String::from_utf8_lossy(&info_third.stdout);
     assert!(ttext.contains("third-party NPU runtime"));
 }
+
+#[test]
+fn stack_cli_json_and_human_for_profiles() {
+    let dir = tempdir().expect("tempdir");
+    let v = json_stdout(&run_env(
+        &["stack", "--profile", "cyber", "--json", "--memory", "24"],
+        dir.path(),
+    ));
+    assert_eq!(v["profile"], "cyber");
+    assert_eq!(v["profile_label"], "Cyber");
+    let slots = v["slots"].as_array().expect("slots");
+    assert!(slots.len() >= 4);
+    assert!(slots.iter().any(|s| s["processor_kind"] == "gpu"));
+    assert!(slots.iter().any(|s| s["processor_kind"] == "npu"));
+    assert_eq!(v["memory_ok"], true);
+    assert!(v["note"].as_str().unwrap().contains("no swap expected"));
+
+    let human = run_env(
+        &["stack", "--profile", "voice-agent", "--memory", "24"],
+        dir.path(),
+    );
+    assert!(
+        human.status.success(),
+        "{}",
+        String::from_utf8_lossy(&human.stderr)
+    );
+    let text = String::from_utf8_lossy(&human.stdout);
+    assert!(text.contains("NPU + GPU simultaneous stack — VOICE AGENT profile"));
+    assert!(text.contains("NPU slots (offloaded to the Neural Engine)"));
+    assert!(text.contains("GPU slot (primary LLM"));
+    assert!(text.contains("Kokoro"));
+    assert!(text.contains("Memory budget:"));
+    assert!(text.contains("NOT the Neural Engine"));
+    assert!(text.contains("npulab stack --profile voice-agent"));
+
+    let bad = run_env(&["stack", "--profile", "bogus"], dir.path());
+    assert!(!bad.status.success());
+    assert!(String::from_utf8_lossy(&bad.stderr).contains("unknown stack profile"));
+}

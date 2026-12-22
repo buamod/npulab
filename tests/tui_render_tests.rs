@@ -315,7 +315,7 @@ fn npu_help_and_detail_overlays_render() {
     assert!(detail.contains("Latency:"));
 }
 
-// ---------------- Unified llmfit-style dense renderer ----------------
+// ---------------- Unified dense renderer ----------------
 
 fn unified_state() -> TuiState {
     let (p, r, c, u, b, m) = state_args();
@@ -323,7 +323,7 @@ fn unified_state() -> TuiState {
 }
 
 #[test]
-fn unified_render_140x40_shows_llmfit_layout_and_honest_header() {
+fn unified_render_140x40_shows_dense_layout_and_honest_header() {
     let s = unified_state();
     let screen = render_state(&s, 140, 40);
     assert!(screen.contains("NPU (Core ML / static graphs): Apple ANE"));
@@ -581,4 +581,18 @@ fn unified_remote_search_modal_shows_results_and_banner_after_merge() {
     assert!(after.contains("Filter: \"whisper\""));
     assert!(after.contains("Added 1 Hugging Face results for \"whisper\""));
     assert!(after.contains("WhisperKit"));
+}
+
+#[test]
+fn unified_stack_modal_renders_simultaneous_plan() {
+    let mut s = unified_state();
+    press(&mut s, KeyCode::Char('c'));
+    let screen = render_state(&s, 140, 40);
+    assert!(screen.contains("NPU + GPU Stack"));
+    assert!(screen.contains("NPU + GPU simultaneous stack — CYBER profile"));
+    assert!(screen.contains("NPU slots (offloaded to the Neural Engine)"));
+    assert!(screen.contains("GPU slot (primary LLM"));
+    assert!(screen.contains("NOT the Neural Engine"));
+    assert!(screen.contains("Memory budget:"));
+    assert!(screen.contains("npulab stack --profile cyber"));
 }

@@ -14,6 +14,7 @@ pub mod output;
 pub mod runtime;
 pub mod score;
 pub mod search_remote;
+pub mod stack;
 pub mod tui;
 pub mod unified;
 pub mod usecase;

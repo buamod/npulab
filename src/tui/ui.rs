@@ -459,7 +459,7 @@ fn draw_help_overlay(frame: &mut Frame, area: Rect) {
         Line::from("q                        Quit"),
         Line::from("Esc                      Close overlay or quit"),
         Line::from(
-            "f · t · S · w · x        Fit filter · Theme · Search Hugging Face · Guide · Clear all filters",
+            "f · t · S · w · x · c    Fit filter · Theme · Search Hugging Face · Guide · Clear all filters · Stack planner",
         ),
         Line::from(""),
         Line::from(Span::styled(
@@ -612,7 +612,7 @@ pub fn render(frame: &mut Frame, state: &TuiState) {
     }
 }
 
-// ---------------- Unified llmfit-style dense browser ----------------
+// ---------------- Unified dense browser ----------------
 
 fn npu_short_label(vendor: NpuVendor) -> &'static str {
     match vendor {
@@ -848,6 +848,7 @@ fn unified_footer(state: &TuiState, palette: crate::tui::theme::ThemePalette) ->
         "[/] search".to_string(),
         "[S] Search Hugging Face".to_string(),
         "[w] guide".to_string(),
+        "[c] stack".to_string(),
         "[Enter] action card".to_string(),
         "[?] help".to_string(),
         "[q] quit".to_string(),
@@ -1036,6 +1037,111 @@ fn draw_unified_detail_modal(frame: &mut Frame, area: Rect, state: &TuiState) {
     frame.render_widget(para, popup);
 }
 
+fn draw_unified_stack_modal(frame: &mut Frame, area: Rect, state: &TuiState) {
+    use crate::stack::SlotProcessor;
+    let palette = state.theme.colors();
+    let popup = centered_rect(86, 76, area);
+    frame.render_widget(Clear, popup);
+    let mut lines: Vec<Line> = Vec::new();
+    match &state.stack_plan {
+        Some(plan) => {
+            lines.push(Line::from(Span::styled(
+                format!(
+                    "NPU + GPU simultaneous stack — {} profile",
+                    plan.profile_label.to_uppercase()
+                ),
+                palette.header_style(),
+            )));
+            lines.push(Line::from(Span::styled(
+                plan.description.clone(),
+                palette.muted_style(),
+            )));
+            lines.push(Line::from(format!(
+                "Hardware: {} · NPU: {} · GPU: {}",
+                plan.hardware_chip, plan.npu_summary, plan.gpu_summary
+            )));
+            lines.push(Line::from(""));
+            lines.push(Line::from(Span::styled(
+                "NPU slots (offloaded to the Neural Engine):",
+                palette.header_style(),
+            )));
+            for s in plan
+                .slots
+                .iter()
+                .filter(|s| s.processor_kind != SlotProcessor::Gpu)
+            {
+                lines.push(Line::from(format!(
+                    "  • [{}] {} ({}) · {} · {:.0} MB · {}",
+                    s.role, s.model_name, s.model_id, s.processor, s.memory_mb, s.fit_badge
+                )));
+                lines.push(Line::from(Span::styled(
+                    format!("      $ {}", s.command),
+                    palette.muted_style(),
+                )));
+            }
+            lines.push(Line::from(""));
+            lines.push(Line::from(Span::styled(
+                "GPU slot (primary LLM — runs on the GPU, NOT the Neural Engine):",
+                palette.header_style(),
+            )));
+            for s in plan
+                .slots
+                .iter()
+                .filter(|s| s.processor_kind == SlotProcessor::Gpu)
+            {
+                lines.push(Line::from(format!(
+                    "  • [{}] {} ({}) · {} · {:.1} GB · {}",
+                    s.role,
+                    s.model_name,
+                    s.model_id,
+                    s.processor,
+                    s.memory_mb / 1024.0,
+                    s.fit_badge
+                )));
+                lines.push(Line::from(Span::styled(
+                    format!("      $ {}", s.command),
+                    palette.muted_style(),
+                )));
+            }
+            lines.push(Line::from(""));
+            lines.push(Line::from(format!(
+                "Memory budget: NPU {:.2} GB + GPU {:.2} GB = {:.2} GB / {:.1} GB safe pool — {}",
+                plan.total_npu_mb / 1024.0,
+                plan.total_gpu_gb,
+                plan.total_combined_gb,
+                plan.gpu_pool_gb,
+                if plan.memory_ok {
+                    "✓ no swap expected"
+                } else {
+                    "✗ over budget"
+                }
+            )));
+            lines.push(Line::from(Span::styled(
+                plan.note.clone(),
+                palette.muted_style(),
+            )));
+            lines.push(Line::from(
+                "Scope (honest): NPU tasks run on Core ML; the primary LLM runs on the GPU — NOT the Neural Engine. Both run simultaneously.",
+            ));
+            lines.push(Line::from(Span::styled(
+                format!(
+                    "CLI: npulab stack --profile {}   ·   Esc/c to close",
+                    plan.profile.id()
+                ),
+                palette.muted_style(),
+            )));
+        }
+        None => lines.push(Line::from("No stack plan available.")),
+    }
+    let para = Paragraph::new(lines).wrap(Wrap { trim: false }).block(
+        Block::default()
+            .borders(Borders::ALL)
+            .border_style(Style::default().fg(palette.accent))
+            .title(" NPU + GPU Stack "),
+    );
+    frame.render_widget(para, popup);
+}
+
 fn render_unified(frame: &mut Frame, state: &TuiState) {
     let palette = state.theme.colors();
     let area = frame.area();
@@ -1075,5 +1181,8 @@ fn render_unified(frame: &mut Frame, state: &TuiState) {
     }
     if state.show_guide {
         draw_unified_guide_modal(frame, area, state);
+    }
+    if state.show_stack {
+        draw_unified_stack_modal(frame, area, state);
     }
 }

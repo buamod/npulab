@@ -469,7 +469,7 @@ fn m_toggles_between_npu_and_llm_modes() {
     assert_eq!(s.visible_npu()[0].model_id, "yolo11n-coreml");
 }
 
-// ---------------- Unified llmfit-style browser state ----------------
+// ---------------- Unified dense browser state ----------------
 
 const HF_SEARCH_FIXTURE: &str = r#"[
   {"id":"apple/coreml-TestVision","author":"apple","createdAt":"2025-01-02T00:00:00Z","downloads":500,"likes":10,"tags":["coreml","vision"]},
@@ -825,4 +825,33 @@ fn remote_search_error_keeps_modal_open_with_error_text() {
             .contains("invalid HF search JSON")
     );
     assert!(!s.remote_search_pending);
+}
+
+#[test]
+fn stack_modal_c_opens_plan_and_closes() {
+    let mut s = unified_state();
+    press(&mut s, KeyCode::Char('c'));
+    assert!(s.show_stack);
+    let plan = s.stack_plan.clone().expect("stack plan");
+    assert!(!plan.slots.is_empty());
+    assert!(
+        plan.slots
+            .iter()
+            .any(|x| x.processor_kind == npulab::stack::SlotProcessor::Gpu)
+    );
+    assert!(
+        plan.slots
+            .iter()
+            .any(|x| x.processor_kind == npulab::stack::SlotProcessor::Npu)
+    );
+    assert_eq!(plan.profile, npulab::stack::StackProfile::Cyber);
+
+    press(&mut s, KeyCode::Char('c'));
+    assert!(!s.show_stack);
+    assert!(!s.should_quit);
+    press(&mut s, KeyCode::Char('c'));
+    assert!(s.show_stack);
+    press(&mut s, KeyCode::Esc);
+    assert!(!s.show_stack);
+    assert!(!s.should_quit);
 }

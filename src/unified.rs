@@ -167,7 +167,7 @@ pub enum RowSource {
     SavedRemote,
 }
 
-/// Unified dense-table row rendered by the llmfit-style TUI.
+/// Unified dense-table row rendered by the TUI.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct CatalogRow {
     pub id: String,

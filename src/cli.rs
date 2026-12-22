@@ -119,7 +119,7 @@ pub enum Commands {
         limit: usize,
     },
 
-    /// List top models for a target (llmfit-compatible)
+    /// List top models for a target
     Recommend {
         #[arg(long, default_value = "general")]
         use_case: Target,
@@ -168,6 +168,13 @@ pub enum Commands {
     Guide {
         /// Optional model id or org/repo for tailored commands
         model: Option<String>,
+    },
+
+    /// Plan a simultaneous CPU + GPU + NPU stack for a workload profile
+    Stack {
+        /// Profile: cyber, coder, voice-agent, creator
+        #[arg(long, default_value = "cyber")]
+        profile: String,
     },
 
     /// Run a downloaded model: real Core ML image inference or Ollama LLM chat

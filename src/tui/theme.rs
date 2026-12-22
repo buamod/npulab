@@ -11,7 +11,7 @@ pub const BAD: Color = Color::Red;
 pub const MUTED: Color = Color::DarkGray;
 pub const SELECTED_BG: Color = Color::DarkGray;
 
-/// Available color themes (llmfit-style cycle persisted to disk).
+/// Available color themes (cycle persisted to disk).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Theme {
     Default,
