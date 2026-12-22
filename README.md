@@ -1,5 +1,12 @@
 ![NPU Lab](assets/npu-lab-banner.png)
 
+<p align="center">
+  <a href="https://github.com/buamod/npulab/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/buamod/npulab/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://crates.io/crates/npulab"><img alt="Crates.io" src="https://img.shields.io/crates/v/npulab.svg"></a>
+  <a href="#license"><img alt="License" src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg"></a>
+  <a href="https://github.com/buamod/npulab/pkgs/container/npulab"><img alt="GHCR" src="https://img.shields.io/badge/ghcr.io-buamod%2Fnpulab-2496ED?logo=docker&logoColor=white"></a>
+</p>
+
 # npulab
 
 **The local NPU & AI hardware lab, written in pure Rust.**
@@ -67,7 +74,57 @@ A neural processing unit (NPU) is a specialized integrated circuit designed to a
 
 ## Install
 
-Requires Rust 1.85+ (edition 2024).
+Requires Rust 1.88+ (edition 2024) only when building from source.
+
+### One-line install (macOS & Linux)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/buamod/npulab/main/install.sh | sh
+```
+
+The installer detects your OS/CPU (`aarch64`/`x86_64` on macOS and Linux), downloads the matching GitHub Release tarball, verifies its SHA-256 checksum, and installs `npulab` to `~/.local/bin` (or `/usr/local/bin` as root).
+
+```bash
+# pin a release
+curl -fsSL https://raw.githubusercontent.com/buamod/npulab/main/install.sh | NPULAB_VERSION=v0.1.0 sh
+
+# custom install directory
+curl -fsSL https://raw.githubusercontent.com/buamod/npulab/main/install.sh | NPULAB_INSTALL_DIR="$HOME/bin" sh
+```
+
+If `~/.local/bin` is not on your PATH, the script prints the `export PATH=...` line to add.
+
+### Cargo (crates.io)
+
+```bash
+cargo install npulab
+```
+
+### Prebuilt release tarballs
+
+Download from [Releases](https://github.com/buamod/npulab/releases): `npulab-<target>.tar.gz` + `.sha256` for `aarch64-apple-darwin`, `x86_64-apple-darwin`, `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`.
+
+```bash
+curl -LO https://github.com/buamod/npulab/releases/download/v0.1.0/npulab-aarch64-apple-darwin.tar.gz
+curl -LO https://github.com/buamod/npulab/releases/download/v0.1.0/npulab-aarch64-apple-darwin.tar.gz.sha256
+shasum -a 256 -c npulab-aarch64-apple-darwin.tar.gz.sha256
+tar xzf npulab-aarch64-apple-darwin.tar.gz
+sudo mv npulab /usr/local/bin/
+```
+
+### Docker (GHCR)
+
+```bash
+docker pull ghcr.io/buamod/npulab:latest
+docker run --rm ghcr.io/buamod/npulab:latest --help
+docker run --rm ghcr.io/buamod/npulab:latest guide
+docker run --rm --add-host=host.docker.internal:host-gateway \
+  ghcr.io/buamod/npulab:latest --ollama-url http://host.docker.internal:11434 best chat
+```
+
+Container scope (honest): the Linux container works for catalog/search/guide/fitting and LLM benchmarks against a reachable Ollama. Core ML `bench-npu` / `run` require native macOS (Metal/ANE is not exposed inside Docker).
+
+### Build from source
 
 ```bash
 git clone https://github.com/buamod/npulab.git

@@ -48,6 +48,8 @@ fn required_open_source_files_exist() {
         "Cargo.toml",
         "Cargo.lock",
         "README.md",
+        "install.sh",
+        "Dockerfile",
         "LICENSE-MIT",
         "LICENSE-APACHE",
         ".gitignore",
@@ -55,6 +57,7 @@ fn required_open_source_files_exist() {
         "rustfmt.toml",
         ".github/workflows/ci.yml",
         ".github/workflows/release.yml",
+        ".github/workflows/docker.yml",
     ];
     for file in required {
         let path = repo_root().join(file);
@@ -130,6 +133,19 @@ fn readme_has_honest_positioning_at_the_top() {
         content.contains("MIT OR Apache-2.0"),
         "README must state license"
     );
+    for needle in [
+        "curl -fsSL https://raw.githubusercontent.com/buamod/npulab/main/install.sh | sh",
+        "cargo install npulab",
+        "ghcr.io/buamod/npulab",
+        "aarch64-unknown-linux-gnu",
+        "actions/workflows/ci.yml/badge.svg",
+        "img.shields.io/crates/v/npulab.svg",
+    ] {
+        assert!(
+            content.contains(needle),
+            "README missing install/badge reference: {needle:?}"
+        );
+    }
 }
 
 #[test]

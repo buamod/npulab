@@ -17,9 +17,11 @@ jobs:
         include:
           - os: ubuntu-latest
             target: x86_64-unknown-linux-gnu
+          - os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
           - os: macos-latest
             target: aarch64-apple-darwin
-          - os: macos-13
+          - os: macos-latest
             target: x86_64-apple-darwin
     steps:
       - uses: actions/checkout@v4
@@ -27,7 +29,7 @@ jobs:
         with:
           targets: ${{ matrix.target }}
       - uses: Swatinem/rust-cache@v2
-      - run: cargo build --release --target ${{ matrix.target }}
+      - run: cargo build --release --locked --target ${{ matrix.target }}
       - name: Package
         run: |
           cd target/${{ matrix.target }}/release
@@ -35,6 +37,7 @@ jobs:
           shasum -a 256 npulab-${{ matrix.target }}.tar.gz > npulab-${{ matrix.target }}.tar.gz.sha256
       - uses: softprops/action-gh-release@v2
         with:
+          generate_release_notes: true
           files: |
             target/${{ matrix.target }}/release/npulab-${{ matrix.target }}.tar.gz
             target/${{ matrix.target }}/release/npulab-${{ matrix.target }}.tar.gz.sha256

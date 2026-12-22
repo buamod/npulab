@@ -92,9 +92,35 @@ fn search_local_catalog_json_and_accel_filters() {
     }
 }
 
+fn system_json(dir: &std::path::Path) -> Value {
+    json_stdout(&run_env(
+        &[
+            "system",
+            "--json",
+            "--ollama-url",
+            "http://127.0.0.1:1",
+            "--llamacpp-url",
+            "http://127.0.0.1:1",
+        ],
+        dir,
+    ))
+}
+
+fn has_npu(sys: &Value) -> bool {
+    sys["npu"]["present"] == true
+}
+
+fn has_gpu_backend(sys: &Value) -> bool {
+    matches!(
+        sys["hardware"]["backend"].as_str(),
+        Some("metal" | "cuda" | "rocm")
+    )
+}
+
 #[test]
 fn fit_unified_all_laptop_npu_perfect_filters() {
     let dir = tempdir().expect("tempdir");
+    let sys = system_json(dir.path());
     let all = json_stdout(&run_env(
         &["fit", "--all", "--json", "--memory", "24"],
         dir.path(),
@@ -123,7 +149,12 @@ fn fit_unified_all_laptop_npu_perfect_filters() {
         dir.path(),
     ));
     let nrows = native.as_array().expect("array");
-    assert!(!nrows.is_empty());
+    if has_npu(&sys) {
+        assert!(!nrows.is_empty());
+    } else {
+        // Honesty: no NPU on this host => zero NPU-native claims.
+        assert!(nrows.is_empty());
+    }
     assert!(nrows.iter().all(|r| r["native_on_host_npu"] == true));
     assert!(nrows.len() <= lrows.len());
 
@@ -132,7 +163,12 @@ fn fit_unified_all_laptop_npu_perfect_filters() {
         dir.path(),
     ));
     let prows = perfect.as_array().expect("array");
-    assert!(!prows.is_empty());
+    if has_gpu_backend(&sys) {
+        assert!(!prows.is_empty());
+    } else {
+        // CPU-only hosts cap runnable verdicts at Good => no Perfect rows.
+        assert!(prows.is_empty());
+    }
     assert!(prows.iter().all(|r| r["fit_badge"] == "Perfect"));
 }
 
@@ -316,6 +352,7 @@ fn guide_and_info_show_real_run_commands_by_model_kind() {
 #[test]
 fn stack_cli_json_and_human_for_profiles() {
     let dir = tempdir().expect("tempdir");
+    let sys = system_json(dir.path());
     let v = json_stdout(&run_env(
         &["stack", "--profile", "cyber", "--json", "--memory", "24"],
         dir.path(),
@@ -325,7 +362,11 @@ fn stack_cli_json_and_human_for_profiles() {
     let slots = v["slots"].as_array().expect("slots");
     assert!(slots.len() >= 4);
     assert!(slots.iter().any(|s| s["processor_kind"] == "gpu"));
-    assert!(slots.iter().any(|s| s["processor_kind"] == "npu"));
+    if has_npu(&sys) {
+        assert!(slots.iter().any(|s| s["processor_kind"] == "npu"));
+    } else {
+        assert!(!slots.iter().any(|s| s["processor_kind"] == "npu"));
+    }
     assert_eq!(v["memory_ok"], true);
     assert!(v["note"].as_str().unwrap().contains("no swap expected"));
 

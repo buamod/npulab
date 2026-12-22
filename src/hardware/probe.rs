@@ -87,10 +87,10 @@ fn accel_driver_names() -> String {
     let mut names = Vec::new();
     for entry in entries.flatten() {
         let link = entry.path().join("device/driver");
-        if let Ok(target) = std::fs::read_link(&link) {
-            if let Some(name) = target.file_name() {
-                names.push(name.to_string_lossy().to_string());
-            }
+        if let Ok(target) = std::fs::read_link(&link)
+            && let Some(name) = target.file_name()
+        {
+            names.push(name.to_string_lossy().to_string());
         }
     }
     names.join("\n")

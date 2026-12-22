@@ -48,9 +48,34 @@ fn system_json_has_hardware_and_runtimes() {
 
 #[test]
 fn best_chat_and_cyber_json_pick_run_ready_models() {
-    let chat = json_stdout(&run(&["best", "chat", "--json", "--memory", "24"]));
-    let cyber = json_stdout(&run(&["best", "cyber", "--json", "--memory", "24"]));
-    let coder = json_stdout(&run(&["best", "coder", "--json", "--memory", "24"]));
+    // Pin memory + bandwidth so picks are identical on macOS Metal and Linux CI CPU-only hosts.
+    let chat = json_stdout(&run(&[
+        "best",
+        "chat",
+        "--json",
+        "--memory",
+        "24",
+        "--bandwidth",
+        "410",
+    ]));
+    let cyber = json_stdout(&run(&[
+        "best",
+        "cyber",
+        "--json",
+        "--memory",
+        "24",
+        "--bandwidth",
+        "410",
+    ]));
+    let coder = json_stdout(&run(&[
+        "best",
+        "coder",
+        "--json",
+        "--memory",
+        "24",
+        "--bandwidth",
+        "410",
+    ]));
 
     assert_eq!(chat["use_case"], "chat");
     assert_eq!(chat["use_case_name"], "Chat");
@@ -116,9 +141,26 @@ fn recommend_filters_min_fit_tool_use_and_limit() {
 
 #[test]
 fn fit_perfect_json_and_csv_and_limit() {
+    let sys = json_stdout(&run(&[
+        "system",
+        "--json",
+        "--ollama-url",
+        "http://127.0.0.1:1",
+        "--llamacpp-url",
+        "http://127.0.0.1:1",
+    ]));
+    let has_gpu = matches!(
+        sys["hardware"]["backend"].as_str(),
+        Some("metal" | "cuda" | "rocm")
+    );
     let v = json_stdout(&run(&["fit", "--perfect", "--json", "--memory", "24"]));
     let rows = v.as_array().expect("array");
-    assert!(!rows.is_empty());
+    if has_gpu {
+        assert!(!rows.is_empty());
+    } else {
+        // CPU-only hosts cap every runnable verdict at Good, so Perfect is honestly empty.
+        assert!(rows.is_empty());
+    }
     for r in rows {
         assert_eq!(r["fit"]["verdict"], "perfect");
         assert!(r["score"]["composite"].as_f64().unwrap() > 0.0);
