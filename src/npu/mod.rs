@@ -3,7 +3,8 @@ pub mod catalog;
 pub mod score;
 
 pub use catalog::{
-    AneSupport, ComputeUnit, Framework, InputType, NpuCatalog, NpuModel, NpuUseCase, Task,
+    AneSupport, ComputeUnit, Framework, InputType, NpuCatalog, NpuModel, NpuUseCase, RunKind, Task,
+    run_kind,
 };
 pub use score::{
     ExecutionPath, NoNpuBench, NpuBenchLookup, NpuFitVerdict, NpuScoreBreakdown, RankedNpuModel,

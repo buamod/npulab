@@ -204,6 +204,53 @@ impl std::fmt::Display for ComputeUnit {
     }
 }
 
+/// How a catalog model can be executed in practice (honest classification).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum RunKind {
+    /// Single Core ML bundle with image-only input; `npulab run --input image` works.
+    Direct,
+    /// Multi-component pipeline or text/tokenizer model; requires its official runtime.
+    Pipeline,
+    /// Non-Apple vendor NPU runtime (OpenVINO / QNN / Ryzen AI).
+    ThirdParty,
+}
+
+impl RunKind {
+    pub fn label(self) -> &'static str {
+        match self {
+            RunKind::Direct => "direct (image Core ML)",
+            RunKind::Pipeline => "pipeline / tokenizer runtime",
+            RunKind::ThirdParty => "third-party NPU runtime",
+        }
+    }
+}
+
+/// Classify how an NPU model can actually be run.
+pub fn run_kind(model: &NpuModel) -> RunKind {
+    use Framework as F;
+    use Task as T;
+    match model.framework {
+        F::OpenVino | F::Qnn | F::RyzenAi => RunKind::ThirdParty,
+        F::Coreml => {
+            let image_only = !model.input_types.is_empty()
+                && model
+                    .input_types
+                    .iter()
+                    .all(|i| *i == InputType::Image);
+            let direct_task = matches!(
+                model.task,
+                T::Classification | T::Detection | T::Segmentation | T::Depth | T::Upscaling
+            );
+            if image_only && direct_task {
+                RunKind::Direct
+            } else {
+                RunKind::Pipeline
+            }
+        }
+    }
+}
+
 /// One NPU-native model entry.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct NpuModel {

@@ -170,6 +170,27 @@ pub enum Commands {
         model: Option<String>,
     },
 
+    /// Run a downloaded model: real Core ML image inference or Ollama LLM chat
+    Run {
+        /// NPU model id or LLM model id
+        model: String,
+        /// Input image path for direct NPU Core ML models
+        #[arg(long)]
+        input: Option<String>,
+        /// Prompt for one-shot LLM generation via Ollama (omit for interactive chat)
+        #[arg(long)]
+        prompt: Option<String>,
+        /// Core ML compute unit: CPU_ONLY, CPU_AND_GPU, CPU_AND_NE
+        #[arg(long, default_value = "CPU_AND_NE")]
+        compute_unit: String,
+        /// Smoke-test directly with synthetic input instead of a real input file
+        #[arg(long)]
+        demo: bool,
+        /// Warmup iterations before timing
+        #[arg(long, default_value_t = 2)]
+        warmup: u32,
+    },
+
     /// Table of models that fit this hardware
     Fit {
         #[arg(short = 'n', long, default_value_t = 500)]

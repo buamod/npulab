@@ -98,6 +98,40 @@ pub fn parse_generate_stream(body: &str, model: &str) -> Result<RuntimeMeasureme
     })
 }
 
+/// POST /api/generate with stream=false and return the generated response text.
+pub fn generate_text(
+    base_url: &str,
+    model: &str,
+    prompt: &str,
+    timeout_secs: u64,
+) -> Result<String, String> {
+    let url = format!("{}/api/generate", base_url.trim_end_matches('/'));
+    let payload = serde_json::json!({
+        "model": model,
+        "prompt": prompt,
+        "stream": false,
+        "options": { "temperature": 0.7 }
+    });
+    let response = ureq::post(&url)
+        .timeout(Duration::from_secs(timeout_secs))
+        .set("Content-Type", "application/json")
+        .send_string(&payload.to_string())
+        .map_err(|e| format!("POST {url} failed: {e}"))?;
+    let body = response
+        .into_string()
+        .map_err(|e| format!("reading Ollama response failed: {e}"))?;
+    let value: serde_json::Value =
+        serde_json::from_str(&body).map_err(|e| format!("invalid Ollama generate JSON: {e}"))?;
+    if let Some(err) = value.get("error").and_then(|v| v.as_str()) {
+        return Err(format!("Ollama generation failed for {model}: {err}"));
+    }
+    value
+        .get("response")
+        .and_then(|v| v.as_str())
+        .map(|s| s.to_string())
+        .ok_or_else(|| "Ollama generate response missing 'response'".to_string())
+}
+
 /// POST /api/generate with stream=true and parse the streaming NDJSON result.
 pub fn generate(
     base_url: &str,

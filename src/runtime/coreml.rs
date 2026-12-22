@@ -354,3 +354,344 @@ pub fn bench_coreml(
     }
     Ok(results)
 }
+
+// ---------------- Real inference on user input ----------------
+
+/// One output feature returned by the Core ML inference harness.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CoreMlOutputValue {
+    pub name: String,
+    #[serde(rename = "type")]
+    pub kind: String,
+    #[serde(default)]
+    pub value: Option<String>,
+    #[serde(default)]
+    pub top: Option<Vec<(String, f64)>>,
+    #[serde(default)]
+    pub shape: Option<Vec<u64>>,
+    #[serde(default)]
+    pub count: Option<u64>,
+    #[serde(default)]
+    pub min: Option<f64>,
+    #[serde(default)]
+    pub max: Option<f64>,
+}
+
+/// Parsed result of a real Core ML inference run.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CoreMlInferResult {
+    pub compute_unit: ComputeUnit,
+    pub latency_ms: f64,
+    pub iterations: u32,
+    pub outputs: Vec<CoreMlOutputValue>,
+}
+
+/// Runner abstraction for inference (mockable in tests).
+pub trait CoreMlInferRunner {
+    fn run_coreml_infer(
+        &self,
+        model_path: &Path,
+        input_path: &Path,
+        compute_unit: ComputeUnit,
+        warmup: u32,
+    ) -> Result<String, String>;
+}
+
+/// Parse JSON emitted by the Swift inference harness.
+pub fn parse_coreml_infer_json(output: &str) -> Result<CoreMlInferResult, String> {
+    #[derive(Deserialize)]
+    struct RawOutput {
+        compute_unit: String,
+        latency_ms: f64,
+        iterations: u32,
+        outputs: Vec<CoreMlOutputValue>,
+    }
+    let raw: RawOutput = serde_json::from_str(output.trim())
+        .map_err(|e| format!("invalid Core ML infer JSON: {e}"))?;
+    let unit = ComputeUnit::parse(&raw.compute_unit)?;
+    if !raw.latency_ms.is_finite() || raw.latency_ms <= 0.0 {
+        return Err(format!("invalid inference latency_ms: {}", raw.latency_ms));
+    }
+    if raw.iterations == 0 {
+        return Err("inference returned zero iterations".to_string());
+    }
+    if raw.outputs.is_empty() {
+        return Err("Core ML model returned no outputs".to_string());
+    }
+    Ok(CoreMlInferResult {
+        compute_unit: unit,
+        latency_ms: raw.latency_ms,
+        iterations: raw.iterations,
+        outputs: raw.outputs,
+    })
+}
+
+const SWIFT_INFER_HARNESS: &str = r###"
+import Foundation
+import CoreML
+import CoreVideo
+import CoreGraphics
+import ImageIO
+
+func fail(_ msg: String) -> Never {
+    fputs(msg + "\n", stderr)
+    exit(1)
+}
+
+let args = CommandLine.arguments
+if args.count < 5 {
+    fail("usage: npulab_coreml_infer <compiled_model_path> <input_image_path> <compute_unit> <warmup>")
+}
+let modelPath = args[1]
+let inputPath = args[2]
+let unitName = args[3]
+guard let warmup = Int(args[4]), warmup >= 0 else {
+    fail("invalid warmup")
+}
+
+func computeUnits(_ name: String) -> MLComputeUnits? {
+    switch name {
+    case "CPU_ONLY": return .cpuOnly
+    case "CPU_AND_GPU": return .cpuAndGPU
+    case "CPU_AND_NE": return .all
+    default: return nil
+    }
+}
+guard let unit = computeUnits(unitName) else {
+    fail("unknown compute unit \(unitName)")
+}
+
+guard let imageSource = CGImageSourceCreateWithURL(URL(fileURLWithPath: inputPath) as CFURL, nil),
+      let cgImage = CGImageSourceCreateImageAtIndex(imageSource, 0, nil) else {
+    fail("failed to load input image: \(inputPath)")
+}
+
+let config = MLModelConfiguration()
+config.computeUnits = unit
+let model: MLModel
+do {
+    model = try MLModel(contentsOf: URL(fileURLWithPath: modelPath), configuration: config)
+} catch {
+    fail("failed to load Core ML model: \(error)")
+}
+
+guard let imageInput = model.modelDescription.inputDescriptionsByName.first(where: { $0.value.type == .image })?.value,
+      let imageConstraint = imageInput.imageConstraint else {
+    fail("model has no image input; direct inference v0 supports image-input Core ML models only")
+}
+
+let width = imageConstraint.pixelsWide
+let height = imageConstraint.pixelsHigh
+let pixelFormat = imageConstraint.pixelFormatType
+let bitmapInfo: UInt32
+switch pixelFormat {
+case kCVPixelFormatType_32BGRA:
+    bitmapInfo = CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue
+case kCVPixelFormatType_32ARGB:
+    bitmapInfo = CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Big.rawValue
+case kCVPixelFormatType_32RGBA:
+    bitmapInfo = CGImageAlphaInfo.premultipliedLast.rawValue | CGBitmapInfo.byteOrder32Big.rawValue
+default:
+    fail("unsupported image pixel format \(pixelFormat) required by model input")
+}
+
+var pixelBufferOut: CVPixelBuffer?
+let attrs: [CFString: Any] = [
+    kCVPixelBufferIOSurfacePropertiesKey: [:] as CFDictionary,
+    kCVPixelBufferMetalCompatibilityKey: true
+]
+let status = CVPixelBufferCreate(kCFAllocatorDefault, width, height, pixelFormat, attrs as CFDictionary, &pixelBufferOut)
+guard status == kCVReturnSuccess, let pixelBuffer = pixelBufferOut else {
+    fail("failed to create CVPixelBuffer \(width)x\(height)")
+}
+
+CVPixelBufferLockBaseAddress(pixelBuffer, [])
+guard let base = CVPixelBufferGetBaseAddress(pixelBuffer),
+      let colorSpace = CGColorSpace(name: CGColorSpace.sRGB),
+      let context = CGContext(
+        data: base,
+        width: width,
+        height: height,
+        bitsPerComponent: 8,
+        bytesPerRow: CVPixelBufferGetBytesPerRow(pixelBuffer),
+        space: colorSpace,
+        bitmapInfo: bitmapInfo
+      ) else {
+    CVPixelBufferUnlockBaseAddress(pixelBuffer, [])
+    fail("failed to create drawing context for model image input")
+}
+context.interpolationQuality = .high
+context.draw(cgImage, in: CGRect(x: 0, y: 0, width: width, height: height))
+CVPixelBufferUnlockBaseAddress(pixelBuffer, [])
+
+let provider: MLDictionaryFeatureProvider
+do {
+    provider = try MLDictionaryFeatureProvider(dictionary: ["image": MLFeatureValue(pixelBuffer: pixelBuffer)])
+} catch {
+    fail("failed to build provider: \(error)")
+}
+
+let options = MLPredictionOptions()
+for _ in 0..<warmup {
+    _ = try? model.prediction(from: provider, options: options)
+}
+
+var samples: [Double] = []
+var prediction: MLFeatureProvider?
+for _ in 0..<5 {
+    let start = DispatchTime.now().uptimeNanoseconds
+    do {
+        prediction = try model.prediction(from: provider, options: options)
+    } catch {
+        fail("prediction failed: \(error)")
+    }
+    let end = DispatchTime.now().uptimeNanoseconds
+    samples.append(Double(end - start) / 1_000_000.0)
+}
+samples.sort()
+let median = samples[samples.count / 2]
+guard let finalPrediction = prediction else {
+    fail("no prediction produced")
+}
+
+var outputs: [[String: Any]] = []
+for name in model.modelDescription.outputDescriptionsByName.keys.sorted() {
+    guard let feature = finalPrediction.featureValue(for: name) else { continue }
+    switch feature.type {
+    case .string:
+        if let s = feature.stringValue as String? {
+            outputs.append(["name": name, "type": "string", "value": s])
+        }
+    case .dictionary:
+        let dict = feature.dictionaryValue
+        let entries = dict.compactMap { (key, value) -> (String, Double)? in
+            guard let keyString = key as? String else { return nil }
+            return (keyString, (value as? NSNumber)?.doubleValue ?? 0.0)
+        }.sorted { $0.1 > $1.1 }
+        let top: [[Any]] = entries.prefix(5).map { [$0.0, NSNumber(value: $0.1)] }
+        outputs.append(["name": name, "type": "dictionary", "top": top])
+    case .double:
+        outputs.append(["name": name, "type": "double", "value": String(feature.doubleValue)])
+    case .int64:
+        outputs.append(["name": name, "type": "int64", "value": String(feature.int64Value)])
+    case .multiArray:
+        if let arr = feature.multiArrayValue {
+            let values = (0..<arr.count).map { arr[$0].doubleValue }
+            let minValue = values.min() ?? 0.0
+            let maxValue = values.max() ?? 0.0
+            let shape = arr.shape.map { $0.uint64Value }
+            outputs.append([
+                "name": name,
+                "type": "multiArray",
+                "shape": shape,
+                "count": arr.count,
+                "min": minValue,
+                "max": maxValue
+            ])
+        }
+    default:
+        outputs.append(["name": name, "type": "other"])
+    }
+}
+if outputs.isEmpty {
+    fail("model produced no inspectable outputs")
+}
+
+let root: [String: Any] = [
+    "compute_unit": unitName,
+    "latency_ms": median,
+    "iterations": 5,
+    "outputs": outputs
+]
+do {
+    let data = try JSONSerialization.data(withJSONObject: root, options: [])
+    if let text = String(data: data, encoding: .utf8) {
+        print(text)
+    }
+} catch {
+    fail("failed to serialize inference outputs: \(error)")
+}
+"###;
+
+/// Live Core ML inference runner (macOS + Core ML + Swift).
+#[derive(Debug, Clone, Copy, Default)]
+pub struct LiveCoreMlInferRunner;
+
+impl CoreMlInferRunner for LiveCoreMlInferRunner {
+    fn run_coreml_infer(
+        &self,
+        model_path: &Path,
+        input_path: &Path,
+        compute_unit: ComputeUnit,
+        warmup: u32,
+    ) -> Result<String, String> {
+        if !cfg!(target_os = "macos") {
+            return Err(
+                "Core ML inference requires macOS with Xcode/Swift and the Core ML framework; this host is not macOS"
+                    .to_string(),
+            );
+        }
+        if !model_path.exists() {
+            return Err(format!("model path not found: {}", model_path.display()));
+        }
+        if !input_path.exists() {
+            return Err(format!("input file not found: {}", input_path.display()));
+        }
+        let ext = model_path
+            .extension()
+            .and_then(|e| e.to_str())
+            .unwrap_or("")
+            .to_lowercase();
+        let workdir = temp_workdir();
+        fs::create_dir_all(&workdir)
+            .map_err(|e| format!("failed to create temp dir {}: {e}", workdir.display()))?;
+        let compiled = match ext.as_str() {
+            "mlmodelc" => Ok(model_path.to_path_buf()),
+            "mlmodel" | "mlpackage" => compile_model(model_path, &workdir),
+            other => Err(format!(
+                "unsupported model extension {other:?}; expected .mlmodel, .mlpackage or .mlmodelc"
+            )),
+        };
+        let compiled = match compiled {
+            Ok(p) => p,
+            Err(e) => {
+                let _ = fs::remove_dir_all(&workdir);
+                return Err(e);
+            }
+        };
+        let script_path = workdir.join("npulab_coreml_infer.swift");
+        if let Err(e) = fs::write(&script_path, SWIFT_INFER_HARNESS) {
+            let _ = fs::remove_dir_all(&workdir);
+            return Err(format!("failed to write Swift infer harness: {e}"));
+        }
+        let output = Command::new("swift")
+            .arg(&script_path)
+            .arg(&compiled)
+            .arg(input_path)
+            .arg(compute_unit.label())
+            .arg(warmup.to_string())
+            .output();
+        let _ = fs::remove_dir_all(&workdir);
+        let output =
+            output.map_err(|e| format!("failed to run Swift Core ML infer harness: {e}"))?;
+        if !output.status.success() {
+            return Err(format!(
+                "Core ML inference failed: {}",
+                String::from_utf8_lossy(&output.stderr).trim()
+            ));
+        }
+        Ok(String::from_utf8_lossy(&output.stdout).to_string())
+    }
+}
+
+/// Run real Core ML inference on a user input and parse the outputs.
+pub fn infer_coreml(
+    model_path: &Path,
+    input_path: &Path,
+    compute_unit: ComputeUnit,
+    warmup: u32,
+    runner: &dyn CoreMlInferRunner,
+) -> Result<CoreMlInferResult, String> {
+    let stdout = runner.run_coreml_infer(model_path, input_path, compute_unit, warmup)?;
+    parse_coreml_infer_json(&stdout)
+}
