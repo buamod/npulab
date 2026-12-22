@@ -23,7 +23,7 @@ Sleep 3s
 
 Type "clear"
 Enter
-Type "npulab run fastvit-t8-coreml --input ~/Downloads/IMG_5636.JPG"
+Type "npulab run fastvit-t8-coreml --input assets/sample-photo.png"
 Enter
 Sleep 4s
 

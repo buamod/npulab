@@ -1,10 +1,14 @@
-![NPU Lab](assets/npu-lab-banner.png)
+![NPU Lab](https://raw.githubusercontent.com/buamod/npulab/main/assets/npu-lab-banner.png)
 
 <p align="center">
   <a href="https://github.com/buamod/npulab/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/buamod/npulab/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://crates.io/crates/npulab"><img alt="Crates.io" src="https://img.shields.io/crates/v/npulab.svg"></a>
   <a href="#license"><img alt="License" src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg"></a>
   <a href="https://github.com/buamod/npulab/pkgs/container/npulab"><img alt="GHCR" src="https://img.shields.io/badge/ghcr.io-buamod%2Fnpulab-2496ED?logo=docker&logoColor=white"></a>
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/buamod/npulab/main/assets/npulab-demo.gif" alt="npulab demo" width="900">
 </p>
 
 # npulab
@@ -28,20 +32,20 @@
 
 **9.35× ANE speedup vs CPU_ONLY · 3.73× vs CPU_AND_GPU** — measured, not estimated.
 
-Real inference on a real image with the same model:
+Real inference on a real image with the same model (reproducible with the bundled sample):
 
 ```text
-$ npulab run fastvit-t8-coreml --input ./photo.jpg
+$ npulab run fastvit-t8-coreml --input assets/sample-photo.png
 NPU / Core ML inference — FastViT-T8 (Core ML) (fastvit-t8-coreml)
-Compute unit: CPU_AND_NE · Input: ./photo.jpg
-Label: balloon
+Compute unit: CPU_AND_NE · Input: assets/sample-photo.png
+Label: ping-pong ball
 Top predictions:
-  #1  balloon                           15.42%
-  #2  theater curtain, theatre curtain  10.83%
-  #3  ballplayer, baseball player        8.62%
-  #4  military uniform                   5.92%
-  #5  volleyball                         4.99%
-Latency: 0.36 ms (measured, coreml · 5 runs)
+  #1  ping-pong ball                    44.29%
+  #2  envelope                           4.46%
+  #3  balloon                            3.58%
+  #4  joystick                           1.53%
+  #5  wall clock                         1.07%
+Latency: 0.48 ms (measured, coreml · 5 runs)
 ```
 
 Real LLM chat on the GPU (honest: Ollama, **not** the Neural Engine):
@@ -86,7 +90,7 @@ The installer detects your OS/CPU (`aarch64`/`x86_64` on macOS and Linux), downl
 
 ```bash
 # pin a release
-curl -fsSL https://raw.githubusercontent.com/buamod/npulab/main/install.sh | NPULAB_VERSION=v0.1.0 sh
+curl -fsSL https://raw.githubusercontent.com/buamod/npulab/main/install.sh | NPULAB_VERSION=v0.1.1 sh
 
 # custom install directory
 curl -fsSL https://raw.githubusercontent.com/buamod/npulab/main/install.sh | NPULAB_INSTALL_DIR="$HOME/bin" sh
@@ -105,8 +109,8 @@ cargo install npulab
 Download from [Releases](https://github.com/buamod/npulab/releases): `npulab-<target>.tar.gz` + `.sha256` for `aarch64-apple-darwin`, `x86_64-apple-darwin`, `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`.
 
 ```bash
-curl -LO https://github.com/buamod/npulab/releases/download/v0.1.0/npulab-aarch64-apple-darwin.tar.gz
-curl -LO https://github.com/buamod/npulab/releases/download/v0.1.0/npulab-aarch64-apple-darwin.tar.gz.sha256
+curl -LO https://github.com/buamod/npulab/releases/download/v0.1.1/npulab-aarch64-apple-darwin.tar.gz
+curl -LO https://github.com/buamod/npulab/releases/download/v0.1.1/npulab-aarch64-apple-darwin.tar.gz.sha256
 shasum -a 256 -c npulab-aarch64-apple-darwin.tar.gz.sha256
 tar xzf npulab-aarch64-apple-darwin.tar.gz
 sudo mv npulab /usr/local/bin/

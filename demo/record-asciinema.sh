@@ -13,7 +13,7 @@ fi
 
 IMAGE="${NPULAB_DEMO_IMAGE:-}"
 if [ -z "$IMAGE" ]; then
-    for candidate in "$HOME/Downloads/IMG_5636.JPG" "$PWD/assets/npu-lab-icon.png"; do
+    for candidate in "$PWD/assets/sample-photo.png" "$PWD/assets/npu-lab-icon.png"; do
         if [ -f "$candidate" ]; then
             IMAGE="$candidate"
             break
