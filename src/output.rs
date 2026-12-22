@@ -7,6 +7,7 @@ use crate::npu::bench::NpuBenchRecord;
 use crate::npu::catalog::{ComputeUnit, NpuModel};
 use crate::npu::score::RankedNpuModel;
 use crate::runtime::RuntimeStatus;
+use crate::runtime::coreml::CoreMlOutputValue;
 use crate::score::{Confidence, RankedModel};
 use crate::unified::CatalogRow;
 use crate::usecase::UseCase;
@@ -38,6 +39,91 @@ pub struct BestNpuOutput {
     pub hardware: SystemProfile,
     pub best: Option<RankedNpuModel>,
     pub runner_ups: Vec<RankedNpuModel>,
+}
+
+/// JSON output for `npulab run` on a direct NPU Core ML model.
+#[derive(Debug, Clone, Serialize)]
+pub struct NpuRunOutput {
+    pub model_id: String,
+    pub name: String,
+    pub input: String,
+    pub compute_unit: ComputeUnit,
+    pub latency_ms: f64,
+    pub iterations: u32,
+    pub outputs: Vec<CoreMlOutputValue>,
+}
+
+/// Render a real NPU inference result card.
+pub fn render_npu_run(out: &NpuRunOutput) -> String {
+    let mut s = String::new();
+    s.push_str(&format!(
+        "NPU / Core ML inference — {} ({})\n",
+        out.name, out.model_id
+    ));
+    s.push_str(&format!(
+        "Compute unit: {} · Input: {}\n",
+        out.compute_unit.label(),
+        out.input
+    ));
+    let mut printed_probs = false;
+    for o in &out.outputs {
+        match o.kind.as_str() {
+            "string" => {
+                if let Some(v) = &o.value {
+                    if o.name == "classLabel" {
+                        s.push_str(&format!("Label: {v}\n"));
+                    } else {
+                        s.push_str(&format!("{}: {v}\n", o.name));
+                    }
+                }
+            }
+            "dictionary" => {
+                if let Some(top) = &o.top
+                    && !top.is_empty()
+                {
+                    printed_probs = true;
+                    s.push_str("Top predictions:\n");
+                    for (i, (label, score)) in top.iter().enumerate() {
+                        s.push_str(&format!(
+                            "  #{:<2} {:<32} {:>6.2}%\n",
+                            i + 1,
+                            label,
+                            score * 100.0
+                        ));
+                    }
+                }
+            }
+            "multiArray" => {
+                s.push_str(&format!(
+                    "{}: multiArray shape {:?} · count {} · min {:.4} · max {:.4}\n",
+                    o.name,
+                    o.shape.clone().unwrap_or_default(),
+                    o.count.unwrap_or(0),
+                    o.min.unwrap_or(0.0),
+                    o.max.unwrap_or(0.0)
+                ));
+            }
+            "double" | "int64" => {
+                if let Some(v) = &o.value {
+                    s.push_str(&format!("{}: {v}\n", o.name));
+                }
+            }
+            _ => {}
+        }
+    }
+    if !printed_probs
+        && out
+            .outputs
+            .iter()
+            .all(|o| o.kind != "dictionary" && o.kind != "string")
+    {
+        s.push_str("Outputs: (see multiArray summary above)\n");
+    }
+    s.push_str(&format!(
+        "Latency: {:.2} ms (measured, coreml · {} runs)\n",
+        out.latency_ms, out.iterations
+    ));
+    s
 }
 
 /// JSON envelope for NPU `info`.

@@ -234,10 +234,7 @@ pub fn run_kind(model: &NpuModel) -> RunKind {
         F::OpenVino | F::Qnn | F::RyzenAi => RunKind::ThirdParty,
         F::Coreml => {
             let image_only = !model.input_types.is_empty()
-                && model
-                    .input_types
-                    .iter()
-                    .all(|i| *i == InputType::Image);
+                && model.input_types.iter().all(|i| *i == InputType::Image);
             let direct_task = matches!(
                 model.task,
                 T::Classification | T::Detection | T::Segmentation | T::Depth | T::Upscaling

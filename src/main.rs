@@ -20,14 +20,16 @@ use npulab::npu::bench::{NpuBenchStore, benchmark_npu_model, record_npu_benchmar
 use npulab::npu::score::{
     NpuBenchLookup, NpuFitVerdict, RankedNpuModel, rank_npu_models, score_npu_model,
 };
-use npulab::npu::{ComputeUnit, NpuCatalog};
+use npulab::npu::{ComputeUnit, NpuCatalog, RunKind, run_kind};
 use npulab::output::{
     BestNpuOutput, BestOutput, DoctorOutput, GuideOutput, GuideStep, InfoOutput, NpuInfoOutput,
-    render_bench, render_bench_npu, render_best, render_best_npu, render_doctor, render_fit_csv,
-    render_guide, render_info, render_npu_csv, render_npu_info, render_npu_table,
-    render_ranked_table, render_recommend, render_system, render_unified_csv, render_unified_table,
+    NpuRunOutput, render_bench, render_bench_npu, render_best, render_best_npu, render_doctor,
+    render_fit_csv, render_guide, render_info, render_npu_csv, render_npu_info, render_npu_run,
+    render_npu_table, render_ranked_table, render_recommend, render_system, render_unified_csv,
+    render_unified_table,
 };
-use npulab::runtime::coreml::LiveCoreMlRunner;
+use npulab::runtime::coreml::{LiveCoreMlInferRunner, LiveCoreMlRunner, infer_coreml};
+use npulab::runtime::ollama;
 use npulab::runtime::probe_runtimes;
 use npulab::score::{RankedModel, rank_models, score_one};
 use npulab::search_remote::{LiveHfSearchClient, SavedModelsStore, search_remote};
@@ -493,6 +495,175 @@ fn run(cli: &Cli) -> Result<(), String> {
                 print!("{}", render_guide(&out));
             }
             Ok(())
+        }
+
+        Commands::Run {
+            model,
+            input,
+            prompt,
+            compute_unit,
+            demo,
+            warmup,
+        } => {
+            let unit = ComputeUnit::parse(compute_unit)?;
+            let npu_catalog = NpuCatalog::embedded()?;
+            let profile = detect_profile(cli);
+
+            if let Some(found) = npu_catalog.find(model) {
+                let kind = run_kind(found);
+                match kind {
+                    RunKind::ThirdParty => {
+                        return Err(format!(
+                            "{} ({}) is a third-party NPU model ({}) — it cannot run on this host's runtime. Use the vendor runtime (OpenVINO / QNN / Ryzen AI) on matching hardware, or `npulab bench-npu` only supports Apple Core ML.",
+                            found.name,
+                            found.id,
+                            found.framework.label()
+                        ));
+                    }
+                    RunKind::Pipeline => {
+                        return Err(format!(
+                            "{} ({}) is a multi-component pipeline/tokenizer model — generic single-model inference is not supported. Use its official runtime (WhisperKit / ml-stable-diffusion / ANEMLL / vendor pipeline), or run `npulab bench-npu {} --auto-path` for Core ML latency.",
+                            found.name, found.id, found.id
+                        ));
+                    }
+                    RunKind::Direct => {}
+                }
+
+                let idx = InstalledIndex::detect_live(&default_models_dir(), &cli.ollama_url);
+                let repo_key = if found.hf_repo.is_empty() {
+                    found.id.clone()
+                } else {
+                    found.hf_repo.clone()
+                };
+                let resolved = idx
+                    .resolve_auto_path(&repo_key)
+                    .or_else(|| idx.resolve_auto_path(&found.id))
+                    .ok_or_else(|| {
+                        format!(
+                            "model {} is not downloaded; run `npulab pull {}` first",
+                            found.id, found.id
+                        )
+                    })?;
+
+                if *demo {
+                    let records = benchmark_npu_model(
+                        &profile,
+                        &found.id,
+                        &resolved,
+                        &ComputeUnit::ALL,
+                        20,
+                        *warmup,
+                        &LiveCoreMlRunner,
+                    )?;
+                    let path = NpuBenchStore::default_path();
+                    let mut store = NpuBenchStore::load(&path).unwrap_or_else(|_| NpuBenchStore {
+                        path: path.clone(),
+                        records: Vec::new(),
+                    });
+                    record_npu_benchmarks(&mut store, records.clone())?;
+                    if cli.json {
+                        print_json(&records)?;
+                    } else {
+                        print!(
+                            "{}",
+                            render_bench_npu(&records, &path.display().to_string())
+                        );
+                    }
+                    return Ok(());
+                }
+
+                let input_path = input
+                    .as_deref()
+                    .ok_or_else(|| {
+                        format!(
+                            "--input <image> is required to run {} (or use --demo for synthetic smoke test)",
+                            found.id
+                        )
+                    })?;
+                let result = infer_coreml(
+                    &resolved,
+                    PathBuf::from(input_path).as_path(),
+                    unit,
+                    *warmup,
+                    &LiveCoreMlInferRunner,
+                )?;
+                let out = NpuRunOutput {
+                    model_id: found.id.clone(),
+                    name: found.name.clone(),
+                    input: input_path.to_string(),
+                    compute_unit: result.compute_unit,
+                    latency_ms: result.latency_ms,
+                    iterations: result.iterations,
+                    outputs: result.outputs,
+                };
+                if cli.json {
+                    print_json(&out)?;
+                } else {
+                    print!("{}", render_npu_run(&out));
+                }
+                return Ok(());
+            }
+
+            if let Some(found) = catalog.find(model) {
+                let models = ollama::list_models(&cli.ollama_url).map_err(|e| {
+                    format!(
+                        "Ollama is not reachable at {} ({e}); start Ollama (`ollama serve`) or pass --ollama-url",
+                        cli.ollama_url
+                    )
+                })?;
+                let tag = &found.ollama_tag;
+                let installed = models.iter().any(|m| {
+                    m.name == *tag
+                        || m.name == format!("{tag}:latest")
+                        || m.name == tag.split(':').next().unwrap_or(tag)
+                });
+                if !installed {
+                    return Err(format!(
+                        "{} ({}) is not pulled in Ollama. Run `npulab pull {}` first (ollama tag {}). If that pull fails, this model may not exist in Ollama's registry — use llama.cpp/MLX for raw Hugging Face GGUF.",
+                        found.name, found.id, found.id, tag
+                    ));
+                }
+                match prompt {
+                    Some(p) => {
+                        let response = ollama::generate_text(&cli.ollama_url, tag, p, 300)?;
+                        if cli.json {
+                            print_json(&serde_json::json!({
+                                "model_id": found.id,
+                                "ollama_tag": tag,
+                                "prompt": p,
+                                "response": response,
+                                "runtime": "ollama",
+                                "execution": "GPU (not the Neural Engine)",
+                            }))?;
+                        } else {
+                            println!("{response}");
+                        }
+                    }
+                    None => {
+                        use std::io::Write;
+                        println!(
+                            "npulab chat — {} ({tag}) via Ollama on GPU (not the Neural Engine). Ctrl-D to exit.",
+                            found.name
+                        );
+                        let stdin = std::io::stdin();
+                        for line in stdin.lines() {
+                            let line = line.map_err(|e| format!("stdin read error: {e}"))?;
+                            let q = line.trim();
+                            if q.is_empty() {
+                                continue;
+                            }
+                            let response = ollama::generate_text(&cli.ollama_url, tag, q, 300)?;
+                            println!("{response}\n");
+                            let _ = std::io::stdout().flush();
+                        }
+                    }
+                }
+                return Ok(());
+            }
+
+            Err(format!(
+                "model not found: {model:?} (search with `npulab search {model}`, or pass an NPU/LLM catalog id)"
+            ))
         }
         Commands::System => {
             let profile = detect_profile(cli);
