@@ -228,6 +228,19 @@ fn repo_contains_no_private_keys_or_work_identity() {
 
 #[test]
 fn git_identity_is_repo_local_personal() {
+    // GitHub Actions checkout does not carry a repo-local git identity; guard locally/containers.
+    if std::env::var("GITHUB_ACTIONS").is_ok() {
+        return;
+    }
+    // Minimal containers may not ship git at all; identity cannot be checked there.
+    if Command::new("git")
+        .arg("--version")
+        .output()
+        .map(|o| !o.status.success())
+        .unwrap_or(true)
+    {
+        return;
+    }
     let root = repo_root();
     if !root.join(".git").exists() {
         return;
@@ -248,7 +261,7 @@ fn git_identity_is_repo_local_personal() {
 
 fn git_config(root: &Path, key: &str) -> Option<String> {
     let output = Command::new("git")
-        .args(["config", "--local", "--get", key])
+        .args(["-c", "safe.directory=*", "config", "--local", "--get", key])
         .current_dir(root)
         .output()
         .ok()?;
