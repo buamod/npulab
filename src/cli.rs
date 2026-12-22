@@ -97,6 +97,10 @@ pub struct Cli {
     #[arg(long, global = true)]
     pub json: bool,
 
+    /// TUI theme (default, dracula, nord, solarized, monokai, gruvbox, tokyonight, catppuccin-latte, catppuccin-frappe, catppuccin-mocha)
+    #[arg(long, global = true)]
+    pub theme: Option<String>,
+
     #[command(subcommand)]
     pub command: Option<Commands>,
 }
@@ -131,9 +135,44 @@ pub enum Commands {
         limit: usize,
     },
 
+    /// Search the curated catalog (and optionally live Hugging Face Hub)
+    Search {
+        /// Query string (model name, task, provider, use case)
+        query: String,
+        /// Also query the live Hugging Face Hub for more models
+        #[arg(long)]
+        remote: bool,
+        /// Only NPU-native models
+        #[arg(long, conflicts_with = "llm")]
+        npu: bool,
+        /// Only GPU LLM models
+        #[arg(long)]
+        llm: bool,
+        /// Fit visibility: all, laptop, npu, perfect
+        #[arg(long, default_value = "all")]
+        fit: String,
+        /// Save a discovered remote model to your catalog (id or org/repo)
+        #[arg(long)]
+        save: Option<String>,
+        #[arg(short = 'n', long, default_value_t = 20)]
+        limit: usize,
+    },
+
+    /// Download a model: Hugging Face bundle for NPU models, Ollama pull for LLMs
+    Pull {
+        /// Model id, Ollama tag, or org/repo Hugging Face repo
+        model: String,
+    },
+
+    /// Walkthrough: how to search, download and run/benchmark models on this machine
+    Guide {
+        /// Optional model id or org/repo for tailored commands
+        model: Option<String>,
+    },
+
     /// Table of models that fit this hardware
     Fit {
-        #[arg(short = 'n', long, default_value_t = 20)]
+        #[arg(short = 'n', long, default_value_t = 500)]
         limit: usize,
         /// Only Perfect fits
         #[arg(long)]
@@ -155,6 +194,12 @@ pub enum Commands {
         /// Only NPU models declared ANE-supported
         #[arg(long)]
         ane_only: bool,
+        /// Unified fit filter: all, laptop, npu, perfect (includes NPU + LLM rows)
+        #[arg(long)]
+        fit: Option<String>,
+        /// Show all models (alias for --fit all)
+        #[arg(long)]
+        all: bool,
     },
 
     /// Show one model's fit and score breakdown (NPU catalog searched first)
@@ -170,8 +215,11 @@ pub enum Commands {
         /// NPU model id from the NPU catalog
         model: String,
         /// Path to a .mlmodel, .mlpackage or .mlmodelc file
+        #[arg(long, required_unless_present = "auto_path")]
+        model_path: Option<String>,
+        /// Resolve the downloaded model path from cache automatically
         #[arg(long)]
-        model_path: String,
+        auto_path: bool,
         /// Comma-separated compute units
         #[arg(long, default_value = "CPU_ONLY,CPU_AND_GPU,CPU_AND_NE")]
         units: String,

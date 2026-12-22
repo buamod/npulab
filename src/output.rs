@@ -8,6 +8,7 @@ use crate::npu::catalog::{ComputeUnit, NpuModel};
 use crate::npu::score::RankedNpuModel;
 use crate::runtime::RuntimeStatus;
 use crate::score::{Confidence, RankedModel};
+use crate::unified::CatalogRow;
 use crate::usecase::UseCase;
 
 /// JSON envelope for `best`.
@@ -579,22 +580,46 @@ pub fn render_npu_info(info: &NpuInfoOutput) -> String {
     out
 }
 
-/// Render `npulab bench-npu` human output.
+/// Render `npulab bench-npu` human output as a screenshot-ready ANE speedup card.
 pub fn render_bench_npu(records: &[NpuBenchRecord], store_path: &str) -> String {
     let mut out = String::new();
+    out.push_str("NPU / Core ML benchmark — ANE speedup card\n");
+    out.push_str("------------------------------------------------------------\n");
+    let slowest = records
+        .iter()
+        .map(|r| r.median_latency_ms)
+        .fold(0.0f64, f64::max)
+        .max(0.0001);
+    out.push_str(&format!(
+        "  {:<12} {:>11} {:>14}  {}\n",
+        "Compute unit", "Latency", "Throughput", "Relative speed"
+    ));
     for r in records {
+        let cells = ((r.median_latency_ms / slowest) * 10.0)
+            .clamp(1.0, 10.0)
+            .round() as usize;
+        let mut bar = String::new();
+        for _ in 0..cells {
+            bar.push('█');
+        }
+        for _ in cells..10 {
+            bar.push('░');
+        }
         out.push_str(&format!(
-            "{}: {:.2} ms · {:.1} inf/s ({} iterations, runtime {})\n",
+            "  {:<12} {:>8.2} ms {:>11.1} inf/s  {} ({})\n",
             r.compute_unit.label(),
             r.median_latency_ms,
             r.throughput_ips,
-            r.iterations,
+            bar,
             r.runtime
         ));
     }
     let cpu = records
         .iter()
         .find(|r| r.compute_unit == ComputeUnit::CpuOnly);
+    let gpu = records
+        .iter()
+        .find(|r| r.compute_unit == ComputeUnit::CpuAndGpu);
     let ne = records
         .iter()
         .find(|r| r.compute_unit == ComputeUnit::CpuAndNe);
@@ -602,12 +627,131 @@ pub fn render_bench_npu(records: &[NpuBenchRecord], store_path: &str) -> String 
         && c.median_latency_ms > 0.0
         && n.median_latency_ms > 0.0
     {
+        out.push_str("------------------------------------------------------------\n");
         out.push_str(&format!(
             "ANE speedup vs CPU_ONLY: {:.2}x\n",
             c.median_latency_ms / n.median_latency_ms
         ));
+        if let Some(g) = gpu
+            && g.median_latency_ms > 0.0
+        {
+            out.push_str(&format!(
+                "ANE vs CPU_AND_GPU:      {:.2}x\n",
+                g.median_latency_ms / n.median_latency_ms
+            ));
+        }
     }
     out.push_str(&format!("Saved to {store_path}\n"));
+    out
+}
+
+/// Unified catalog table rows used by `search` and `fit --fit`.
+pub fn unified_rows(rows: &[CatalogRow]) -> Vec<Vec<String>> {
+    rows.iter()
+        .enumerate()
+        .map(|(i, r)| {
+            vec![
+                format!("#{}", i + 1),
+                if r.installed {
+                    "✓".to_string()
+                } else {
+                    "·".to_string()
+                },
+                r.name.clone(),
+                r.accel.clone(),
+                r.framework.clone(),
+                r.params_or_size.clone(),
+                format!("{:.1}", r.score),
+                r.speed_display.clone(),
+                r.fit_badge.clone(),
+                r.use_case.clone(),
+            ]
+        })
+        .collect()
+}
+
+/// Render unified catalog/search rows as a table.
+pub fn render_unified_table(rows: &[CatalogRow]) -> String {
+    let headers = [
+        "#", "Inst", "Model", "Accel", "Fw", "Size", "Score", "Speed", "Fit", "Use Case",
+    ];
+    format_table(&headers, &unified_rows(rows))
+}
+
+/// Render unified catalog rows as CSV.
+pub fn render_unified_csv(rows: &[CatalogRow]) -> String {
+    let mut out = String::from(
+        "id,repo_id,provider,accel,framework,params_or_size,score,speed,quant_or_unit,disk,mem_pct,ctx_or_task,date,fit,use_case,installed,runnable,npu_native\n",
+    );
+    for r in rows {
+        out.push_str(&format!(
+            "{},{},{},{},{},{},{:.2},{},{},{},{:.1},{},{},{},{},{},{},{}\n",
+            r.id,
+            r.repo_id,
+            r.provider,
+            r.accel,
+            r.framework,
+            r.params_or_size,
+            r.score,
+            r.speed_display,
+            r.quant_or_unit,
+            r.disk_display,
+            r.mem_pct,
+            r.ctx_or_input,
+            r.date,
+            r.fit_badge,
+            r.use_case,
+            r.installed,
+            r.runnable_on_host,
+            r.native_on_host_npu
+        ));
+    }
+    out
+}
+
+/// One walkthrough step in `npulab guide`.
+#[derive(Debug, Clone, Serialize)]
+pub struct GuideStep {
+    pub title: String,
+    pub commands: Vec<String>,
+    pub note: String,
+}
+
+/// Structured guide output shared by human and JSON modes.
+#[derive(Debug, Clone, Serialize)]
+pub struct GuideOutput {
+    pub title: String,
+    pub scope_note: String,
+    pub hardware: String,
+    pub steps: Vec<GuideStep>,
+    pub model_commands: Vec<String>,
+    pub model_note: Option<String>,
+}
+
+/// Render the guide walkthrough.
+pub fn render_guide(g: &GuideOutput) -> String {
+    let mut out = String::new();
+    out.push_str(&format!("{}\n\n", g.title));
+    out.push_str(&format!("Scope (honest): {}\n", g.scope_note));
+    out.push_str(&format!("Hardware: {}\n\n", g.hardware));
+    for (i, step) in g.steps.iter().enumerate() {
+        out.push_str(&format!("{}. {}\n", i + 1, step.title));
+        for c in &step.commands {
+            out.push_str(&format!("   $ {c}\n"));
+        }
+        out.push_str(&format!("   {}\n\n", step.note));
+    }
+    if !g.model_commands.is_empty() {
+        out.push_str("This model\n");
+        for c in &g.model_commands {
+            out.push_str(&format!("   $ {c}\n"));
+        }
+        if let Some(note) = &g.model_note {
+            out.push_str(&format!("   {note}\n"));
+        }
+        out.push('\n');
+    }
+    out.push_str("TUI quick keys:  / local search   S search Hugging Face   f fit filter   t theme   w guide\n");
     out
 }
 

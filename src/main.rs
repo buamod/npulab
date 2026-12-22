@@ -1,6 +1,7 @@
 use std::cmp::Ordering;
+use std::collections::BTreeSet;
 use std::io::IsTerminal;
-use std::path::Path;
+use std::path::PathBuf;
 use std::process::ExitCode;
 
 use clap::Parser;
@@ -10,6 +11,9 @@ use npulab::bench::{
 };
 use npulab::catalog::{Capability, Catalog};
 use npulab::cli::{Cli, Commands, MinFit, SortBy, Target};
+use npulab::download::{
+    InstalledIndex, LiveHttpDownloadClient, default_models_dir, download_hf_repo, ollama_pull,
+};
 use npulab::fit::FitLevel;
 use npulab::hardware::{Overrides, SystemProfile};
 use npulab::npu::bench::{NpuBenchStore, benchmark_npu_model, record_npu_benchmarks};
@@ -18,15 +22,20 @@ use npulab::npu::score::{
 };
 use npulab::npu::{ComputeUnit, NpuCatalog};
 use npulab::output::{
-    BestNpuOutput, BestOutput, DoctorOutput, InfoOutput, NpuInfoOutput, render_bench,
-    render_bench_npu, render_best, render_best_npu, render_doctor, render_fit_csv, render_info,
-    render_npu_csv, render_npu_info, render_npu_table, render_ranked_table, render_recommend,
-    render_system,
+    BestNpuOutput, BestOutput, DoctorOutput, GuideOutput, GuideStep, InfoOutput, NpuInfoOutput,
+    render_bench, render_bench_npu, render_best, render_best_npu, render_doctor, render_fit_csv,
+    render_guide, render_info, render_npu_csv, render_npu_info, render_npu_table,
+    render_ranked_table, render_recommend, render_system, render_unified_csv, render_unified_table,
 };
 use npulab::runtime::coreml::LiveCoreMlRunner;
 use npulab::runtime::probe_runtimes;
 use npulab::score::{RankedModel, rank_models, score_one};
+use npulab::search_remote::{LiveHfSearchClient, SavedModelsStore, search_remote};
 use npulab::tui::TuiState;
+use npulab::tui::theme::Theme;
+use npulab::unified::{
+    AccelFilter, CatalogRow, FitFilter, ProviderFilter, filter_rows, row_from_llm, row_from_npu,
+};
 use npulab::usecase::{UseCase, UseCases};
 
 fn detect_profile(cli: &Cli) -> SystemProfile {
@@ -45,6 +54,153 @@ fn print_json<T: serde::Serialize>(value: &T) -> Result<(), String> {
         .map_err(|e| format!("failed to serialize JSON: {e}"))?;
     println!("{text}");
     Ok(())
+}
+
+/// Build unified NPU + LLM + saved-remote catalog rows for this machine.
+fn local_catalog_rows(profile: &SystemProfile, cli: &Cli) -> Result<Vec<CatalogRow>, String> {
+    let npu_catalog = NpuCatalog::embedded()?;
+    let npu_bench = NpuBenchStore::load_default().unwrap_or_default();
+    let llm_catalog = Catalog::embedded()?;
+    let profiles = UseCases::embedded()?;
+    let llm_bench = BenchStore::load_default().unwrap_or_default();
+    let fp = profile.fingerprint();
+
+    let mut rows: Vec<CatalogRow> = Vec::new();
+    for m in npu_catalog.models() {
+        let ranked = score_npu_model(m, profile, m.npu_use_case, &npu_bench, &fp);
+        rows.push(row_from_npu(&ranked, profile, false));
+    }
+    for m in llm_catalog.models() {
+        let ranked = score_one(
+            m,
+            profile,
+            &profiles,
+            UseCase::General,
+            &llm_bench,
+            cli.max_context,
+        );
+        rows.push(row_from_llm(m, &ranked, "general", false));
+    }
+    if let Ok(saved) = SavedModelsStore::load(&SavedModelsStore::default_path()) {
+        for mut row in saved.rows() {
+            row.installed = false;
+            rows.push(row);
+        }
+    }
+    let installed = InstalledIndex::detect_live(&default_models_dir(), &cli.ollama_url);
+    installed.mark_rows(&mut rows);
+    Ok(rows)
+}
+
+fn build_guide(
+    profile: &SystemProfile,
+    runtimes: &npulab::runtime::RuntimeStatus,
+    model: Option<&str>,
+    catalog: &Catalog,
+    npu_catalog: &NpuCatalog,
+) -> GuideOutput {
+    let npu = &profile.npu;
+    let hardware = format!(
+        "{} ({}) · NPU: {} — {}{} · Core ML: {} · GPU (LLM path): {} ({} · {:.0} GB pool · {:.0} GB/s) · Ollama: {}",
+        profile.chip_name,
+        profile.arch,
+        npu.vendor.label(),
+        npu.name,
+        npu.tops
+            .map(|t| format!(" ({t:.0} TOPS)"))
+            .unwrap_or_default(),
+        if npu.coreml_available {
+            "available"
+        } else {
+            "unavailable"
+        },
+        profile.gpu_name,
+        profile.backend.label(),
+        profile.vram_pool_gb,
+        profile.memory_bandwidth_gbps,
+        match &runtimes.ollama_version {
+            Some(v) => format!("{v} ({} models)", runtimes.ollama_models),
+            None => "not running".to_string(),
+        }
+    );
+    let scope_note = "Ollama/llama.cpp LLM chat runs on the GPU (Metal/CUDA/ROCm), NOT the Neural Engine. NPU-native models (Core ML / OpenVINO / QNN / Ryzen AI) can target the NPU and are scored with honest execution paths.".to_string();
+    let steps = vec![
+        GuideStep {
+            title: "Search — local curated catalog (401 models) or live Hugging Face Hub".to_string(),
+            commands: vec![
+                "npulab search \"whisper\"".to_string(),
+                "npulab search \"whisper\" --remote".to_string(),
+                "npulab search \"detection\" --npu --fit laptop".to_string(),
+            ],
+            note: "TUI: press / for local search, S to search Hugging Face, f toggles Fit (All Possible ⇄ Fits Laptop ⇄ My NPU Native ⇄ Perfect).".to_string(),
+        },
+        GuideStep {
+            title: "Download — Hugging Face bundle for NPU models, Ollama pull for LLMs".to_string(),
+            commands: vec![
+                "npulab pull fastvit-t8-coreml".to_string(),
+                "npulab pull lily-cybersecurity-8b".to_string(),
+            ],
+            note: "NPU bundles (.mlpackage/.mlmodelc) land in ~/.cache/npulab/models/<org>--<repo>; LLM ids stream `ollama pull <tag>`.".to_string(),
+        },
+        GuideStep {
+            title: "Run / benchmark — real Core ML compute-unit timings on your NPU".to_string(),
+            commands: vec![
+                "npulab bench-npu fastvit-t8-coreml --auto-path".to_string(),
+                "npulab best cyber".to_string(),
+                "ollama run lily-cybersecurity:8b".to_string(),
+            ],
+            note: "bench-npu measures CPU_ONLY vs CPU_AND_GPU vs CPU_AND_NE and prints the ANE speedup card; LLM chat stays on the GPU.".to_string(),
+        },
+    ];
+
+    let mut model_commands = Vec::new();
+    let mut model_note = None;
+    if let Some(q) = model {
+        if let Some(m) = npu_catalog.find(q) {
+            model_commands.push(format!("npulab pull {}", m.id));
+            model_commands.push(format!("npulab bench-npu {} --auto-path", m.id));
+            model_commands.push(format!("npulab info {}", m.id));
+            model_note = Some(format!(
+                "NPU-native {} model via {} (ANE: {}). Pull downloads the bundle from {}; bench-npu runs Core ML CPU_ONLY / CPU_AND_GPU / CPU_AND_NE.",
+                m.task.id(),
+                m.framework.label(),
+                m.ane_supported.label(),
+                if m.hf_repo.is_empty() {
+                    "Hugging Face"
+                } else {
+                    &m.hf_repo
+                }
+            ));
+        } else if let Some(m) = catalog.find(q) {
+            model_commands.push(format!("npulab pull {}", m.id));
+            model_commands.push(format!("ollama run {}", m.ollama_tag));
+            model_commands.push(format!("npulab bench {}", m.id));
+            model_note = Some(format!(
+                "LLM model — runs on the GPU via Ollama/llama.cpp, NOT the Neural Engine (ollama tag {}).",
+                m.ollama_tag
+            ));
+        } else if q.contains('/') {
+            model_commands.push(format!("npulab pull {q}"));
+            model_commands.push(format!("npulab search \"{q}\" --remote"));
+            model_note = Some(
+                "Treating as a Hugging Face repo; pull downloads the runnable NPU bundle if one is found."
+                    .to_string(),
+            );
+        } else {
+            model_note = Some(format!(
+                "Model {q:?} not found in local catalogs. Try `npulab search \"{q}\" --remote`."
+            ));
+        }
+    }
+
+    GuideOutput {
+        title: "NPU LAB — how to search, download and run a model".to_string(),
+        scope_note,
+        hardware,
+        steps,
+        model_commands,
+        model_note,
+    }
 }
 
 fn npu_sort_cmp(a: &RankedNpuModel, b: &RankedNpuModel) -> Ordering {
@@ -163,10 +319,183 @@ fn run(cli: &Cli) -> Result<(), String> {
         return print_non_tty_summary(cli);
     };
 
+    if let Some(raw) = &cli.theme {
+        raw.parse::<Theme>()
+            .map_err(|e| format!("invalid --theme: {e}"))?;
+    }
+
     let catalog = Catalog::embedded()?;
     let profiles = UseCases::embedded()?;
 
     match command {
+        Commands::Search {
+            query,
+            remote,
+            npu,
+            llm,
+            fit,
+            save,
+            limit,
+        } => {
+            if save.is_some() && !*remote {
+                return Err(
+                    "--save requires --remote (search live Hugging Face results first)".to_string(),
+                );
+            }
+            let profile = detect_profile(cli);
+            let fit_filter = FitFilter::parse(fit)?;
+            let accel = if *npu {
+                AccelFilter::Npu
+            } else if *llm {
+                AccelFilter::LlmGpu
+            } else {
+                AccelFilter::All
+            };
+            let local = local_catalog_rows(&profile, cli)?;
+            let mut matching: Vec<CatalogRow> =
+                filter_rows(&local, fit_filter, accel, ProviderFilter::All, query)
+                    .into_iter()
+                    .cloned()
+                    .collect();
+            let mut saved_note = None;
+            if *remote {
+                let existing: BTreeSet<String> = local.iter().map(|r| r.id.clone()).collect();
+                let discovered = search_remote(
+                    query,
+                    (*limit).max(1),
+                    &LiveHfSearchClient,
+                    &profile,
+                    &existing,
+                )?;
+                if let Some(save_id) = save {
+                    if let Some(found) = discovered
+                        .iter()
+                        .find(|d| d.row.id == *save_id || d.repo_id == *save_id)
+                    {
+                        let path = SavedModelsStore::default_path();
+                        let mut store =
+                            SavedModelsStore::load(&path).unwrap_or_else(|_| SavedModelsStore {
+                                path: path.clone(),
+                                models: Vec::new(),
+                            });
+                        store.add(found.clone());
+                        store.save()?;
+                        saved_note = Some(format!("Saved {} to {}", found.repo_id, path.display()));
+                    } else {
+                        return Err(format!(
+                            "--save target {save_id:?} not found in remote results"
+                        ));
+                    }
+                }
+                matching.extend(discovered.into_iter().map(|d| d.row));
+            }
+            matching.truncate(*limit);
+            if cli.json {
+                print_json(&matching)?;
+            } else {
+                println!(
+                    "{} models · filter: Fit={}{}{}",
+                    matching.len(),
+                    fit_filter.label(),
+                    if *remote { " · remote HF search" } else { "" },
+                    if *npu {
+                        " · NPU only"
+                    } else if *llm {
+                        " · LLM/GPU only"
+                    } else {
+                        ""
+                    }
+                );
+                print!("{}", render_unified_table(&matching));
+                if let Some(note) = saved_note {
+                    println!("{note}");
+                }
+            }
+            Ok(())
+        }
+
+        Commands::Pull { model } => {
+            let npu_catalog = NpuCatalog::embedded()?;
+            if let Some(m) = npu_catalog.find(model) {
+                if m.hf_repo.is_empty() {
+                    return Err(format!(
+                        "NPU model {} has no hf_repo metadata; pass an explicit org/repo instead",
+                        m.id
+                    ));
+                }
+                let pulled =
+                    download_hf_repo(&m.hf_repo, &default_models_dir(), &LiveHttpDownloadClient)?;
+                if cli.json {
+                    print_json(&pulled)?;
+                } else {
+                    println!(
+                        "Downloaded {} → {}\nFiles: {}\nNext: npulab bench-npu {} --auto-path",
+                        pulled.repo_id,
+                        pulled.local_dir,
+                        pulled.files.len(),
+                        m.id
+                    );
+                }
+                return Ok(());
+            }
+            if let Some(m) = catalog.find(model) {
+                ollama_pull(&m.ollama_tag, &cli.ollama_url)?;
+                if cli.json {
+                    print_json(&serde_json::json!({
+                        "model_id": m.id,
+                        "ollama_tag": m.ollama_tag,
+                        "runtime": "ollama",
+                        "pulled": true,
+                    }))?;
+                } else {
+                    println!(
+                        "Pulled {} via Ollama.\nNext: ollama run {}",
+                        m.ollama_tag, m.ollama_tag
+                    );
+                }
+                return Ok(());
+            }
+            if model.contains('/') {
+                let pulled =
+                    download_hf_repo(model, &default_models_dir(), &LiveHttpDownloadClient)?;
+                if cli.json {
+                    print_json(&pulled)?;
+                } else {
+                    println!(
+                        "Downloaded {} → {}\nFiles: {}",
+                        pulled.repo_id,
+                        pulled.local_dir,
+                        pulled.files.len()
+                    );
+                    if let Some(entry) = &pulled.entry_path {
+                        println!("Entry: {entry}");
+                    }
+                }
+                return Ok(());
+            }
+            Err(format!(
+                "model not found: {model:?} (use `npulab search {model}` or pass an org/repo)"
+            ))
+        }
+
+        Commands::Guide { model } => {
+            let profile = detect_profile(cli);
+            let runtimes = probe_runtimes(&cli.ollama_url, &cli.llamacpp_url);
+            let npu_catalog = NpuCatalog::embedded()?;
+            let out = build_guide(
+                &profile,
+                &runtimes,
+                model.as_deref(),
+                &catalog,
+                &npu_catalog,
+            );
+            if cli.json {
+                print_json(&out)?;
+            } else {
+                print!("{}", render_guide(&out));
+            }
+            Ok(())
+        }
         Commands::System => {
             let profile = detect_profile(cli);
             let runtimes = probe_runtimes(&cli.ollama_url, &cli.llamacpp_url);
@@ -374,8 +703,52 @@ fn run(cli: &Cli) -> Result<(), String> {
             npu,
             task,
             ane_only,
+            fit,
+            all,
         } => {
             let profile = detect_profile(cli);
+            let unified_filter = if *all {
+                Some(FitFilter::AllPossible)
+            } else {
+                fit.as_deref().map(FitFilter::parse).transpose()?
+            };
+            if let Some(ff) = unified_filter {
+                let all_rows = local_catalog_rows(&profile, cli)?;
+                let accel = if *npu || matches!(use_case, Target::Npu(_)) {
+                    AccelFilter::Npu
+                } else {
+                    AccelFilter::All
+                };
+                let mut rows: Vec<CatalogRow> =
+                    filter_rows(&all_rows, ff, accel, ProviderFilter::All, "")
+                        .into_iter()
+                        .cloned()
+                        .collect();
+                if *ane_only {
+                    rows.retain(|r| r.native_on_host_npu);
+                }
+                rows.truncate(*limit);
+                if cli.json {
+                    print_json(&rows)?;
+                } else if *csv {
+                    print!("{}", render_unified_csv(&rows));
+                } else {
+                    let hidden = all_rows.len().saturating_sub(rows.len());
+                    println!(
+                        "{} / {} models shown · Fit={}{}",
+                        rows.len(),
+                        all_rows.len(),
+                        ff.label(),
+                        if hidden > 0 {
+                            format!(" · {hidden} hidden (use --fit all to show everything)")
+                        } else {
+                            String::new()
+                        }
+                    );
+                    print!("{}", render_unified_table(&rows));
+                }
+                return Ok(());
+            }
             let npu_mode = *npu
                 || *ane_only
                 || task.is_some()
@@ -585,6 +958,7 @@ fn run(cli: &Cli) -> Result<(), String> {
         Commands::BenchNpu {
             model,
             model_path,
+            auto_path,
             units,
             iterations,
             warmup,
@@ -595,6 +969,29 @@ fn run(cli: &Cli) -> Result<(), String> {
                     "NPU model not found: {model:?} (try `npulab fit --npu` to list NPU models)"
                 )
             })?;
+            let resolved_path: PathBuf = if *auto_path {
+                let idx = InstalledIndex::detect_live(&default_models_dir(), &cli.ollama_url);
+                let repo_key = if found.hf_repo.is_empty() {
+                    found.id.clone()
+                } else {
+                    found.hf_repo.clone()
+                };
+                idx.resolve_auto_path(&repo_key)
+                    .or_else(|| idx.resolve_auto_path(&found.id))
+                    .or_else(|| idx.resolve_auto_path(model))
+                    .ok_or_else(|| {
+                        format!(
+                            "could not auto-detect downloaded model path for {}; run `npulab pull {}` first",
+                            found.id, found.id
+                        )
+                    })?
+            } else {
+                PathBuf::from(
+                    model_path
+                        .clone()
+                        .ok_or_else(|| "missing --model-path".to_string())?,
+                )
+            };
             let units_list: Vec<ComputeUnit> = units
                 .split(',')
                 .filter(|u| !u.trim().is_empty())
@@ -607,7 +1004,7 @@ fn run(cli: &Cli) -> Result<(), String> {
             let records = benchmark_npu_model(
                 &profile,
                 &found.id,
-                Path::new(model_path),
+                &resolved_path,
                 &units_list,
                 *iterations,
                 *warmup,

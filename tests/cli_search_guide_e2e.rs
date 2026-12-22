@@ -1,0 +1,284 @@
+use std::process::{Command, Output};
+
+use npulab::npu::ComputeUnit;
+use npulab::npu::bench::NpuBenchRecord;
+use npulab::output::render_bench_npu;
+use serde_json::Value;
+use tempfile::tempdir;
+
+fn bin() -> &'static str {
+    env!("CARGO_BIN_EXE_npulab")
+}
+
+fn run_env(args: &[&str], dir: &std::path::Path) -> Output {
+    Command::new(bin())
+        .args(args)
+        .env("NPULAB_BENCH_FILE", dir.join("benchmarks.json"))
+        .env("NPULAB_NPU_BENCH_FILE", dir.join("npu_benchmarks.json"))
+        .env("NPULAB_SAVED_MODELS_FILE", dir.join("saved_models.json"))
+        .env("NPULAB_MODELS_DIR", dir.join("models"))
+        .env("NPULAB_THEME_FILE", dir.join("theme"))
+        .output()
+        .expect("binary runs")
+}
+
+fn json_stdout(out: &Output) -> Value {
+    assert!(
+        out.status.success(),
+        "command failed: stderr={}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    serde_json::from_slice(&out.stdout).expect("valid JSON stdout")
+}
+
+#[test]
+fn search_local_catalog_json_and_accel_filters() {
+    let dir = tempdir().expect("tempdir");
+    let all = json_stdout(&run_env(
+        &["search", "whisper", "--json", "--memory", "24"],
+        dir.path(),
+    ));
+    let rows = all.as_array().expect("array");
+    assert!(!rows.is_empty());
+    for r in rows {
+        let hay = format!(
+            "{} {} {} {}",
+            r["id"].as_str().unwrap(),
+            r["name"].as_str().unwrap(),
+            r["provider"].as_str().unwrap(),
+            r["use_case"].as_str().unwrap()
+        )
+        .to_lowercase();
+        assert!(hay.contains("whisper"), "row does not match whisper: {hay}");
+        assert!(r["fit_badge"].is_string());
+        assert!(r["runnable_on_host"].is_boolean());
+        assert_eq!(r["installed"], false);
+    }
+
+    let npu = json_stdout(&run_env(
+        &[
+            "search",
+            "classification",
+            "--npu",
+            "--json",
+            "--memory",
+            "24",
+            "-n",
+            "5",
+        ],
+        dir.path(),
+    ));
+    let nrows = npu.as_array().expect("array");
+    assert!(!nrows.is_empty());
+    for r in nrows {
+        let fw = r["framework"].as_str().unwrap();
+        assert!(
+            matches!(fw, "coreml" | "openvino" | "qnn" | "ryzen_ai"),
+            "unexpected framework {fw}"
+        );
+    }
+
+    let llm = json_stdout(&run_env(
+        &[
+            "search", "llama", "--llm", "--json", "--memory", "24", "-n", "5",
+        ],
+        dir.path(),
+    ));
+    let lrows = llm.as_array().expect("array");
+    assert!(!lrows.is_empty());
+    for r in lrows {
+        assert_eq!(r["framework"], "gguf");
+        assert_eq!(r["accel"], "GPU");
+    }
+}
+
+#[test]
+fn fit_unified_all_laptop_npu_perfect_filters() {
+    let dir = tempdir().expect("tempdir");
+    let all = json_stdout(&run_env(
+        &["fit", "--all", "--json", "--memory", "24"],
+        dir.path(),
+    ));
+    let all_rows = all.as_array().expect("array");
+    assert!(
+        all_rows.len() >= 300,
+        "expected >=300 rows for --all, got {}",
+        all_rows.len()
+    );
+    assert!(all_rows.iter().any(|r| r["runnable_on_host"] == false));
+    assert!(all_rows.iter().any(|r| r["framework"] == "coreml"));
+    assert!(all_rows.iter().any(|r| r["framework"] == "gguf"));
+
+    let laptop = json_stdout(&run_env(
+        &["fit", "--fit", "laptop", "--json", "--memory", "24"],
+        dir.path(),
+    ));
+    let lrows = laptop.as_array().expect("array");
+    assert!(!lrows.is_empty());
+    assert!(lrows.len() <= all_rows.len());
+    assert!(lrows.iter().all(|r| r["runnable_on_host"] == true));
+
+    let native = json_stdout(&run_env(
+        &["fit", "--fit", "npu", "--json", "--memory", "24"],
+        dir.path(),
+    ));
+    let nrows = native.as_array().expect("array");
+    assert!(!nrows.is_empty());
+    assert!(nrows.iter().all(|r| r["native_on_host_npu"] == true));
+    assert!(nrows.len() <= lrows.len());
+
+    let perfect = json_stdout(&run_env(
+        &["fit", "--fit", "perfect", "--json", "--memory", "24"],
+        dir.path(),
+    ));
+    let prows = perfect.as_array().expect("array");
+    assert!(!prows.is_empty());
+    assert!(prows.iter().all(|r| r["fit_badge"] == "Perfect"));
+}
+
+#[test]
+fn fit_unified_csv_header_and_limit() {
+    let dir = tempdir().expect("tempdir");
+    let out = run_env(&["fit", "--all", "--csv", "-n", "5"], dir.path());
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let text = String::from_utf8_lossy(&out.stdout);
+    let lines: Vec<&str> = text.lines().collect();
+    assert_eq!(lines.len(), 6, "header + 5 rows");
+    assert!(lines[0].starts_with("id,repo_id,provider,accel,framework"));
+}
+
+#[test]
+fn guide_prints_search_pull_run_walkthrough_with_honest_scope() {
+    let dir = tempdir().expect("tempdir");
+    let out = run_env(
+        &[
+            "guide",
+            "--ollama-url",
+            "http://127.0.0.1:1",
+            "--llamacpp-url",
+            "http://127.0.0.1:1",
+        ],
+        dir.path(),
+    );
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert!(text.contains("Scope (honest)"));
+    assert!(text.contains("NOT the Neural Engine"));
+    assert!(text.contains("Ollama/llama.cpp LLM chat runs on the GPU"));
+    assert!(text.contains("1. Search"));
+    assert!(text.contains("2. Download"));
+    assert!(text.contains("3. Run / benchmark"));
+    assert!(text.contains("npulab search"));
+    assert!(text.contains("npulab pull"));
+    assert!(text.contains("npulab bench-npu"));
+    assert!(text.contains("TUI quick keys"));
+
+    let faster = run_env(&["guide", "fastvit-t8-coreml"], dir.path());
+    let ftext = String::from_utf8_lossy(&faster.stdout);
+    assert!(ftext.contains("npulab pull fastvit-t8-coreml"));
+    assert!(ftext.contains("npulab bench-npu fastvit-t8-coreml --auto-path"));
+    assert!(ftext.contains("NPU-native"));
+
+    let llm = run_env(&["guide", "lily-cybersecurity-8b"], dir.path());
+    let ltext = String::from_utf8_lossy(&llm.stdout);
+    assert!(ltext.contains("ollama run lily-cybersecurity:8b"));
+    assert!(ltext.contains("NOT the Neural Engine"));
+
+    let js = json_stdout(&run_env(
+        &[
+            "guide",
+            "--json",
+            "--ollama-url",
+            "http://127.0.0.1:1",
+            "--llamacpp-url",
+            "http://127.0.0.1:1",
+        ],
+        dir.path(),
+    ));
+    assert!(
+        js["scope_note"]
+            .as_str()
+            .unwrap()
+            .contains("NOT the Neural Engine")
+    );
+    assert_eq!(js["steps"].as_array().unwrap().len(), 3);
+    assert!(js["hardware"].as_str().unwrap().contains("NPU"));
+    assert!(js["model_commands"].is_array());
+}
+
+#[test]
+fn bench_npu_auto_path_fails_cleanly_when_not_downloaded() {
+    let dir = tempdir().expect("tempdir");
+    let out = run_env(
+        &[
+            "bench-npu",
+            "fastvit-t8-coreml",
+            "--auto-path",
+            "--ollama-url",
+            "http://127.0.0.1:1",
+        ],
+        dir.path(),
+    );
+    assert!(!out.status.success());
+    let err = String::from_utf8_lossy(&out.stderr);
+    assert!(err.contains("auto-detect"), "stderr: {err}");
+    assert!(err.contains("npulab pull"), "stderr: {err}");
+    assert!(!dir.path().join("npu_benchmarks.json").exists());
+}
+
+#[test]
+fn invalid_theme_is_rejected_and_valid_theme_accepted() {
+    let dir = tempdir().expect("tempdir");
+    let bad = run_env(&["system", "--theme", "bogus-theme"], dir.path());
+    assert!(!bad.status.success());
+    assert!(String::from_utf8_lossy(&bad.stderr).contains("invalid --theme"));
+
+    let ok = run_env(
+        &[
+            "system",
+            "--theme",
+            "dracula",
+            "--json",
+            "--ollama-url",
+            "http://127.0.0.1:1",
+            "--llamacpp-url",
+            "http://127.0.0.1:1",
+        ],
+        dir.path(),
+    );
+    assert!(ok.status.success());
+}
+
+#[test]
+fn bench_npu_render_card_shows_ane_speedup() {
+    let rec = |unit, ms: f64| NpuBenchRecord {
+        hardware_fingerprint: "hw".to_string(),
+        model_id: "fastvit-t8-coreml".to_string(),
+        runtime: "coreml".to_string(),
+        compute_unit: unit,
+        median_latency_ms: ms,
+        throughput_ips: 1000.0 / ms,
+        iterations: 20,
+        measured_at_unix: 0,
+    };
+    let records = vec![
+        rec(ComputeUnit::CpuOnly, 8.4),
+        rec(ComputeUnit::CpuAndGpu, 2.6),
+        rec(ComputeUnit::CpuAndNe, 0.95),
+    ];
+    let card = render_bench_npu(&records, "/tmp/npu.json");
+    assert!(card.contains("ANE speedup card"));
+    assert!(card.contains("CPU_ONLY"));
+    assert!(card.contains("CPU_AND_NE"));
+    assert!(card.contains("8.84x"));
+    assert!(card.contains("ANE vs CPU_AND_GPU"));
+    assert!(card.contains("Saved to /tmp/npu.json"));
+}

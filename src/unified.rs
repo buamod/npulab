@@ -224,7 +224,7 @@ impl CatalogRow {
             return true;
         }
         let hay = format!(
-            "{} {} {} {} {} {} {} {}",
+            "{} {} {} {} {} {} {} {} {} {}",
             self.id,
             self.repo_id,
             self.name,
@@ -232,7 +232,9 @@ impl CatalogRow {
             self.family,
             self.accel,
             self.framework,
-            self.use_case
+            self.use_case,
+            self.ctx_or_input,
+            self.fit_badge
         )
         .to_lowercase();
         q.split_whitespace().all(|tok| hay.contains(tok))
