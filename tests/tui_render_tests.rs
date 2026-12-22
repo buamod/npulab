@@ -490,3 +490,19 @@ fn unified_theme_variants_render_without_panic() {
         assert!(screen.contains(&format!("Theme: {}", theme.label())));
     }
 }
+
+#[test]
+fn unified_action_card_and_guide_show_real_run_and_pull_commands() {
+    let mut s = unified_state();
+    press(&mut s, KeyCode::Char('w'));
+    let guide = render_state(&s, 140, 40);
+    assert!(guide.contains("npulab run <model-id> --input ./your-image.jpg"));
+    assert!(guide.contains("npulab run <llm-model-id> --prompt"));
+    press(&mut s, KeyCode::Esc);
+
+    press(&mut s, KeyCode::Enter);
+    let detail = render_state(&s, 140, 40);
+    assert!(detail.contains("npulab run"));
+    assert!(detail.contains("Pull: npulab pull"));
+    assert!(detail.contains("Action card"));
+}

@@ -909,9 +909,17 @@ fn draw_unified_guide_modal(frame: &mut Frame, area: Rect, state: &TuiState) {
         Line::from(""),
         Line::from("Step 3 — Run / benchmark:"),
         Line::from(
-            "  NPU: npulab bench-npu <npu-model-id> --auto-path  (CPU_ONLY vs CPU_AND_GPU vs CPU_AND_NE + ANE speedup)",
+            "  NPU (direct image model): npulab run <model-id> --input ./your-image.jpg  (real inference on CPU_AND_NE)",
         ),
-        Line::from("  LLM: ollama run <tag>   or   npulab bench <llm-model-id>"),
+        Line::from(
+            "  NPU benchmark: npulab bench-npu <model-id> --auto-path  (CPU_ONLY vs CPU_AND_GPU vs CPU_AND_NE + ANE speedup)",
+        ),
+        Line::from(
+            "  Pipeline models (WhisperKit/SD/ANEMLL): use their official runtime; bench-npu measures latency",
+        ),
+        Line::from(
+            "  LLM: npulab run <llm-model-id> --prompt \"...\"   or   ollama run <tag>   (GPU, not the Neural Engine)",
+        ),
         Line::from(""),
         Line::from("Full CLI walkthrough: npulab guide   or   npulab guide <model-id>"),
     ];
@@ -965,7 +973,20 @@ fn draw_unified_detail_modal(frame: &mut Frame, area: Rect, state: &TuiState) {
                 r.use_case, r.ctx_or_input, r.date, r.installed
             )),
             Line::from(""),
-            Line::from(format!("Run: {}", r.run_command)),
+            Line::from(format!("Run:  {}", r.run_command)),
+            Line::from(format!(
+                "Pull: npulab pull {}{}",
+                if r.repo_id.contains('/') {
+                    &r.repo_id
+                } else {
+                    &r.id
+                },
+                if r.installed {
+                    "   (already installed ✓)"
+                } else {
+                    "   (pull first if not installed)"
+                }
+            )),
             Line::from(""),
             Line::from("Press Enter or Esc to close."),
         ],

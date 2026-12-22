@@ -662,7 +662,20 @@ pub fn render_npu_info(info: &NpuInfoOutput) -> String {
         r.score.latency_estimated_ms,
         r.score.throughput_ips
     ));
-    out.push_str(&format!("  Next: {}\n", r.example_command));
+    match crate::npu::run_kind(m) {
+        crate::npu::RunKind::Direct => out.push_str(&format!(
+            "  Run:   npulab run {} --input ./your-image.jpg\n",
+            m.id
+        )),
+        crate::npu::RunKind::Pipeline => out.push_str(
+            "  Run:   pipeline/tokenizer model — use its official runtime (WhisperKit / ml-stable-diffusion / ANEMLL / tokenizer pipeline)\n",
+        ),
+        crate::npu::RunKind::ThirdParty => out.push_str(&format!(
+            "  Run:   third-party NPU runtime ({}) — not runnable on this host\n",
+            m.framework.label()
+        )),
+    }
+    out.push_str(&format!("  Next: npulab bench-npu {} --auto-path\n", m.id));
     out
 }
 

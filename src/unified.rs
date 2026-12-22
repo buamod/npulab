@@ -268,6 +268,19 @@ pub fn row_from_npu(
         NpuUseCase::NpuImage => "npu_image",
         NpuUseCase::NpuEmbed => "npu_embed",
     };
+    let run_command = match ranked.run_kind {
+        crate::npu::RunKind::Direct => {
+            format!("npulab run {} --input ./your-image.jpg", ranked.model_id)
+        }
+        crate::npu::RunKind::Pipeline => format!(
+            "npulab run {} --demo   (pipeline model: use its official runtime for real inference; bench-npu for latency)",
+            ranked.model_id
+        ),
+        crate::npu::RunKind::ThirdParty => format!(
+            "vendor NPU runtime only ({}) — not runnable on this host",
+            ranked.framework.label()
+        ),
+    };
     CatalogRow {
         id: ranked.model_id.clone(),
         repo_id: if ranked.hf_repo.is_empty() {
@@ -294,7 +307,7 @@ pub fn row_from_npu(
         use_case: use_case.to_string(),
         source: RowSource::NpuCatalog,
         installed,
-        run_command: ranked.example_command.clone(),
+        run_command,
         quality: ranked.score.quality,
         speed_score: ranked.score.speed,
         fit_score: ranked.score.fit,

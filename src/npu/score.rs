@@ -1,7 +1,9 @@
 use serde::{Deserialize, Serialize};
 
 use crate::hardware::{NpuVendor, SystemProfile};
-use crate::npu::catalog::{AneSupport, ComputeUnit, Framework, NpuCatalog, NpuModel, NpuUseCase};
+use crate::npu::catalog::{
+    AneSupport, ComputeUnit, Framework, NpuCatalog, NpuModel, NpuUseCase, RunKind, run_kind,
+};
 use crate::score::Confidence;
 
 /// Where the model actually executes.
@@ -109,6 +111,12 @@ pub struct RankedNpuModel {
     pub score: NpuScoreBreakdown,
     #[serde(default)]
     pub hf_repo: String,
+    #[serde(default = "default_run_kind")]
+    pub run_kind: RunKind,
+}
+
+fn default_run_kind() -> RunKind {
+    RunKind::Pipeline
 }
 
 /// Memory budget in MB (uses the usable pool: unified/Gpu/CPU adjusted).
@@ -306,6 +314,7 @@ pub fn score_npu_model(
             confidence,
         },
         hf_repo: model.hf_repo.clone(),
+        run_kind: run_kind(model),
     }
 }
 

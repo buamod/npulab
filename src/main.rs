@@ -132,13 +132,13 @@ fn build_guide(
             note: "NPU bundles (.mlpackage/.mlmodelc) land in ~/.cache/npulab/models/<org>--<repo>; LLM ids stream `ollama pull <tag>`.".to_string(),
         },
         GuideStep {
-            title: "Run / benchmark — real Core ML compute-unit timings on your NPU".to_string(),
+            title: "Run / benchmark — real inference on real input, or Core ML speed test".to_string(),
             commands: vec![
+                "npulab run fastvit-t8-coreml --input ./dog.jpg".to_string(),
+                "npulab run llama3.2-3b --prompt \"Explain what an NPU is in one sentence\"".to_string(),
                 "npulab bench-npu fastvit-t8-coreml --auto-path".to_string(),
-                "npulab best cyber".to_string(),
-                "ollama run lily-cybersecurity:8b".to_string(),
             ],
-            note: "bench-npu measures CPU_ONLY vs CPU_AND_GPU vs CPU_AND_NE and prints the ANE speedup card; LLM chat stays on the GPU.".to_string(),
+            note: "run performs real Core ML image inference on CPU_AND_NE for direct models and real Ollama chat for LLMs; pipeline models (WhisperKit/SD/ANEMLL) and non-Apple NPU runtimes get an honest official-runtime command. bench-npu measures CPU_ONLY vs CPU_AND_GPU vs CPU_AND_NE; LLM chat stays on the GPU.".to_string(),
         },
     ];
 
@@ -147,25 +147,49 @@ fn build_guide(
     if let Some(q) = model {
         if let Some(m) = npu_catalog.find(q) {
             model_commands.push(format!("npulab pull {}", m.id));
-            model_commands.push(format!("npulab bench-npu {} --auto-path", m.id));
-            model_commands.push(format!("npulab info {}", m.id));
+            match run_kind(m) {
+                RunKind::Direct => {
+                    model_commands.push(format!("npulab run {} --input ./your-image.jpg", m.id));
+                    model_commands.push(format!("npulab bench-npu {} --auto-path", m.id));
+                }
+                RunKind::Pipeline => {
+                    model_commands.push(format!("npulab bench-npu {} --auto-path", m.id));
+                    model_commands.push(format!("npulab info {}", m.id));
+                }
+                RunKind::ThirdParty => {
+                    model_commands.push(format!("npulab info {}", m.id));
+                }
+            }
             model_note = Some(format!(
-                "NPU-native {} model via {} (ANE: {}). Pull downloads the bundle from {}; bench-npu runs Core ML CPU_ONLY / CPU_AND_GPU / CPU_AND_NE.",
+                "NPU-native {} model via {} (ANE: {}, run kind: {}). Pull downloads the bundle from {}. {}",
                 m.task.id(),
                 m.framework.label(),
                 m.ane_supported.label(),
+                run_kind(m).label(),
                 if m.hf_repo.is_empty() {
                     "Hugging Face"
                 } else {
                     &m.hf_repo
+                },
+                match run_kind(m) {
+                    RunKind::Direct =>
+                        "run performs real image inference on Core ML; bench-npu measures CPU_ONLY / CPU_AND_GPU / CPU_AND_NE.",
+                    RunKind::Pipeline =>
+                        "Pipeline/tokenizer model: use its official runtime for real inference; bench-npu measures latency.",
+                    RunKind::ThirdParty =>
+                        "Third-party NPU runtime only — not runnable on this host.",
                 }
             ));
         } else if let Some(m) = catalog.find(q) {
             model_commands.push(format!("npulab pull {}", m.id));
+            model_commands.push(format!(
+                "npulab run {} --prompt \"Explain what an NPU is in one sentence\"",
+                m.id
+            ));
             model_commands.push(format!("ollama run {}", m.ollama_tag));
             model_commands.push(format!("npulab bench {}", m.id));
             model_note = Some(format!(
-                "LLM model — runs on the GPU via Ollama/llama.cpp, NOT the Neural Engine (ollama tag {}).",
+                "LLM model — runs on the GPU via Ollama/llama.cpp, NOT the Neural Engine (ollama tag {}). `npulab run` streams a real answer from Ollama (or interactive chat without --prompt).",
                 m.ollama_tag
             ));
         } else if q.contains('/') {

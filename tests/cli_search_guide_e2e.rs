@@ -282,3 +282,33 @@ fn bench_npu_render_card_shows_ane_speedup() {
     assert!(card.contains("ANE vs CPU_AND_GPU"));
     assert!(card.contains("Saved to /tmp/npu.json"));
 }
+
+#[test]
+fn guide_and_info_show_real_run_commands_by_model_kind() {
+    let dir = tempdir().expect("tempdir");
+    let fast = run_env(&["guide", "fastvit-t8-coreml"], dir.path());
+    let ftext = String::from_utf8_lossy(&fast.stdout);
+    assert!(ftext.contains("npulab run fastvit-t8-coreml --input ./your-image.jpg"));
+
+    let llm = run_env(&["guide", "lily-cybersecurity-8b"], dir.path());
+    let ltext = String::from_utf8_lossy(&llm.stdout);
+    assert!(ltext.contains("npulab run lily-cybersecurity-8b --prompt"));
+
+    let pipe = run_env(&["guide", "whisper-small-coreml"], dir.path());
+    let ptext = String::from_utf8_lossy(&pipe.stdout);
+    assert!(ptext.contains("run kind: pipeline"));
+    assert!(ptext.contains("npulab bench-npu whisper-small-coreml --auto-path"));
+
+    let info = run_env(&["info", "fastvit-t8-coreml"], dir.path());
+    let itext = String::from_utf8_lossy(&info.stdout);
+    assert!(itext.contains("Run:   npulab run fastvit-t8-coreml --input ./your-image.jpg"));
+    assert!(itext.contains("Next: npulab bench-npu fastvit-t8-coreml --auto-path"));
+
+    let info_pipe = run_env(&["info", "whisper-small-coreml"], dir.path());
+    let pitext = String::from_utf8_lossy(&info_pipe.stdout);
+    assert!(pitext.contains("pipeline/tokenizer model"));
+
+    let info_third = run_env(&["info", "ppocr-mobile-openvino"], dir.path());
+    let ttext = String::from_utf8_lossy(&info_third.stdout);
+    assert!(ttext.contains("third-party NPU runtime"));
+}
