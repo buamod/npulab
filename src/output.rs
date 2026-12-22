@@ -662,6 +662,9 @@ pub fn render_npu_info(info: &NpuInfoOutput) -> String {
         r.score.latency_estimated_ms,
         r.score.throughput_ips
     ));
+    out.push_str(
+        "  Data: catalog metadata is curated/heuristic; measured benchmarks override estimated latency\n",
+    );
     match crate::npu::run_kind(m) {
         crate::npu::RunKind::Direct => out.push_str(&format!(
             "  Run:   npulab run {} --input ./your-image.jpg\n",
