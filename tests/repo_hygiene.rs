@@ -47,6 +47,7 @@ fn required_open_source_files_exist() {
     let required = [
         "Cargo.toml",
         "Cargo.lock",
+        "README.md",
         "LICENSE-MIT",
         "LICENSE-APACHE",
         ".gitignore",
@@ -66,7 +67,7 @@ fn required_open_source_files_exist() {
 }
 
 #[test]
-fn repo_contains_no_markdown_files() {
+fn repo_contains_only_the_public_readme_markdown_file() {
     let offenders: Vec<String> = all_files()
         .into_iter()
         .filter(|p| {
@@ -76,10 +77,52 @@ fn repo_contains_no_markdown_files() {
                 .unwrap_or(false)
         })
         .map(|p| rel(&p))
+        .filter(|r| r != "README.md")
         .collect();
     assert!(
         offenders.is_empty(),
-        "markdown files are not allowed in the repo: {offenders:?}"
+        "only the root README.md is allowed; other markdown files are forbidden: {offenders:?}"
+    );
+}
+
+#[test]
+fn readme_has_honest_positioning_at_the_top() {
+    let path = repo_root().join("README.md");
+    assert!(
+        path.is_file(),
+        "root README.md must exist for GitHub landing page"
+    );
+    let content = std::fs::read_to_string(&path).expect("README readable");
+    let head: String = content.chars().take(2200).collect();
+    for needle in [
+        "Who it is for",
+        "M1–M4 Macs",
+        "Intel Lunar Lake",
+        "AMD Ryzen AI",
+        "Snapdragon X",
+        "38–50 TOPS NPU",
+        "what should I run on this thing, and how fast is it really?",
+        "NOT the Neural Engine",
+        "llmfit",
+        "9.35",
+        "npulab run",
+    ] {
+        assert!(
+            head.contains(needle),
+            "README top section missing required positioning line: {needle:?}"
+        );
+    }
+    assert!(
+        content.contains("npulab run fastvit-t8-coreml --input"),
+        "README must show real run command with input"
+    );
+    assert!(
+        content.contains("npulab bench-npu fastvit-t8-coreml --auto-path"),
+        "README must show real benchmark command"
+    );
+    assert!(
+        content.contains("MIT OR Apache-2.0"),
+        "README must state license"
     );
 }
 
