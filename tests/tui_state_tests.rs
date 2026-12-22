@@ -697,3 +697,132 @@ fn unified_guide_modal_opens_and_closes_without_quitting() {
     press(&mut s, KeyCode::Char('q'));
     assert!(s.should_quit);
 }
+
+#[test]
+fn clear_filters_x_resets_conflicting_npu_coder_filters() {
+    let mut s = unified_state();
+    press(&mut s, KeyCode::Char('f')); // Fits Laptop
+    press(&mut s, KeyCode::Char('f')); // My NPU Native
+    assert_eq!(s.fit_filter, npulab::unified::FitFilter::MyNpuNative);
+    press(&mut s, KeyCode::Char('7')); // Coder (GPU)
+    assert_eq!(s.use_case_filter.id(), "coder");
+    assert_eq!(s.visible_count(), 0);
+    assert!(s.unified_selected().is_none());
+
+    press(&mut s, KeyCode::Char('x'));
+    assert_eq!(s.fit_filter, npulab::unified::FitFilter::AllPossible);
+    assert_eq!(s.accel_filter, npulab::unified::AccelFilter::All);
+    assert_eq!(s.provider_filter, npulab::unified::ProviderFilter::All);
+    assert_eq!(s.use_case_filter.id(), "all");
+    assert!(!s.installed_only);
+    assert!(s.search.is_empty());
+    assert_eq!(s.visible_count(), s.unified_rows.len());
+    assert!(s.visible_count() >= 300);
+}
+
+#[test]
+fn clear_filters_x_resets_accel_provider_installed_and_search() {
+    let mut s = unified_state();
+    press(&mut s, KeyCode::Char('m')); // accel NPU
+    press(&mut s, KeyCode::Char('p')); // provider CoreMl
+    press(&mut s, KeyCode::Char('a')); // installed only
+    press(&mut s, KeyCode::Char('/'));
+    type_text(&mut s, "whisper");
+    press(&mut s, KeyCode::Enter);
+    press(&mut s, KeyCode::Char('f')); // Fits Laptop
+    assert!(s.accel_filter != npulab::unified::AccelFilter::All);
+    assert!(s.provider_filter != npulab::unified::ProviderFilter::All);
+    assert!(s.installed_only);
+    assert_eq!(s.search, "whisper");
+
+    press(&mut s, KeyCode::Char('x'));
+    assert_eq!(s.fit_filter, npulab::unified::FitFilter::AllPossible);
+    assert_eq!(s.accel_filter, npulab::unified::AccelFilter::All);
+    assert_eq!(s.provider_filter, npulab::unified::ProviderFilter::All);
+    assert_eq!(s.use_case_filter.id(), "all");
+    assert!(!s.installed_only);
+    assert!(s.search.is_empty());
+    assert_eq!(s.visible_count(), s.unified_rows.len());
+}
+
+#[test]
+fn remote_search_auto_relaxes_hidden_filters_and_sets_banner() {
+    let mut s = unified_state();
+    press(&mut s, KeyCode::Char('f'));
+    press(&mut s, KeyCode::Char('f')); // My NPU Native
+    press(&mut s, KeyCode::Char('7')); // Coder (GPU)
+    assert_eq!(s.visible_count(), 0);
+
+    press(&mut s, KeyCode::Char('S'));
+    type_text(&mut s, "whisper");
+    press(&mut s, KeyCode::Enter);
+    let client = MockRemote {
+        body: HF_SEARCH_FIXTURE.to_string(),
+    };
+    let added = s.run_remote_search_with(&client).expect("remote search");
+    assert_eq!(added, 2);
+    assert!(s.remote_search_open, "modal stays open showing results");
+    let msg = s.status_message.clone().expect("status banner");
+    assert!(
+        msg.contains("Added 2 Hugging Face results"),
+        "banner: {msg}"
+    );
+    assert!(msg.contains("whisper"));
+    assert_eq!(s.fit_filter, npulab::unified::FitFilter::AllPossible);
+    assert_eq!(s.accel_filter, npulab::unified::AccelFilter::All);
+    assert_eq!(s.provider_filter, npulab::unified::ProviderFilter::All);
+    assert_eq!(s.use_case_filter.id(), "all");
+    assert!(!s.installed_only);
+    assert_eq!(s.search, "whisper");
+    assert!(!s.remote_search_pending);
+    let vis = s.unified_visible();
+    assert!(
+        vis.iter().any(|r| r.id == "openvino-whisper-small-int8-ov"),
+        "merged remote whisper row must be visible: {:?}",
+        vis.iter().map(|r| r.id.clone()).collect::<Vec<_>>()
+    );
+    assert!(s.remote_results.len() == 2);
+}
+
+#[test]
+fn remote_search_zero_results_keeps_modal_and_shows_message() {
+    let mut s = unified_state();
+    let before = s.unified_rows.len();
+    press(&mut s, KeyCode::Char('S'));
+    type_text(&mut s, "zzzzzz");
+    press(&mut s, KeyCode::Enter);
+    let client = MockRemote {
+        body: "[]".to_string(),
+    };
+    let added = s
+        .run_remote_search_with(&client)
+        .expect("empty remote search");
+    assert_eq!(added, 0);
+    assert!(s.remote_search_open);
+    assert!(s.remote_results.is_empty());
+    assert_eq!(s.unified_rows.len(), before);
+    let msg = s.status_message.clone().expect("message");
+    assert!(msg.contains("No new Hugging Face results"), "msg: {msg}");
+    assert!(msg.contains("zzzzzz"));
+    assert!(!s.remote_search_pending);
+}
+
+#[test]
+fn remote_search_error_keeps_modal_open_with_error_text() {
+    let mut s = unified_state();
+    press(&mut s, KeyCode::Char('S'));
+    type_text(&mut s, "whisper");
+    press(&mut s, KeyCode::Enter);
+    let client = MockRemote {
+        body: "not json".to_string(),
+    };
+    assert!(s.run_remote_search_with(&client).is_err());
+    assert!(s.remote_search_open);
+    assert!(
+        s.remote_error
+            .as_deref()
+            .unwrap_or("")
+            .contains("invalid HF search JSON")
+    );
+    assert!(!s.remote_search_pending);
+}

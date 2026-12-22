@@ -35,6 +35,16 @@ impl FitFilter {
         }
     }
 
+    /// Display label that makes the NPU-only scope explicit in the TUI.
+    pub fn display_label(self) -> &'static str {
+        match self {
+            FitFilter::AllPossible => "All Possible",
+            FitFilter::FitsLaptop => "Fits Laptop",
+            FitFilter::MyNpuNative => "My NPU Native (NPU-only)",
+            FitFilter::PerfectOnly => "Perfect Only",
+        }
+    }
+
     pub fn id(self) -> &'static str {
         match self {
             FitFilter::AllPossible => "all",

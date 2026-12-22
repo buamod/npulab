@@ -52,12 +52,8 @@ pub fn run_tui(mut state: TuiState) -> Result<(), String> {
                 state.handle_key(key);
             }
             if state.remote_search_pending {
-                let outcome =
-                    state.run_remote_search_with(&crate::search_remote::LiveHfSearchClient);
+                let _ = state.run_remote_search_with(&crate::search_remote::LiveHfSearchClient);
                 state.remote_search_pending = false;
-                if outcome.is_ok() {
-                    state.remote_search_open = false;
-                }
             }
             if state.should_quit {
                 break;

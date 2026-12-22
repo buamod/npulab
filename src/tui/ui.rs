@@ -458,7 +458,9 @@ fn draw_help_overlay(frame: &mut Frame, area: Rect) {
         Line::from("?                        Toggle this help"),
         Line::from("q                        Quit"),
         Line::from("Esc                      Close overlay or quit"),
-        Line::from("f · t · S · w            Fit filter · Theme · Search Hugging Face · Guide"),
+        Line::from(
+            "f · t · S · w · x        Fit filter · Theme · Search Hugging Face · Guide · Clear all filters",
+        ),
         Line::from(""),
         Line::from(Span::styled(
             "NPU / ANE is used by Core ML tasks; LLM chat runs on the GPU via Ollama/llama.cpp.",
@@ -670,16 +672,26 @@ fn unified_header_lines(
             "off"
         }
     );
-    vec![
+    let mut lines = vec![
         Line::from(Span::styled(line1, palette.header_style())),
         Line::from(Span::styled(line2, palette.muted_style())),
-    ]
+    ];
+    match &state.status_message {
+        Some(msg) => lines.push(Line::from(Span::styled(
+            format!(" ★ {msg}"),
+            Style::default()
+                .fg(palette.good)
+                .add_modifier(ratatui::style::Modifier::BOLD),
+        ))),
+        None => lines.push(Line::from("")),
+    }
+    lines
 }
 
 fn unified_filter_lines(state: &TuiState) -> Vec<Line<'static>> {
     let line1 = format!(
         " Fit [f]: {}  Accel [m]: {}  Provider [p]: {}  Use Case [u]: {}",
-        state.fit_filter.label(),
+        state.fit_filter.display_label(),
         state.accel_filter.label(),
         state.provider_filter.label(),
         state.use_case_filter.label()
@@ -695,6 +707,31 @@ fn unified_filter_lines(state: &TuiState) -> Vec<Line<'static>> {
         state.theme.label()
     );
     vec![Line::from(line1), Line::from(line2)]
+}
+
+fn unified_empty_lines(state: &TuiState) -> Vec<Line<'static>> {
+    let npu_only = state.fit_filter == crate::unified::FitFilter::MyNpuNative;
+    let gpu_case = matches!(
+        state.use_case_filter,
+        crate::tui::state::UseCaseFilter::Llm(_)
+    );
+    if npu_only && gpu_case {
+        let case_label = state.use_case_filter.label();
+        vec![
+            Line::from(format!(
+                "No NPU-native {case_label} models — coding/chat LLMs run on the GPU via Ollama/llama.cpp, NOT the Neural Engine."
+            )),
+            Line::from(format!(
+                "Press f → Fits Laptop or All Possible to see GPU {case_label} models, or u → All / Vision / Speech for NPU-native tasks."
+            )),
+            Line::from("Press x to clear all filters."),
+        ]
+    } else {
+        vec![
+            Line::from("No models match the current filters."),
+            Line::from("Press x to clear all filters, or f/u to widen Fit / Use Case."),
+        ]
+    }
 }
 
 fn unified_row_line(
@@ -749,7 +786,7 @@ fn draw_unified_table(frame: &mut Frame, area: Rect, state: &TuiState) {
         " Models ({}/{}) · Fit: {} · Theme: {} ",
         visible.len(),
         state.unified_rows.len(),
-        state.fit_filter.label(),
+        state.fit_filter.display_label(),
         state.theme.label()
     );
     let block = Block::default()
@@ -760,11 +797,9 @@ fn draw_unified_table(frame: &mut Frame, area: Rect, state: &TuiState) {
     frame.render_widget(block, area);
 
     if visible.is_empty() {
-        let msg = Paragraph::new(
-            "No models match the current filters. Press f to widen Fit or Esc to clear.",
-        )
-        .style(palette.muted_style())
-        .wrap(Wrap { trim: true });
+        let msg = Paragraph::new(unified_empty_lines(state))
+            .style(palette.muted_style())
+            .wrap(Wrap { trim: true });
         frame.render_widget(msg, inner);
         return;
     }
@@ -1007,7 +1042,7 @@ fn render_unified(frame: &mut Frame, state: &TuiState) {
     let chunks = Layout::default()
         .direction(Direction::Vertical)
         .constraints([
-            Constraint::Length(2), // honest NPU + GPU header
+            Constraint::Length(3), // honest NPU + GPU header + optional status banner
             Constraint::Length(4), // boxed filter strip (2 lines)
             Constraint::Min(5),    // full-width dense table
             Constraint::Length(1), // footer

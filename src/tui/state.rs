@@ -56,8 +56,8 @@ impl UseCaseFilter {
     pub fn label(self) -> String {
         match self {
             UseCaseFilter::All => "All".to_string(),
-            UseCaseFilter::Npu(uc) => uc.label().to_string(),
-            UseCaseFilter::Llm(uc) => uc.label().to_string(),
+            UseCaseFilter::Npu(uc) => format!("{} (NPU)", uc.label()),
+            UseCaseFilter::Llm(uc) => format!("{} (GPU)", uc.label()),
         }
     }
 
@@ -167,6 +167,7 @@ pub struct TuiState {
     pub remote_results: Vec<DiscoveredModel>,
     pub remote_search_pending: bool,
     pub remote_error: Option<String>,
+    pub status_message: Option<String>,
 
     // Rankings
     pub ranked: Vec<RankedModel>,
@@ -224,6 +225,7 @@ impl TuiState {
             remote_results: Vec::new(),
             remote_search_pending: false,
             remote_error: None,
+            status_message: None,
             ranked: Vec::new(),
             ranked_npu: Vec::new(),
             selected: 0,
@@ -366,7 +368,40 @@ impl TuiState {
         self.remote_results = discovered;
         self.remote_search_pending = false;
         self.remote_error = None;
+        if count > 0 {
+            self.status_message = Some(format!(
+                "Added {count} Hugging Face results for \"{q}\" — press Esc to close and view"
+            ));
+            // Auto-relax filters that would hide the freshly merged remote rows.
+            self.fit_filter = FitFilter::AllPossible;
+            self.accel_filter = AccelFilter::All;
+            self.provider_filter = ProviderFilter::All;
+            self.use_case_filter = UseCaseFilter::All;
+            self.installed_only = false;
+            self.search = q.clone();
+            self.search_editing = false;
+            self.selected = 0;
+            self.clamp_selection();
+        } else {
+            self.status_message = Some(format!(
+                "No new Hugging Face results for \"{q}\" (already in catalog or no HF matches)"
+            ));
+        }
         Ok(count)
+    }
+
+    /// Clear every filter (Fit, Accel, Provider, Use Case, Installed, Search).
+    pub fn clear_all_filters(&mut self) {
+        self.fit_filter = FitFilter::AllPossible;
+        self.accel_filter = AccelFilter::All;
+        self.provider_filter = ProviderFilter::All;
+        self.use_case_filter = UseCaseFilter::All;
+        self.installed_only = false;
+        self.search.clear();
+        self.search_editing = false;
+        self.status_message = None;
+        self.selected = 0;
+        self.clamp_selection();
     }
 
     /// Save the Nth discovered remote result into a SavedModelsStore file.
@@ -678,7 +713,9 @@ impl TuiState {
                 self.remote_results.clear();
                 self.remote_search_pending = false;
                 self.remote_error = None;
+                self.status_message = None;
             }
+            Action::ClearFilters => self.clear_all_filters(),
         }
     }
 
@@ -742,6 +779,16 @@ impl TuiState {
                 self.remote_results.clear();
                 self.remote_search_pending = false;
                 self.remote_error = None;
+                self.status_message = None;
+            }
+            Action::ClearFilters => {
+                self.search.clear();
+                self.search_editing = false;
+                self.perfect_only = false;
+                self.ane_only = false;
+                self.status_message = None;
+                self.selected = 0;
+                self.recompute();
             }
             Action::AppendChar(c) => {
                 self.search.push(c);

@@ -506,3 +506,79 @@ fn unified_action_card_and_guide_show_real_run_and_pull_commands() {
     assert!(detail.contains("Pull: npulab pull"));
     assert!(detail.contains("Action card"));
 }
+
+struct RenderMockRemote {
+    body: String,
+}
+
+impl npulab::search_remote::RemoteSearchClient for RenderMockRemote {
+    fn search(&self, _query: &str, _limit: usize) -> Result<String, String> {
+        Ok(self.body.clone())
+    }
+}
+
+#[test]
+fn unified_empty_conflict_message_is_actionable_and_x_clears() {
+    let mut s = unified_state();
+    press(&mut s, KeyCode::Char('f'));
+    press(&mut s, KeyCode::Char('f')); // My NPU Native (NPU-only)
+    press(&mut s, KeyCode::Char('7')); // Coder (GPU)
+    let screen = render_state(&s, 140, 40);
+    assert!(screen.contains("Models (0/401)"), "screen should be empty");
+    assert!(screen.contains("No NPU-native Coder (GPU) models"));
+    assert!(screen.contains("NOT the Neural Engine"));
+    assert!(screen.contains("Press x to clear all filters."));
+    assert!(screen.contains("My NPU Native (NPU-only)"));
+    assert!(screen.contains("Coder (GPU)"));
+
+    press(&mut s, KeyCode::Char('x'));
+    let after = render_state(&s, 140, 40);
+    assert!(after.contains("Models (401/401)"));
+    assert!(after.contains("Fit [f]: All Possible"));
+    assert!(after.contains("Use Case [u]: All"));
+    assert!(!after.contains("No NPU-native Coder (GPU) models"));
+}
+
+#[test]
+fn unified_scope_labels_show_npu_and_gpu_on_use_cases() {
+    let mut s = unified_state();
+    press(&mut s, KeyCode::Char('7')); // Coder
+    let screen = render_state(&s, 140, 40);
+    assert!(screen.contains("Use Case [u]: Coder (GPU)"));
+    press(&mut s, KeyCode::Char('2')); // Vision (NPU)
+    let screen = render_state(&s, 140, 40);
+    assert!(screen.contains("Use Case [u]: Vision (NPU)"));
+}
+
+#[test]
+fn unified_remote_search_modal_shows_results_and_banner_after_merge() {
+    let mut s = unified_state();
+    press(&mut s, KeyCode::Char('f'));
+    press(&mut s, KeyCode::Char('f')); // conflict with Coder
+    press(&mut s, KeyCode::Char('7'));
+    assert_eq!(s.visible_count(), 0);
+    press(&mut s, KeyCode::Char('S'));
+    for ch in "whisper".chars() {
+        press(&mut s, KeyCode::Char(ch));
+    }
+    press(&mut s, KeyCode::Enter);
+    let client = RenderMockRemote {
+        body: r#"[{"id":"neworg/WhisperKit-Demo","author":"neworg","createdAt":"2025-01-01T00:00:00Z","downloads":900,"likes":20,"tags":["coreml","whisper"]}]"#.to_string(),
+    };
+    let added = s.run_remote_search_with(&client).expect("remote search");
+    assert_eq!(added, 1);
+
+    let with_modal = render_state(&s, 140, 40);
+    assert!(with_modal.contains("Search Hugging Face for more models"));
+    assert!(with_modal.contains("1 results merged into the catalog"));
+    assert!(with_modal.contains("Added 1 Hugging Face results for \"whisper\""));
+
+    press(&mut s, KeyCode::Esc);
+    let after = render_state(&s, 140, 40);
+    assert!(!after.contains("Search Hugging Face for more models"));
+    assert!(after.contains("Fit [f]: All Possible"));
+    assert!(after.contains("Use Case [u]: All"));
+    assert!(after.contains("Filter: \"whisper\""));
+    assert!(after.contains("Added 1 Hugging Face results for \"whisper\""));
+    assert!(after.contains("WhisperKit"));
+}

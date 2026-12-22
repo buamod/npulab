@@ -23,6 +23,7 @@ pub enum Action {
     CycleUseCase,
     ToggleGuide,
     OpenRemoteSearch,
+    ClearFilters,
     CycleSort,
     Backspace,
     AppendChar(char),
@@ -73,6 +74,7 @@ pub fn map_key(key: &KeyEvent, search_editing: bool) -> Option<Action> {
         KeyCode::Char('u') => Some(Action::CycleUseCase),
         KeyCode::Char('w') => Some(Action::ToggleGuide),
         KeyCode::Char('S') => Some(Action::OpenRemoteSearch),
+        KeyCode::Char('x') => Some(Action::ClearFilters),
         _ => None,
     }
 }

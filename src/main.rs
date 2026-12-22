@@ -411,7 +411,13 @@ fn run(cli: &Cli) -> Result<(), String> {
                         ));
                     }
                 }
-                matching.extend(discovered.into_iter().map(|d| d.row));
+                let remote_rows: Vec<CatalogRow> = discovered.into_iter().map(|d| d.row).collect();
+                let filtered_remote: Vec<CatalogRow> =
+                    filter_rows(&remote_rows, fit_filter, accel, ProviderFilter::All, "")
+                        .into_iter()
+                        .cloned()
+                        .collect();
+                matching.extend(filtered_remote);
             }
             matching.truncate(*limit);
             if cli.json {

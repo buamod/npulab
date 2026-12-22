@@ -134,8 +134,22 @@ npulab
 | `t` | Cycle 10 themes (persisted to `~/.config/npulab/theme`) |
 | `w` | Guide modal — how to search, download and run |
 | `Enter` | Action card: score breakdown, `Run:` and `Pull:` commands |
+| `x` | Clear all filters (Fit, Accel, Provider, Use Case, Installed, Search) |
 | `?` | Keybindings help |
 | `q` / `Esc` | Quit / close overlay |
+
+### Fit filter & NPU vs GPU use cases
+
+`Fit [f]` cycles four modes:
+
+1. **All Possible** (default) — every model in the catalog (401), badged honestly (`Perfect`, `Good`, `Marginal`, `GPU fallback`, `CPU only`, `Too Tight`). Nothing hidden.
+2. **Fits Laptop** — only rows runnable on this machine (`runnable_on_host`); hides `Too Tight` and unsupported rows.
+3. **My NPU Native (NPU-only)** — only models with a real NPU execution path on this host (Core ML on Apple ANE): **Vision, Speech/Audio, Image/Gen, Classify/Embed** tasks.
+4. **Perfect Only** — rows with the top fit verdict (`Perfect`); includes both NPU and GPU LLM rows that fit well (it is a memory-fit verdict, not an NPU-only filter).
+
+Use-case labels show their scope: `Vision (NPU)`, `Speech/Audio (NPU)`, `Image/Gen (NPU)`, `Classify/Embed (NPU)` vs `Chat (GPU)`, `Coder (GPU)`, `Cyber (GPU)`, `Reasoning (GPU)`, `General (GPU)`, `Multimodal (GPU)`, `Embedding (GPU)`.
+
+**My NPU Native + Coder = 0 is intentional:** coding/chat LLMs run on the GPU via Ollama/llama.cpp, **NOT the Neural Engine**. Press `f` → `Fits Laptop` / `All Possible` to see GPU coder models, `u` → `All` / `Vision` for NPU-native tasks, or `x` to clear all filters. When `S` (Search Hugging Face) merges results, hiding filters are automatically relaxed and a banner reports `Added N Hugging Face results for "..."`.
 
 ## Honesty invariants
 
