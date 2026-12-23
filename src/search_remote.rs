@@ -134,13 +134,7 @@ fn classify_framework(repo: &HfRepo) -> (RepoKind, &'static str) {
     {
         return (RepoKind::Npu, "ryzen_ai");
     }
-    if low.contains("coreml")
-        || low.contains("core ml")
-        || low.contains("anemll")
-        || author == "apple"
-        || author == "argmaxinc"
-        || author == "fluidinference"
-    {
+    if low.contains("coreml") || low.contains("core ml") || low.contains("anemll") {
         return (RepoKind::Npu, "coreml");
     }
     if low.contains("mlx") || author == "mlx-community" {
@@ -402,9 +396,15 @@ pub fn score_discovered(repo: &HfRepo, profile: &SystemProfile) -> DiscoveredMod
         )
     };
 
-    let runnable = size_mb <= budget_mb * 0.98;
+    let wrong_runtime = kind == RepoKind::Npu
+        && hw_match != 100.0
+        && !(framework == "coreml" && profile.npu.coreml_available);
+    let fits = size_mb <= budget_mb * 0.98;
+    let runnable = fits && !wrong_runtime;
     let native = kind == RepoKind::Npu && hw_match == 100.0 && runnable;
-    let fit_badge = if !runnable {
+    let fit_badge = if wrong_runtime {
+        "Other runtime".to_string()
+    } else if !runnable {
         "Too Tight".to_string()
     } else if kind == RepoKind::Npu {
         if native {
@@ -579,8 +579,17 @@ impl SavedModelsStore {
                 models: Vec::new(),
             });
         }
-        let models: Vec<DiscoveredModel> = serde_json::from_str(&raw)
-            .map_err(|e| format!("invalid saved models JSON {}: {e}", path.display()))?;
+        let models: Vec<DiscoveredModel> = match serde_json::from_str(&raw) {
+            Ok(models) => models,
+            Err(e) => {
+                let moved = crate::store::quarantine_corrupt(path)?;
+                return Err(format!(
+                    "invalid saved models JSON {} (moved to {}): {e}",
+                    path.display(),
+                    moved.display()
+                ));
+            }
+        };
         Ok(Self {
             path: path.to_path_buf(),
             models,
@@ -596,8 +605,7 @@ impl SavedModelsStore {
         }
         let json = serde_json::to_string_pretty(&self.models)
             .map_err(|e| format!("failed to serialize saved models: {e}"))?;
-        fs::write(&self.path, json)
-            .map_err(|e| format!("failed to write saved models {}: {e}", self.path.display()))
+        crate::store::write_atomic(&self.path, &json)
     }
 
     pub fn add(&mut self, model: DiscoveredModel) {

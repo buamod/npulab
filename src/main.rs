@@ -39,6 +39,24 @@ use npulab::tui::theme::Theme;
 use npulab::unified::{AccelFilter, CatalogRow, FitFilter, ProviderFilter, filter_rows};
 use npulab::usecase::{UseCase, UseCases};
 
+fn reject_overrides_for_measurement(cli: &Cli) -> Result<(), String> {
+    let set = [
+        ("--memory", cli.memory.is_some()),
+        ("--ram", cli.ram.is_some()),
+        ("--cpu-cores", cli.cpu_cores.is_some()),
+        ("--bandwidth", cli.bandwidth.is_some()),
+    ];
+    let used: Vec<&str> = set.iter().filter(|(_, on)| *on).map(|(n, _)| *n).collect();
+    if used.is_empty() {
+        Ok(())
+    } else {
+        Err(format!(
+            "benchmarks must run on real hardware; remove {} (simulated values would be saved as measured)",
+            used.join(", ")
+        ))
+    }
+}
+
 fn detect_profile(cli: &Cli) -> SystemProfile {
     let mut profile = SystemProfile::detect();
     profile.apply_overrides(&Overrides {
@@ -116,7 +134,7 @@ fn build_guide(
     let scope_note = "Ollama/llama.cpp LLM chat runs on the GPU (Metal/CUDA/ROCm), NOT the Neural Engine. NPU-native models (Core ML / OpenVINO / QNN / Ryzen AI) can target the NPU and are scored with honest execution paths.".to_string();
     let steps = vec![
         GuideStep {
-            title: "Search — local curated catalog (401 models) or live Hugging Face Hub".to_string(),
+            title: "Search — local curated catalog (246 models) or live Hugging Face Hub".to_string(),
             commands: vec![
                 "npulab search \"whisper\"".to_string(),
                 "npulab search \"whisper\" --remote".to_string(),
@@ -128,7 +146,7 @@ fn build_guide(
             title: "Download — Hugging Face bundle for NPU models, Ollama pull for LLMs".to_string(),
             commands: vec![
                 "npulab pull fastvit-t8-coreml".to_string(),
-                "npulab pull lily-cybersecurity-8b".to_string(),
+                "npulab pull qwen2.5-coder-7b".to_string(),
             ],
             note: "NPU bundles (.mlpackage/.mlmodelc) land in ~/.cache/npulab/models/<org>--<repo>; LLM ids stream `ollama pull <tag>`.".to_string(),
         },
@@ -729,7 +747,7 @@ fn run(cli: &Cli) -> Result<(), String> {
                 print_json(&serde_json::json!({
                     "fingerprint": profile.fingerprint(),
                     "npu": profile.npu,
-                    "npu_catalog_models": catalog.len(),
+                    "npu_catalog_models": NpuCatalog::embedded()?.len(),
                     "hardware": profile,
                     "runtimes": runtimes,
                 }))?;
@@ -1146,6 +1164,7 @@ fn run(cli: &Cli) -> Result<(), String> {
             runtime,
             use_case,
         } => {
+            reject_overrides_for_measurement(cli)?;
             let rt = BenchRuntime::parse(runtime)?;
             let profile = detect_profile(cli);
             let found = catalog
@@ -1226,6 +1245,7 @@ fn run(cli: &Cli) -> Result<(), String> {
             if units_list.is_empty() {
                 return Err("no compute units requested".to_string());
             }
+            reject_overrides_for_measurement(cli)?;
             let profile = detect_profile(cli);
             let records = benchmark_npu_model(
                 &profile,

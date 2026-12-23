@@ -95,8 +95,8 @@ fn fixture_search_classifies_npu_and_llm_repos_honestly_on_m4_max() {
     assert_eq!(ov.kind, RepoKind::Npu);
     assert_eq!(ov.framework, "openvino");
     assert!(!ov.row.native_on_host_npu, "OpenVINO is not Applen ANE");
-    assert_eq!(ov.row.fit_badge, "GPU fallback");
-    assert!(ov.row.runnable_on_host);
+    assert_eq!(ov.row.fit_badge, "Other runtime");
+    assert!(!ov.row.runnable_on_host);
     assert_eq!(ov.row.provider_group(), ProviderFilter::OpenVino);
 
     let qc = by_repo("qualcomm");

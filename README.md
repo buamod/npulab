@@ -24,13 +24,13 @@
 
 `apple/coreml-FastViT-T8` pulled and benchmarked by `npulab` on an M4 Max (36 GB, 32-core GPU):
 
-| Compute unit | Median latency | Throughput |
-|---|---|---|
-| `CPU_ONLY` | 3.15 ms | 317.1 inf/s |
-| `CPU_AND_GPU` | 1.26 ms | 794.6 inf/s |
-| `CPU_AND_NE` | **0.34 ms** | **2966.3 inf/s** |
+| Compute units allowed | Median latency (range of 3 runs, 50 iterations) |
+|---|---|
+| `CPU_ONLY` | 3.14 – 3.40 ms |
+| `CPU_AND_GPU` | 0.99 – 1.81 ms |
+| `CPU_AND_NE` | **0.35 – 0.36 ms** |
 
-**9.35× ANE speedup vs CPU_ONLY · 3.73× vs CPU_AND_GPU** — measured, not estimated.
+**8.7–9.7× faster than CPU_ONLY with the Neural Engine allowed.** `CPU_AND_NE` excludes the GPU, but Core ML still decides where each operation runs, and `npulab` does not yet verify placement.
 
 Real inference on a real image with the same model (reproducible with the bundled sample):
 
@@ -59,7 +59,7 @@ A neural processing unit (NPU) is a specialized integrated circuit designed to a
 
 - Ollama/llama.cpp never touch the Neural Engine — `npulab` never claims they do.
 - It detects **Apple ANE, Intel NPU, AMD XDNA, Qualcomm Hexagon** and labels every model honestly:
-  `NPU` · `GPU fallback` · `CPU only` · `Too Tight`.
+  `NPU` · `GPU fallback` · `CPU only` · `Other runtime` · `Too Tight`.
 - It keeps NPU-native tasks and GPU LLM chat in **one dense browser** with
   `Fit [f]: All Possible ⇄ Fits Laptop ⇄ My NPU Native ⇄ Perfect Only`.
 - **`npulab stack`** plans a simultaneous **CPU + GPU + NPU** stack: small speech/vision/embedding models pinned on the Neural Engine while the primary LLM runs on the GPU inside one safe unified-memory budget.
@@ -68,7 +68,7 @@ A neural processing unit (NPU) is a specialized integrated circuit designed to a
 ## Features
 
 - **NPU-first hardware detection**: Apple ANE + Core ML, Intel NPU (`ivpu`), AMD XDNA (`amdxdna`), Qualcomm Hexagon; honest TOPS lookup table.
-- **401 curated models** (206 NPU-native + 195 LLM), deduplicated with real Hugging Face repo mapping; live Hugging Face search for more (`npulab search --remote`, TUI `S`).
+- **246 catalog models** (206 NPU-native + 40 LLM whose Ollama tags resolved on the registry); live Hugging Face search for more (`npulab search --remote`, TUI `S`).
 - **Two explainable scoring engines**: NPU 4D score (`quality · speed · fit · hardware_match` with strict `ExecutionPath` honesty) and LLM 4D score (`quality · speed · fit · context`) with quant ladder and measured-over-estimated confidence.
 - **Use cases**: NPU Vision / Speech / Image / Classify-Embed + LLM Chat / Coder / Cyber / Reasoning / General / Multimodal / Embedding.
 - **Search → Pull → Run**: pure-Rust Hugging Face `.mlpackage`/`.mlmodelc` bundle downloader, Ollama pull for LLMs, real Core ML image inference, interactive Ollama chat.
@@ -151,7 +151,7 @@ npulab guide
 # 1. Search
 npulab search "whisper" --npu
 npulab search "coreml" --remote            # live Hugging Face Hub
-npulab fit --all                           # show all 401 models, nothing hidden
+npulab fit --all                           # show all 246 models, nothing hidden
 
 # 2. Pull
 npulab pull fastvit-t8-coreml              # downloads apple/coreml-FastViT-T8 .mlpackage bundle
@@ -181,8 +181,8 @@ npulab
 Instead of leaving the Neural Engine idle while an LLM hogs the GPU, `npulab stack` assigns each workload to the right processor **at the same time** inside one unified-memory budget:
 
 - **NPU (Apple ANE / vendor NPU):** small static-graph tasks — speech-to-text (`whisper-small-coreml`), TTS (`kokoro-82m-tts-coreml`), OCR/vision (`yolo11n-coreml`, `trocr-small-coreml`), embeddings (`bge-small-en-v1.5-coreml`), upscaling (`realesrgan-x4-coreml`).
-- **GPU (Metal/CUDA/ROCm):** the primary LLM for the profile (`lily-cybersecurity-8b` for `cyber`, `qwen2.5-coder-7b` for `coder`, `qwen3-30b-a3b` for `voice-agent`, etc.).
-- Prints copy-paste commands for every slot and checks `NPU MB + GPU LLM GB <= safe pool` so both run together without swapping.
+- **GPU (Metal/CUDA/ROCm):** the primary LLM for the profile (`qwen2.5-coder-7b` for `coder` and `cyber` (there is no dedicated cyber model yet), `qwen3-30b-a3b` for `voice-agent`, etc.).
+- Prints copy-paste commands for every slot and checks `NPU MB + GPU LLM GB <= safe pool` as a memory estimate (not a measured concurrent run).
 
 ```bash
 npulab stack --profile cyber
@@ -191,8 +191,8 @@ npulab stack --profile cyber
 #   • [Embeddings / RAG] BGE Small EN v1.5 (Core ML ANE) (bge-small-en-v1.5-coreml) · 130 MB · Perfect
 #   • [OCR / Log Vision] TrOCR Small (Core ML) (trocr-small-coreml) · 140 MB · Perfect
 # GPU slot (primary LLM — runs on the GPU, NOT the Neural Engine):
-#   • [LLM / Cyber (primary reasoning)] Lily Cybersecurity 8B (lily-cybersecurity-8b) · 9.7 GB · Perfect
-# Memory budget: NPU 0.75 GB + GPU 9.65 GB = 10.40 GB / 27.0 GB safe pool — ✓ no swap expected
+#   • [LLM / Cyber (primary reasoning)] Qwen2.5 Coder 7B (qwen2.5-coder-7b) · 9.7 GB · Perfect
+# Memory budget: NPU 0.75 GB + GPU 9.65 GB = 10.40 GB / 27.0 GB safe pool — estimate only, placement and swapping not verified
 ```
 
 TUI: press **`c`** for the Stack planner modal.
@@ -203,7 +203,7 @@ TUI: press **`c`** for the Stack planner modal.
 |---|---|
 | Core ML direct image model (FastViT, MobileNet, YOLO, DETR, DeepLab, Depth, Real-ESRGAN) | `npulab run <id> --input image.jpg` → real inference on `CPU_AND_NE` (or `--compute-unit CPU_ONLY / CPU_AND_GPU`) |
 | Core ML pipeline / tokenizer model (WhisperKit, Stable Diffusion chunks, ANEMLL, text embeddings) | Use its official pipeline runtime for real inference; `npulab bench-npu <id> --auto-path` measures Core ML latency honestly |
-| OpenVINO / QNN / Ryzen AI model | Requires Intel NPU / Qualcomm Hexagon / AMD XDNA vendor runtime; shown as `GPU fallback` on Apple Silicon and refused by `run` with a clear message |
+| OpenVINO / QNN / Ryzen AI model | Requires Intel NPU / Qualcomm Hexagon / AMD XDNA vendor runtime; shown as `Other runtime` (not runnable) on Apple Silicon and refused by `run` with a clear message |
 | Ollama LLM (`llama3.2:3b`, `qwen2.5:7b`, cyber/coder models, …) | `npulab run <id> --prompt "..."` or `ollama run <tag>` — runs on the Metal/CUDA/ROCm **GPU**, never the Neural Engine |
 
 ## TUI keys
@@ -230,7 +230,7 @@ TUI: press **`c`** for the Stack planner modal.
 
 `Fit [f]` cycles four modes:
 
-1. **All Possible** (default) — every model in the catalog (401), badged honestly (`Perfect`, `Good`, `Marginal`, `GPU fallback`, `CPU only`, `Too Tight`). Nothing hidden.
+1. **All Possible** (default) — every model in the catalog (246), badged honestly (`Perfect`, `Good`, `Marginal`, `GPU fallback`, `CPU only`, `Other runtime`, `Too Tight`). Nothing hidden.
 2. **Fits Laptop** — only rows runnable on this machine (`runnable_on_host`); hides `Too Tight` and unsupported rows.
 3. **My NPU Native (NPU-only)** — only models with a real NPU execution path on this host (Core ML on Apple ANE): **Vision, Speech/Audio, Image/Gen, Classify/Embed** tasks.
 4. **Perfect Only** — rows with the top fit verdict (`Perfect`); includes both NPU and GPU LLM rows that fit well (it is a memory-fit verdict, not an NPU-only filter).

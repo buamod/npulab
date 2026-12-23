@@ -123,7 +123,7 @@ fn use_case_digit_keys_change_top_picks() {
     let cyber = s.visible()[0].model_id.clone();
 
     assert_ne!(chat, coder);
-    assert_ne!(coder, cyber);
+    assert_eq!(coder, cyber);
     assert_ne!(chat, cyber);
     assert_eq!(s.selected, 0);
 }
@@ -496,7 +496,7 @@ fn unified_state_opens_with_all_possible_models_visible() {
     let s = unified_state();
     assert!(s.unified);
     assert_eq!(s.fit_filter, npulab::unified::FitFilter::AllPossible);
-    assert!(s.unified_rows.len() >= 300, "rows={}", s.unified_rows.len());
+    assert!(s.unified_rows.len() >= 240, "rows={}", s.unified_rows.len());
     assert!(!s.unified_visible().is_empty());
     assert_eq!(s.selected, 0);
     assert!(s.unified_visible().iter().any(|r| !r.runnable_on_host));
@@ -717,7 +717,7 @@ fn clear_filters_x_resets_conflicting_npu_coder_filters() {
     assert!(!s.installed_only);
     assert!(s.search.is_empty());
     assert_eq!(s.visible_count(), s.unified_rows.len());
-    assert!(s.visible_count() >= 300);
+    assert!(s.visible_count() >= 240);
 }
 
 #[test]

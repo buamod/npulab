@@ -270,7 +270,7 @@ fn build_npu_slot(
             format!("GPU fallback ({})", profile.backend.label()),
         ),
         ExecutionPath::CpuOnly => (SlotProcessor::Cpu, "CPU".to_string()),
-        ExecutionPath::Unsupported => return None,
+        ExecutionPath::WrongRuntime | ExecutionPath::Unsupported => return None,
     };
     let kind = ranked.run_kind;
     let command = npu_command(&ranked.model_id, kind);
@@ -388,7 +388,7 @@ pub fn build_stack(
     );
     let note = if memory_ok {
         format!(
-            "NPU tasks fit inside the Neural Engine while the LLM runs on the GPU; combined unified memory {:.1} GB <= {:.1} GB safe pool — no swap expected.",
+            "Estimate only, not measured: combined memory {:.1} GB <= {:.1} GB safe pool. Placement and swapping are not verified.",
             total_combined_gb, safe_pool_gb
         )
     } else {

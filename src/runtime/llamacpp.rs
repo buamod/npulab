@@ -12,7 +12,7 @@ pub fn health(base_url: &str) -> Result<bool, String> {
         .get("status")
         .and_then(|v| v.as_str())
         .map(|s| s.eq_ignore_ascii_case("ok"))
-        .unwrap_or(true))
+        .unwrap_or(false))
 }
 
 /// Parse llama-server `/completion` timings JSON into tokens/sec.

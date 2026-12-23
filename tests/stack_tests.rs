@@ -37,12 +37,9 @@ fn cyber_profile_plans_gpu_llm_plus_npu_offload_within_budget() {
         .iter()
         .find(|s| s.processor_kind == SlotProcessor::Gpu)
         .expect("gpu slot");
-    assert_eq!(gpu.model_id, "lily-cybersecurity-8b");
+    assert_eq!(gpu.model_id, "qwen2.5-coder-7b");
     assert!(gpu.processor.starts_with("GPU"));
-    assert!(
-        gpu.command
-            .contains("npulab run lily-cybersecurity-8b --prompt")
-    );
+    assert!(gpu.command.contains("npulab run qwen2.5-coder-7b --prompt"));
     assert!(gpu.note.contains("NOT the Neural Engine"));
 
     let npu_slots: Vec<_> = plan
@@ -72,7 +69,7 @@ fn cyber_profile_plans_gpu_llm_plus_npu_offload_within_budget() {
     assert!(
         (plan.total_combined_gb - (plan.total_npu_mb / 1024.0 + plan.total_gpu_gb)).abs() < 1e-9
     );
-    assert!(plan.note.contains("no swap expected"));
+    assert!(plan.note.contains("Estimate only"));
 }
 
 #[test]

@@ -190,7 +190,7 @@ impl ComputeUnit {
         match raw.trim().to_uppercase().as_str() {
             "CPU_ONLY" | "CPU" => Ok(ComputeUnit::CpuOnly),
             "CPU_AND_GPU" | "GPU" => Ok(ComputeUnit::CpuAndGpu),
-            "CPU_AND_NE" | "NE" | "ANE" | "ALL" => Ok(ComputeUnit::CpuAndNe),
+            "CPU_AND_NE" | "NE" | "ANE" => Ok(ComputeUnit::CpuAndNe),
             other => Err(format!(
                 "unknown compute unit {other:?} (expected CPU_ONLY, CPU_AND_GPU or CPU_AND_NE)"
             )),

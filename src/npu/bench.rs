@@ -41,7 +41,7 @@ pub struct NpuBenchStore {
 }
 
 impl NpuBenchStore {
-    /// `$NPULAB_NPU_BENCH_FILE`, else `~/.config/npulab/npu_benchmarks.json`.
+    /// `$NPULAB_NPU_BENCH_FILE`, else `~/.config/npulab/npu_benchmarks.v2.json`.
     pub fn default_path() -> PathBuf {
         if let Ok(custom) = std::env::var("NPULAB_NPU_BENCH_FILE")
             && !custom.trim().is_empty()
@@ -52,7 +52,7 @@ impl NpuBenchStore {
         PathBuf::from(home)
             .join(".config")
             .join("npulab")
-            .join("npu_benchmarks.json")
+            .join("npu_benchmarks.v2.json")
     }
 
     pub fn load(path: &Path) -> Result<Self, String> {
@@ -70,8 +70,17 @@ impl NpuBenchStore {
                 records: Vec::new(),
             });
         }
-        let records: Vec<NpuBenchRecord> = serde_json::from_str(&raw)
-            .map_err(|e| format!("invalid NPU benchmarks JSON {}: {e}", path.display()))?;
+        let records: Vec<NpuBenchRecord> = match serde_json::from_str(&raw) {
+            Ok(records) => records,
+            Err(e) => {
+                let moved = crate::store::quarantine_corrupt(path)?;
+                return Err(format!(
+                    "invalid NPU benchmarks JSON {} (moved to {}): {e}",
+                    path.display(),
+                    moved.display()
+                ));
+            }
+        };
         Ok(Self {
             path: path.to_path_buf(),
             records,
@@ -91,12 +100,7 @@ impl NpuBenchStore {
         }
         let json = serde_json::to_string_pretty(&self.records)
             .map_err(|e| format!("failed to serialize NPU benchmarks: {e}"))?;
-        fs::write(&self.path, json).map_err(|e| {
-            format!(
-                "failed to write NPU benchmarks {}: {e}",
-                self.path.display()
-            )
-        })
+        crate::store::write_atomic(&self.path, &json)
     }
 
     pub fn upsert(&mut self, record: NpuBenchRecord) {

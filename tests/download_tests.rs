@@ -115,27 +115,14 @@ fn selects_first_mlmodelc_bundle_folder() {
 }
 
 #[test]
-fn selects_single_onnx_or_xml_bin_fallback() {
-    let onnx = vec![
-        "README.md".to_string(),
-        "model.onnx".to_string(),
-        "extra.txt".to_string(),
-    ];
+fn selects_single_mlmodel_and_rejects_formats_without_a_runtime() {
+    let mlmodel = vec!["README.md".to_string(), "model.mlmodel".to_string()];
     assert_eq!(
-        select_bundle_files(&onnx).unwrap(),
-        vec!["model.onnx".to_string()]
+        select_bundle_files(&mlmodel).unwrap(),
+        vec!["model.mlmodel".to_string()]
     );
-    let ov = vec![
-        "yolov8n.xml".to_string(),
-        "yolov8n.bin".to_string(),
-        "model.onnx".to_string(),
-    ];
-    let sel = select_bundle_files(&ov).unwrap();
-    assert!(sel.contains(&"yolov8n.xml".to_string()));
-    assert!(sel.contains(&"yolov8n.bin".to_string()));
-    assert!(sel.contains(&"model.onnx".to_string()));
-
-    assert!(select_bundle_files(&["README.md".to_string()]).is_err());
+    let other = vec!["model.onnx".to_string(), "model.xml".to_string()];
+    assert!(select_bundle_files(&other).is_err());
 }
 
 #[test]

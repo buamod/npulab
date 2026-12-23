@@ -96,8 +96,17 @@ impl BenchStore {
                 records: Vec::new(),
             });
         }
-        let records: Vec<BenchRecord> = serde_json::from_str(&raw)
-            .map_err(|e| format!("invalid benchmarks JSON {}: {e}", path.display()))?;
+        let records: Vec<BenchRecord> = match serde_json::from_str(&raw) {
+            Ok(records) => records,
+            Err(e) => {
+                let moved = crate::store::quarantine_corrupt(path)?;
+                return Err(format!(
+                    "invalid benchmarks JSON {} (moved to {}): {e}",
+                    path.display(),
+                    moved.display()
+                ));
+            }
+        };
         Ok(Self {
             path: path.to_path_buf(),
             records,
@@ -119,8 +128,7 @@ impl BenchStore {
         }
         let json = serde_json::to_string_pretty(&self.records)
             .map_err(|e| format!("failed to serialize benchmarks: {e}"))?;
-        fs::write(&self.path, json)
-            .map_err(|e| format!("failed to write benchmarks {}: {e}", self.path.display()))
+        crate::store::write_atomic(&self.path, &json)
     }
 
     /// Insert or replace a record keyed by hardware + model + quant + context.

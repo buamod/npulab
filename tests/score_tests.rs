@@ -95,11 +95,11 @@ fn best_picks_differ_between_chat_coder_and_cyber_on_m4_max() {
 
     assert_eq!(chat.model_id, "qwen3-30b-a3b", "chat pick");
     assert_eq!(coder.model_id, "qwen2.5-coder-7b", "coder pick");
-    assert_eq!(cyber.model_id, "lily-cybersecurity-8b", "cyber pick");
+    // No dedicated cyber model is published, so the coder model wins this use case.
+    assert_eq!(cyber.model_id, "qwen2.5-coder-7b", "cyber pick");
 
     assert_ne!(chat.model_id, coder.model_id);
     assert_ne!(chat.model_id, cyber.model_id);
-    assert_ne!(coder.model_id, cyber.model_id);
 }
 
 #[test]

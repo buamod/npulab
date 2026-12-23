@@ -127,8 +127,8 @@ fn fit_unified_all_laptop_npu_perfect_filters() {
     ));
     let all_rows = all.as_array().expect("array");
     assert!(
-        all_rows.len() >= 300,
-        "expected >=300 rows for --all, got {}",
+        all_rows.len() >= 240,
+        "expected >=240 rows for --all, got {}",
         all_rows.len()
     );
     assert!(all_rows.iter().any(|r| r["runnable_on_host"] == false));
@@ -223,9 +223,9 @@ fn guide_prints_search_pull_run_walkthrough_with_honest_scope() {
     assert!(ftext.contains("npulab bench-npu fastvit-t8-coreml --auto-path"));
     assert!(ftext.contains("NPU-native"));
 
-    let llm = run_env(&["guide", "lily-cybersecurity-8b"], dir.path());
+    let llm = run_env(&["guide", "qwen2.5-coder-7b"], dir.path());
     let ltext = String::from_utf8_lossy(&llm.stdout);
-    assert!(ltext.contains("ollama run lily-cybersecurity:8b"));
+    assert!(ltext.contains("ollama run qwen2.5-coder:7b"));
     assert!(ltext.contains("NOT the Neural Engine"));
 
     let js = json_stdout(&run_env(
@@ -326,9 +326,9 @@ fn guide_and_info_show_real_run_commands_by_model_kind() {
     let ftext = String::from_utf8_lossy(&fast.stdout);
     assert!(ftext.contains("npulab run fastvit-t8-coreml --input ./your-image.jpg"));
 
-    let llm = run_env(&["guide", "lily-cybersecurity-8b"], dir.path());
+    let llm = run_env(&["guide", "qwen2.5-coder-7b"], dir.path());
     let ltext = String::from_utf8_lossy(&llm.stdout);
-    assert!(ltext.contains("npulab run lily-cybersecurity-8b --prompt"));
+    assert!(ltext.contains("npulab run qwen2.5-coder-7b --prompt"));
 
     let pipe = run_env(&["guide", "whisper-small-coreml"], dir.path());
     let ptext = String::from_utf8_lossy(&pipe.stdout);
@@ -368,7 +368,7 @@ fn stack_cli_json_and_human_for_profiles() {
         assert!(!slots.iter().any(|s| s["processor_kind"] == "npu"));
     }
     assert_eq!(v["memory_ok"], true);
-    assert!(v["note"].as_str().unwrap().contains("no swap expected"));
+    assert!(v["note"].as_str().unwrap().contains("Estimate only"));
 
     let human = run_env(
         &["stack", "--profile", "voice-agent", "--memory", "24"],

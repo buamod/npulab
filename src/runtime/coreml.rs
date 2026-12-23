@@ -110,7 +110,7 @@ func computeUnits(_ name: String) -> MLComputeUnits? {
     switch name {
     case "CPU_ONLY": return .cpuOnly
     case "CPU_AND_GPU": return .cpuAndGPU
-    case "CPU_AND_NE": return .all
+    case "CPU_AND_NE": return .cpuAndNeuralEngine
     default: return nil
     }
 }
@@ -453,7 +453,7 @@ func computeUnits(_ name: String) -> MLComputeUnits? {
     switch name {
     case "CPU_ONLY": return .cpuOnly
     case "CPU_AND_GPU": return .cpuAndGPU
-    case "CPU_AND_NE": return .all
+    case "CPU_AND_NE": return .cpuAndNeuralEngine
     default: return nil
     }
 }
@@ -475,8 +475,8 @@ do {
     fail("failed to load Core ML model: \(error)")
 }
 
-guard let imageInput = model.modelDescription.inputDescriptionsByName.first(where: { $0.value.type == .image })?.value,
-      let imageConstraint = imageInput.imageConstraint else {
+guard let imageEntry = model.modelDescription.inputDescriptionsByName.first(where: { $0.value.type == .image }),
+      let imageConstraint = imageEntry.value.imageConstraint else {
     fail("model has no image input; direct inference v0 supports image-input Core ML models only")
 }
 
@@ -526,7 +526,7 @@ CVPixelBufferUnlockBaseAddress(pixelBuffer, [])
 
 let provider: MLDictionaryFeatureProvider
 do {
-    provider = try MLDictionaryFeatureProvider(dictionary: ["image": MLFeatureValue(pixelBuffer: pixelBuffer)])
+    provider = try MLDictionaryFeatureProvider(dictionary: [imageEntry.key: MLFeatureValue(pixelBuffer: pixelBuffer)])
 } catch {
     fail("failed to build provider: \(error)")
 }

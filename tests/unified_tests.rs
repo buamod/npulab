@@ -104,15 +104,15 @@ fn fit_filters_narrow_monotonically_on_m4_max() {
 }
 
 #[test]
-fn non_native_openvino_on_apple_is_labeled_gpu_fallback_not_npu() {
+fn openvino_on_apple_needs_another_runtime_and_is_not_runnable() {
     let hw = m4_max();
     let rows = npu_rows(&hw);
     let ppocr = rows
         .iter()
         .find(|r| r.id == "ppocr-mobile-openvino")
         .expect("row");
-    assert_eq!(ppocr.fit_badge, "GPU fallback");
-    assert!(ppocr.runnable_on_host);
+    assert_eq!(ppocr.fit_badge, "Other runtime");
+    assert!(!ppocr.runnable_on_host);
     assert!(!ppocr.native_on_host_npu);
     assert_eq!(ppocr.framework, "openvino");
     assert_eq!(ppocr.accel, "Intel NPU");

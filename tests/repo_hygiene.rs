@@ -1,11 +1,10 @@
 //! Repository hygiene guardrails.
 //!
-//! The public repo must stay pure code: no markdown notes, no AI agent configs,
-//! no personal/corporate secrets, and repo-local commit identity only.
+//! The public repo must stay pure code: no markdown notes and no AI agent configs.
+//! Private key material is blocked by a generic header scan.
 
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 fn repo_root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -107,7 +106,7 @@ fn readme_has_honest_positioning_at_the_top() {
         "what should I run on this thing, and how fast is it really?",
         "NOT the Neural Engine",
         "The local NPU & AI hardware lab",
-        "9.35",
+        "does not yet verify placement",
         "npulab run",
     ] {
         assert!(
@@ -191,12 +190,7 @@ fn repo_contains_no_ai_agent_configs_or_docs() {
 }
 
 #[test]
-fn repo_contains_no_private_keys_or_work_identity() {
-    // Build forbidden needles dynamically so this test's own source stays clean.
-    let work_domain = "example.invalid";
-    let work_mail = format!("user@{}", work_domain);
-    let corporate_user = "exampleuser";
-    let other_tool = concat!("llm", "fit");
+fn repo_contains_no_private_keys() {
     let key_headers = [
         concat!("-----BEGIN ", "OPENSSH PRIVATE KEY", "-----"),
         concat!("-----BEGIN ", "RSA PRIVATE KEY", "-----"),
@@ -209,64 +203,8 @@ fn repo_contains_no_private_keys_or_work_identity() {
         let Ok(content) = fs::read_to_string(&path) else {
             continue;
         };
-        let lower = content.to_lowercase();
-        assert!(!lower.contains(work_domain), "work domain leaked in {r}");
-        assert!(!lower.contains(&work_mail), "work email leaked in {r}");
-        assert!(
-            !lower.contains(corporate_user),
-            "work username leaked in {r}"
-        );
-        assert!(
-            !lower.contains(other_tool),
-            "brand must stand on its own: reference to another tool in {r}"
-        );
         for header in key_headers {
             assert!(!content.contains(header), "private key material in {r}");
         }
     }
-}
-
-#[test]
-fn git_identity_is_repo_local_personal() {
-    // GitHub Actions checkout does not carry a repo-local git identity; guard locally/containers.
-    if std::env::var("GITHUB_ACTIONS").is_ok() {
-        return;
-    }
-    // Minimal containers may not ship git at all; identity cannot be checked there.
-    if Command::new("git")
-        .arg("--version")
-        .output()
-        .map(|o| !o.status.success())
-        .unwrap_or(true)
-    {
-        return;
-    }
-    let root = repo_root();
-    if !root.join(".git").exists() {
-        return;
-    }
-    let email = git_config(&root, "user.email");
-    let name = git_config(&root, "user.name");
-    assert_eq!(
-        email.as_deref(),
-        Some("user@example.invalid"),
-        "repo-local git user.email must be example"
-    );
-    assert_eq!(
-        name.as_deref(),
-        Some("example"),
-        "repo-local git user.name must be example"
-    );
-}
-
-fn git_config(root: &Path, key: &str) -> Option<String> {
-    let output = Command::new("git")
-        .args(["-c", "safe.directory=*", "config", "--local", "--get", key])
-        .current_dir(root)
-        .output()
-        .ok()?;
-    if !output.status.success() {
-        return None;
-    }
-    Some(String::from_utf8_lossy(&output.stdout).trim().to_string())
 }

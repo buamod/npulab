@@ -110,15 +110,8 @@ fn skip_doc_file(path: &str) -> bool {
 /// Choose the downloadable bundle/files from a Hugging Face repo's file list.
 ///
 /// Preference: a `.mlpackage` / `.mlmodelc` directory bundle (all files under
-/// that top-level folder), then a standalone `.mlmodel`, `.onnx`, or `.xml`+`.bin`.
+/// that top-level folder), then a standalone `.mlmodel`.
 pub fn select_bundle_files(siblings: &[String]) -> Result<Vec<String>, String> {
-    for path in siblings {
-        if path.split('/').any(|part| part == ".." || part.is_empty()) || path.starts_with('/') {
-            // Skip unsafe paths entirely; never download outside destination.
-            continue;
-        }
-    }
-
     // Group by top-level directory for repos containing .mlpackage/.mlmodelc bundles.
     let mut groups: BTreeMap<String, Vec<String>> = BTreeMap::new();
     for path in siblings {
@@ -138,30 +131,16 @@ pub fn select_bundle_files(siblings: &[String]) -> Result<Vec<String>, String> {
         return Ok(files);
     }
 
-    // Standalone model files (.mlmodel, .onnx, .xml with sibling .bin).
-    let mut chosen: Vec<String> = Vec::new();
-    let mut xml_stems: Vec<String> = Vec::new();
-    for path in siblings {
-        if skip_doc_file(path) {
-            continue;
-        }
-        let low = path.to_lowercase();
-        if low.ends_with(".mlmodel") || low.ends_with(".onnx") {
-            chosen.push(path.clone());
-        } else if low.ends_with(".xml") {
-            chosen.push(path.clone());
-            xml_stems.push(path.trim_end_matches(".xml").to_string());
-        } else if low.ends_with(".bin") {
-            let stem = path.trim_end_matches(".bin");
-            if xml_stems.iter().any(|x| x == stem) {
-                chosen.push(path.clone());
-            }
-        }
-    }
+    // Standalone Core ML model files.
+    let chosen: Vec<String> = siblings
+        .iter()
+        .filter(|p| !skip_doc_file(p) && p.to_lowercase().ends_with(".mlmodel"))
+        .cloned()
+        .collect();
     if !chosen.is_empty() {
         return Ok(chosen);
     }
-    Err("no runnable Core ML / OpenVINO / ONNX / QNN artifact found in repo".to_string())
+    Err("no runnable Core ML artifact found in repo".to_string())
 }
 
 fn safe_join(root: &Path, relative: &str) -> Result<PathBuf, String> {

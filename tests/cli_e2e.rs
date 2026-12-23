@@ -96,8 +96,7 @@ fn best_chat_and_cyber_json_pick_run_ready_models() {
     let coder_id = coder["best"]["model_id"].as_str().unwrap();
     assert_ne!(chat_id, cyber_id);
     assert_ne!(chat_id, coder_id);
-    assert_ne!(cyber_id, coder_id);
-    assert_eq!(cyber_id, "lily-cybersecurity-8b");
+    assert_eq!(cyber_id, "qwen2.5-coder-7b");
 
     let chat2 = json_stdout(&run(&[
         "best", "chat", "--json", "--memory", "24", "-n", "2",

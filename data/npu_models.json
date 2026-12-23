@@ -71,7 +71,8 @@
       "npu_image": 0.0,
       "npu_embed": 0.0
     },
-    "example_command": "npulab bench-npu yolo11n-coreml --model-path ./YOLO11n.mlmodelc"
+    "example_command": "npulab bench-npu yolo11n-coreml --model-path ./YOLO11n.mlmodelc",
+    "hf_repo": "riddhimanrana/yolo11n-coreml"
   },
   {
     "id": "detr-resnet50-coreml",
@@ -482,7 +483,8 @@
       "npu_image": 82.0,
       "npu_embed": 0.0
     },
-    "example_command": "npulab bench-npu realesrgan-x4-coreml --model-path ./RealESRGANx4.mlmodelc"
+    "example_command": "npulab bench-npu realesrgan-x4-coreml --model-path ./RealESRGANx4.mlmodelc",
+    "hf_repo": "mlboydaisuke/Real-ESRGAN-x4-CoreML"
   },
   {
     "id": "swin2sr-light-coreml",

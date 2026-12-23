@@ -101,14 +101,11 @@ fn render_120x36_shows_header_tabs_best_pick_and_breakdown() {
     assert!(screen.contains("Context"), "context row missing");
     assert!(screen.contains("Q8_0"), "quantization missing");
     assert!(
-        screen.contains("Run: ollama run lily-cybersecurity:8b"),
+        screen.contains("Run: ollama run qwen2.5-coder:7b"),
         "run command missing"
     );
     assert!(screen.contains("[q] quit"), "footer hint missing");
-    assert!(
-        screen.contains("Lily Cybersecurity 8B"),
-        "winner name missing"
-    );
+    assert!(screen.contains("Qwen2.5 Coder 7B"), "winner name missing");
 }
 
 #[test]
@@ -120,7 +117,7 @@ fn render_80x24_does_not_panic_and_keeps_core_panels() {
     assert!(screen.contains("BEST PICK"));
     assert!(screen.contains("Composite:"));
     assert!(screen.contains("Run:"));
-    assert!(screen.contains("lily-cybersecurity"));
+    assert!(screen.contains("qwen2.5-coder"));
     assert!(screen.contains("3 Cyber"));
     assert!(screen.lines().count() == 24);
 }
@@ -524,7 +521,7 @@ fn unified_empty_conflict_message_is_actionable_and_x_clears() {
     press(&mut s, KeyCode::Char('f')); // My NPU Native (NPU-only)
     press(&mut s, KeyCode::Char('7')); // Coder (GPU)
     let screen = render_state(&s, 140, 40);
-    assert!(screen.contains("Models (0/401)"), "screen should be empty");
+    assert!(screen.contains("Models (0/246)"), "screen should be empty");
     assert!(screen.contains("No NPU-native Coder (GPU) models"));
     assert!(screen.contains("NOT the Neural Engine"));
     assert!(screen.contains("Press x to clear all filters."));
@@ -533,7 +530,7 @@ fn unified_empty_conflict_message_is_actionable_and_x_clears() {
 
     press(&mut s, KeyCode::Char('x'));
     let after = render_state(&s, 140, 40);
-    assert!(after.contains("Models (401/401)"));
+    assert!(after.contains("Models (246/246)"));
     assert!(after.contains("Fit [f]: All Possible"));
     assert!(after.contains("Use Case [u]: All"));
     assert!(!after.contains("No NPU-native Coder (GPU) models"));

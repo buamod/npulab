@@ -13,6 +13,8 @@ pub enum ExecutionPath {
     Npu,
     GpuFallback,
     CpuOnly,
+    /// The framework has no runtime on this host.
+    WrongRuntime,
     Unsupported,
 }
 
@@ -22,6 +24,7 @@ impl ExecutionPath {
             ExecutionPath::Npu => "NPU",
             ExecutionPath::GpuFallback => "GPU fallback",
             ExecutionPath::CpuOnly => "CPU only",
+            ExecutionPath::WrongRuntime => "Needs other runtime",
             ExecutionPath::Unsupported => "Unsupported",
         }
     }
@@ -150,6 +153,8 @@ pub fn execution_path(model: &NpuModel, profile: &SystemProfile) -> ExecutionPat
     }
     if npu_path_supported(model, profile) {
         ExecutionPath::Npu
+    } else if model.framework != Framework::Coreml || !profile.npu.coreml_available {
+        ExecutionPath::WrongRuntime
     } else if profile.backend.is_gpu() {
         ExecutionPath::GpuFallback
     } else {
@@ -160,7 +165,10 @@ pub fn execution_path(model: &NpuModel, profile: &SystemProfile) -> ExecutionPat
 /// Fit verdict for the NPU model.
 pub fn npu_fit_verdict(model: &NpuModel, profile: &SystemProfile) -> NpuFitVerdict {
     let path = execution_path(model, profile);
-    if path == ExecutionPath::Unsupported {
+    if matches!(
+        path,
+        ExecutionPath::Unsupported | ExecutionPath::WrongRuntime
+    ) {
         return NpuFitVerdict::Unsupported;
     }
     let budget = npu_memory_budget_mb(profile).max(1.0);
@@ -178,7 +186,7 @@ pub fn npu_fit_verdict(model: &NpuModel, profile: &SystemProfile) -> NpuFitVerdi
             }
         }
         ExecutionPath::GpuFallback | ExecutionPath::CpuOnly => NpuFitVerdict::Fallback,
-        ExecutionPath::Unsupported => NpuFitVerdict::Unsupported,
+        ExecutionPath::WrongRuntime | ExecutionPath::Unsupported => NpuFitVerdict::Unsupported,
     }
 }
 
@@ -216,7 +224,9 @@ pub fn estimate_latency_ms(model: &NpuModel, profile: &SystemProfile, path: Exec
             referenced * (38.0 / tops)
         }
         ExecutionPath::GpuFallback => referenced * 3.0,
-        ExecutionPath::CpuOnly | ExecutionPath::Unsupported => referenced * 8.0,
+        ExecutionPath::CpuOnly | ExecutionPath::WrongRuntime | ExecutionPath::Unsupported => {
+            referenced * 8.0
+        }
     }
 }
 
@@ -273,7 +283,7 @@ pub fn score_npu_model(
         }
         ExecutionPath::GpuFallback => 55.0,
         ExecutionPath::CpuOnly => 35.0,
-        ExecutionPath::Unsupported => 0.0,
+        ExecutionPath::WrongRuntime | ExecutionPath::Unsupported => 0.0,
     };
     let hw_match = hardware_match_score(model, profile);
 

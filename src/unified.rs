@@ -270,6 +270,7 @@ pub fn row_from_npu(
         ExecutionPath::Npu => ranked.verdict.label().to_string(),
         ExecutionPath::GpuFallback => "GPU fallback".to_string(),
         ExecutionPath::CpuOnly => "CPU only".to_string(),
+        ExecutionPath::WrongRuntime => "Other runtime".to_string(),
         ExecutionPath::Unsupported => "Too Tight".to_string(),
     };
     let use_case = match ranked.npu_use_case {

@@ -479,6 +479,16 @@ pub fn render_recommend(use_case: UseCase, ranked: &[RankedModel]) -> String {
     out
 }
 
+/// Quote a CSV field when it contains a delimiter, quote or newline (RFC 4180).
+fn csv_field(value: &impl std::fmt::Display) -> String {
+    let value = value.to_string();
+    if value.contains([',', '"', '\n', '\r']) {
+        format!("\"{}\"", value.replace('"', "\"\""))
+    } else {
+        value
+    }
+}
+
 /// Render `npulab fit --csv`.
 pub fn render_fit_csv(ranked: &[RankedModel]) -> String {
     let mut out = String::from(
@@ -487,13 +497,13 @@ pub fn render_fit_csv(ranked: &[RankedModel]) -> String {
     for r in ranked {
         out.push_str(&format!(
             "{},{},{},{},{},{:.2},{},{:.2},{:.2},{:.3}\n",
-            r.model_id,
-            r.fit.quantization.label(),
+            csv_field(&r.model_id),
+            csv_field(&r.fit.quantization.label()),
             r.fit.context,
-            r.fit.verdict.label(),
-            r.fit.run_mode.label(),
+            csv_field(&r.fit.verdict.label()),
+            csv_field(&r.fit.run_mode.label()),
             r.score.tps,
-            r.score.confidence.label(),
+            csv_field(&r.score.confidence.label()),
             r.score.composite,
             r.fit.required_gb,
             r.fit.utilization
@@ -684,14 +694,14 @@ pub fn render_npu_csv(ranked: &[RankedNpuModel]) -> String {
     for r in ranked {
         out.push_str(&format!(
             "{},{},{},{},{},{},{},{},{:.2},{:.2},{:.2},{:.1}\n",
-            r.model_id,
+            csv_field(&r.model_id),
             r.task.id(),
             r.npu_use_case.id(),
-            r.framework.label(),
+            csv_field(&r.framework.label()),
             r.ane_supported.label(),
             r.compute_unit.label(),
-            r.execution_path.label(),
-            r.verdict.label(),
+            csv_field(&r.execution_path.label()),
+            csv_field(&r.verdict.label()),
             r.score.latency_ms,
             r.score.throughput_ips,
             r.score.composite,
@@ -870,21 +880,21 @@ pub fn render_unified_csv(rows: &[CatalogRow]) -> String {
     for r in rows {
         out.push_str(&format!(
             "{},{},{},{},{},{},{:.2},{},{},{},{:.1},{},{},{},{},{},{},{}\n",
-            r.id,
-            r.repo_id,
-            r.provider,
-            r.accel,
-            r.framework,
-            r.params_or_size,
+            csv_field(&r.id),
+            csv_field(&r.repo_id),
+            csv_field(&r.provider),
+            csv_field(&r.accel),
+            csv_field(&r.framework),
+            csv_field(&r.params_or_size),
             r.score,
-            r.speed_display,
-            r.quant_or_unit,
-            r.disk_display,
+            csv_field(&r.speed_display),
+            csv_field(&r.quant_or_unit),
+            csv_field(&r.disk_display),
             r.mem_pct,
-            r.ctx_or_input,
-            r.date,
-            r.fit_badge,
-            r.use_case,
+            csv_field(&r.ctx_or_input),
+            csv_field(&r.date),
+            csv_field(&r.fit_badge),
+            csv_field(&r.use_case),
             r.installed,
             r.runnable_on_host,
             r.native_on_host_npu
