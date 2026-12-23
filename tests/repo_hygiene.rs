@@ -134,11 +134,10 @@ fn readme_has_honest_positioning_at_the_top() {
     );
     for needle in [
         "curl -fsSL https://raw.githubusercontent.com/buamod/npulab/main/install.sh | sh",
-        "cargo install npulab",
+        "cargo install --git https://github.com/buamod/npulab",
         "ghcr.io/buamod/npulab",
         "aarch64-unknown-linux-gnu",
         "actions/workflows/ci.yml/badge.svg",
-        "img.shields.io/crates/v/npulab.svg",
     ] {
         assert!(
             content.contains(needle),
