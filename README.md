@@ -2,7 +2,6 @@
 
 <p align="center">
   <a href="https://github.com/buamod/npulab/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/buamod/npulab/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="https://crates.io/crates/npulab"><img alt="Crates.io" src="https://img.shields.io/crates/v/npulab.svg"></a>
   <a href="#license"><img alt="License" src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg"></a>
   <a href="https://github.com/buamod/npulab/pkgs/container/npulab"><img alt="GHCR" src="https://img.shields.io/badge/ghcr.io-buamod%2Fnpulab-2496ED?logo=docker&logoColor=white"></a>
 </p>
@@ -98,10 +97,12 @@ curl -fsSL https://raw.githubusercontent.com/buamod/npulab/main/install.sh | NPU
 
 If `~/.local/bin` is not on your PATH, the script prints the `export PATH=...` line to add.
 
-### Cargo (crates.io)
+### Cargo (from source)
+
+npulab is not published on crates.io.
 
 ```bash
-cargo install npulab
+cargo install --git https://github.com/buamod/npulab
 ```
 
 ### Prebuilt release tarballs
@@ -252,7 +253,7 @@ Use-case labels show their scope: `Vision (NPU)`, `Speech/Audio (NPU)`, `Image/G
 - Background full Hugging Face sync (`15k+` models) with cache refresh
 - In-TUI threaded download progress and inline run panel
 - Windows DirectML and Linux `xrt-smi` NPU benchmark harnesses
-- Homebrew tap and crates.io publish
+- Homebrew tap
 - 30-second demo GIF
 
 ## License
