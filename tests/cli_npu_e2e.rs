@@ -26,6 +26,11 @@ fn run(args: &[&str]) -> Output {
     )
 }
 
+/// Core ML exists on macOS; a plain Linux host has no runtime for any NPU-catalog model.
+fn host_runs_npu_models() -> bool {
+    cfg!(target_os = "macos")
+}
+
 fn json_stdout(out: &Output) -> Value {
     assert!(
         out.status.success(),
@@ -39,6 +44,19 @@ fn json_stdout(out: &Output) -> Value {
 fn best_npu_overall_and_specific_targets_json() {
     let overall = json_stdout(&run(&["best", "npu", "--json", "--memory", "24"]));
     assert_eq!(overall["use_case"], "npu");
+    if !host_runs_npu_models() {
+        // Honest result without Core ML or a vendor NPU: nothing is runnable.
+        assert!(
+            overall["best"].is_null(),
+            "best must be null without a runtime"
+        );
+        assert_eq!(overall["runner_ups"].as_array().unwrap().len(), 0);
+        for uc in ["npu-vision", "npu-speech", "npu-image", "npu-embed"] {
+            let v = json_stdout(&run(&["best", uc, "--json", "--memory", "24"]));
+            assert!(v["best"].is_null(), "{uc} must have no runnable pick");
+        }
+        return;
+    }
     assert!(overall["best"].is_object());
     assert!(overall["best"]["model_id"].is_string());
     assert!(overall["best"]["score"]["composite"].as_f64().unwrap() > 0.0);
@@ -81,6 +99,21 @@ fn recommend_npu_respects_ane_only_and_limit() {
         "24",
     ]));
     let rows = v.as_array().expect("array");
+    if !host_runs_npu_models() {
+        assert!(rows.is_empty(), "nothing is runnable without a runtime");
+        let overall = json_stdout(&run(&[
+            "recommend",
+            "--use-case",
+            "npu",
+            "--limit",
+            "4",
+            "--json",
+            "--memory",
+            "24",
+        ]));
+        assert!(overall.as_array().unwrap().is_empty());
+        return;
+    }
     assert!(!rows.is_empty());
     assert!(rows.len() <= 3);
     for r in rows {
@@ -178,7 +211,13 @@ fn info_finds_npu_models_and_still_finds_llm_models() {
             .unwrap()
             .contains("bench-npu")
     );
-    assert!(v["ranked"]["score"]["composite"].as_f64().unwrap() > 0.0);
+    let composite = v["ranked"]["score"]["composite"].as_f64().unwrap();
+    if host_runs_npu_models() {
+        assert!(composite > 0.0);
+    } else {
+        assert_eq!(composite, 0.0, "unsupported model must score zero");
+        assert_eq!(v["ranked"]["verdict"], "unsupported");
+    }
 
     let human = run(&["info", "whisper-base-coreml", "--memory", "24"]);
     assert!(human.status.success());
@@ -256,6 +295,10 @@ fn human_best_npu_shows_winner_card_and_next_command() {
     let out = run(&["best", "npu-vision", "--memory", "24"]);
     assert!(out.status.success());
     let text = String::from_utf8_lossy(&out.stdout);
+    if !host_runs_npu_models() {
+        assert!(text.contains("No runnable NPU model found"));
+        return;
+    }
     assert!(text.contains("BEST NPU-VISION MODEL"));
     assert!(text.contains("Path:"));
     assert!(text.contains("Score:"));

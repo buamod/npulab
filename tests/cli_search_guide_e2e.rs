@@ -106,6 +106,11 @@ fn system_json(dir: &std::path::Path) -> Value {
     ))
 }
 
+/// Core ML exists on macOS; a plain Linux host has no runtime for any NPU-catalog model.
+fn host_runs_npu_models() -> bool {
+    cfg!(target_os = "macos")
+}
+
 fn has_npu(sys: &Value) -> bool {
     sys["npu"]["present"] == true
 }
@@ -360,7 +365,15 @@ fn stack_cli_json_and_human_for_profiles() {
     assert_eq!(v["profile"], "cyber");
     assert_eq!(v["profile_label"], "Cyber");
     let slots = v["slots"].as_array().expect("slots");
-    assert!(slots.len() >= 4);
+    if host_runs_npu_models() {
+        assert!(slots.len() >= 4);
+    } else {
+        assert!(!slots.is_empty(), "the LLM slot still fits");
+        assert!(
+            slots.iter().all(|s| s["processor_kind"] == "gpu"),
+            "no NPU slot is runnable without a runtime"
+        );
+    }
     assert!(slots.iter().any(|s| s["processor_kind"] == "gpu"));
     if has_npu(&sys) {
         assert!(slots.iter().any(|s| s["processor_kind"] == "npu"));
@@ -383,7 +396,9 @@ fn stack_cli_json_and_human_for_profiles() {
     assert!(text.contains("NPU + GPU simultaneous stack — VOICE AGENT profile"));
     assert!(text.contains("NPU slots (offloaded to the Neural Engine)"));
     assert!(text.contains("GPU slot (primary LLM"));
-    assert!(text.contains("Kokoro"));
+    if host_runs_npu_models() {
+        assert!(text.contains("Kokoro"));
+    }
     assert!(text.contains("Memory budget:"));
     assert!(text.contains("NOT the Neural Engine"));
     assert!(text.contains("npulab stack --profile voice-agent"));

@@ -1,6 +1,6 @@
 [package]
 name = "npulab"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2024"
 rust-version = "1.88"
 description = "The local NPU & AI hardware lab, written in pure Rust — detect ANE/Intel/AMD/Qualcomm NPU, fit and run models, benchmark Core ML compute units"
@@ -9,7 +9,7 @@ repository = "https://github.com/buamod/npulab"
 readme = "README.md"
 keywords = ["npu", "coreml", "ai", "benchmark", "cli"]
 categories = ["command-line-utilities", "hardware-support"]
-exclude = ["assets/", "demo/"]
+exclude = ["assets/", "demo/", "tests/"]
 
 [[bin]]
 name = "npulab"
