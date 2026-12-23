@@ -66,7 +66,7 @@ pub struct BenchStore {
 }
 
 impl BenchStore {
-    /// Default path: `$NPULAB_BENCH_FILE`, else `~/.config/npulab/benchmarks.json`.
+    /// Default path: `$NPULAB_BENCH_FILE`, else `~/.config/npulab/benchmarks.v2.json`.
     pub fn default_path() -> PathBuf {
         if let Ok(custom) = std::env::var("NPULAB_BENCH_FILE")
             && !custom.trim().is_empty()
@@ -77,7 +77,7 @@ impl BenchStore {
         PathBuf::from(home)
             .join(".config")
             .join("npulab")
-            .join("benchmarks.json")
+            .join("benchmarks.v2.json")
     }
 
     /// Load records from a path. Missing file → empty store.
@@ -192,6 +192,29 @@ pub fn build_record(
     }
 }
 
+/// Confirm the loaded GGUF file is the requested model and return its quantization.
+pub fn check_loaded_model(model: &Model, file_name: &str) -> Result<String, String> {
+    let squash = |s: &str| -> String {
+        s.chars()
+            .filter(char::is_ascii_alphanumeric)
+            .collect::<String>()
+            .to_lowercase()
+    };
+    let file = squash(file_name);
+    if !file.contains(&squash(&model.id)) && !file.contains(&squash(&model.name)) {
+        return Err(format!(
+            "llama-server has {file_name:?} loaded, which does not look like {}; load that model first",
+            model.id
+        ));
+    }
+    Quantization::LADDER
+        .iter()
+        .map(|q| q.label())
+        .find(|label| file.contains(&squash(label)))
+        .map(str::to_string)
+        .ok_or_else(|| format!("cannot tell the quantization from the file name {file_name:?}"))
+}
+
 /// Run a benchmark against the chosen runtime and return the record.
 pub fn run_benchmark(
     profile: &SystemProfile,
@@ -202,14 +225,17 @@ pub fn run_benchmark(
     base_url: &str,
     prompt: &str,
 ) -> Result<BenchRecord, String> {
-    let measurement = match runtime {
+    let (measurement, actual_quant, actual_context) = match runtime {
         BenchRuntime::Ollama => {
             let base = if base_url.is_empty() {
                 DEFAULT_OLLAMA_URL
             } else {
                 base_url
             };
-            runtime::ollama::generate(base, &model.ollama_tag, prompt, 300)?
+            let actual = runtime::ollama::quantization(base, &model.ollama_tag)?;
+            let measurement =
+                runtime::ollama::generate(base, &model.ollama_tag, prompt, Some(context), 300)?;
+            (measurement, actual, context)
         }
         BenchRuntime::LlamaCpp => {
             let base = if base_url.is_empty() {
@@ -217,16 +243,15 @@ pub fn run_benchmark(
             } else {
                 base_url
             };
-            runtime::llamacpp::benchmark(base, prompt, 300)?
+            let loaded = runtime::llamacpp::loaded_model(base)?;
+            let actual = check_loaded_model(model, &loaded.file_name)?;
+            let measurement = runtime::llamacpp::benchmark(base, prompt, 300)?;
+            (measurement, actual, loaded.context)
         }
     };
-    Ok(build_record(
-        profile,
-        model,
-        quantization,
-        context,
-        &measurement,
-    ))
+    let mut record = build_record(profile, model, quantization, actual_context, &measurement);
+    record.quantization = actual_quant;
+    Ok(record)
 }
 
 /// Record a benchmark result into the default store and persist it.

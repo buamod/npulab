@@ -790,6 +790,10 @@ impl TuiState {
 
     /// Apply one key event to the state machine.
     pub fn handle_key(&mut self, key: KeyEvent) {
+        if key.modifiers.contains(KeyModifiers::CONTROL) && key.code == KeyCode::Char('c') {
+            self.should_quit = true;
+            return;
+        }
         if self.handle_modal_keys(&key) {
             return;
         }

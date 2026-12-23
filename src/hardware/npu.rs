@@ -63,6 +63,23 @@ fn contains_any(haystack: &str, needles: &[&str]) -> bool {
     needles.iter().any(|n| lower.contains(n))
 }
 
+/// True when any needle appears as whole words, so "npu" does not match "input".
+fn contains_word(haystack: &str, needles: &[&str]) -> bool {
+    let words = |s: &str| {
+        let spaced: String = s
+            .to_lowercase()
+            .chars()
+            .map(|c| if c.is_ascii_alphanumeric() { c } else { ' ' })
+            .collect();
+        format!(
+            " {} ",
+            spaced.split_whitespace().collect::<Vec<_>>().join(" ")
+        )
+    };
+    let hay = words(haystack);
+    needles.iter().any(|n| hay.contains(&words(n)))
+}
+
 /// Apple Silicon ANE TOPS lookup by chip family.
 pub fn apple_tops(chip_name: &str) -> Option<f64> {
     let c = chip_name.to_lowercase();
@@ -108,8 +125,7 @@ pub fn parse_apple_npu(chip_name: &str, ioreg: &str, coreml_framework_exists: bo
 pub fn parse_intel_npu(lspci: &str, accel_drivers: &str) -> Option<NpuStatus> {
     let combined = format!("{lspci}\n{accel_drivers}");
     let intel_line = lspci.lines().find(|l| {
-        l.to_lowercase().contains("intel")
-            && contains_any(l, &["npu", "neural", "ai boost", "vpu", "gna"])
+        l.to_lowercase().contains("intel") && contains_word(l, &["npu", "vpu", "ai boost"])
     });
     let driver_hit = contains_any(accel_drivers, &["intel_vpu", "ivpu"]);
     if intel_line.is_none() && !driver_hit {
@@ -140,10 +156,19 @@ pub fn parse_amd_xdna(lspci: &str, xrt_smi: &str, accel_drivers: &str) -> Option
     let combined = format!("{lspci}\n{xrt_smi}\n{accel_drivers}");
     let lspci_hit = lspci.lines().any(|l| {
         l.to_lowercase().contains("amd")
-            && contains_any(l, &["xdna", "npu", "ryzen ai", "processing accelerators"])
+            && contains_word(
+                l,
+                &[
+                    "xdna",
+                    "npu",
+                    "ryzen ai",
+                    "neural processing unit",
+                    "ipu device",
+                ],
+            )
     });
     let driver_hit = contains_any(accel_drivers, &["amdxdna"]);
-    let xrt_hit = contains_any(xrt_smi, &["ryzen ai", "npu", "xdna"]);
+    let xrt_hit = contains_word(xrt_smi, &["ryzen ai", "npu", "xdna"]);
     if !lspci_hit && !driver_hit && !xrt_hit {
         return None;
     }
@@ -170,8 +195,12 @@ pub fn parse_amd_xdna(lspci: &str, xrt_smi: &str, accel_drivers: &str) -> Option
 /// Parse Qualcomm Hexagon NPU from device-tree model and `lspci` text.
 pub fn parse_qualcomm_npu(dt_model: &str, lspci: &str) -> Option<NpuStatus> {
     let combined = format!("{dt_model}\n{lspci}");
-    let is_qualcomm = contains_any(&combined, &["qualcomm", "snapdragon", "qcom"]);
-    if !is_qualcomm {
+    // A Qualcomm PCI card (Wi-Fi, modem) says nothing about the SoC.
+    let is_qualcomm_soc = contains_any(dt_model, &["qualcomm", "snapdragon", "qcom"]);
+    let lspci_npu = lspci
+        .lines()
+        .any(|l| contains_word(l, &["qualcomm"]) && contains_word(l, &["npu", "hexagon"]));
+    if !is_qualcomm_soc && !lspci_npu {
         return None;
     }
     let name = if combined.to_lowercase().contains("x elite") {
@@ -185,7 +214,7 @@ pub fn parse_qualcomm_npu(dt_model: &str, lspci: &str) -> Option<NpuStatus> {
         present: true,
         vendor: NpuVendor::QualcommHexagon,
         name,
-        tops: Some(45.0),
+        tops: contains_word(&combined, &["x elite", "x plus"]).then_some(45.0),
         coreml_available: false,
         runtime_hint: "Qualcomm AI Engine Direct (QNN) / ONNX Runtime QNN EP".to_string(),
         honest_note: "Qualcomm Hexagon NPU detected. NPU execution requires QNN/ONNX Runtime QNN EP; LLM chat runs on CPU/GPU via Ollama/llama.cpp.".to_string(),

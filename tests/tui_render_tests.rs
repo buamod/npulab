@@ -439,7 +439,9 @@ fn unified_modals_render_guide_remote_search_detail_and_help() {
     press(&mut s, KeyCode::Char('?'));
     let help = render_state(&s, 140, 40);
     assert!(help.contains("Keybindings"));
-    assert!(help.contains("Switch NPU / LLM mode"));
+    assert!(help.contains("Accelerator filter"));
+    assert!(help.contains("Installed models only"));
+    assert!(!help.contains("Switch NPU / LLM mode"));
     assert!(help.contains("Search Hugging Face"));
 }
 

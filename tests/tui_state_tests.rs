@@ -855,3 +855,13 @@ fn stack_modal_c_opens_plan_and_closes() {
     assert!(!s.show_stack);
     assert!(!s.should_quit);
 }
+
+#[test]
+fn ctrl_c_quits_even_with_a_modal_open() {
+    use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+    let mut s = unified_state();
+    press(&mut s, KeyCode::Char('c')); // plain c opens the stack planner
+    assert!(!s.should_quit);
+    s.handle_key(KeyEvent::new(KeyCode::Char('c'), KeyModifiers::CONTROL));
+    assert!(s.should_quit);
+}

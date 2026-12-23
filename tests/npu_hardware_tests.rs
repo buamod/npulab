@@ -108,3 +108,15 @@ fn apple_tops_table_has_expected_generations() {
     assert!(!none.present);
     assert_eq!(none.vendor, NpuVendor::None);
 }
+
+#[test]
+fn lookalike_pci_devices_do_not_report_an_npu() {
+    for lspci in [
+        "00:14.2 Signal processing controller: Intel Corporation Signal Processing Controller",
+        "03:00.0 Processing accelerators: Advanced Micro Devices, Inc. [AMD/ATI] Instinct MI300X",
+        "01:00.0 Network controller: Qualcomm Technologies, Inc QCNFA765 Wireless Network Adapter",
+    ] {
+        let n = parse_other_npu(lspci, "", "Input devices: none", "");
+        assert!(!n.present, "false NPU for {lspci:?}: {}", n.name);
+    }
+}

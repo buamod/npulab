@@ -15,6 +15,35 @@ pub fn health(base_url: &str) -> Result<bool, String> {
         .unwrap_or(false))
 }
 
+/// What llama-server currently has loaded.
+#[derive(Debug, Clone, PartialEq)]
+pub struct LoadedModel {
+    pub file_name: String,
+    pub context: u64,
+}
+
+/// Parse llama-server `/props`.
+pub fn parse_props(body: &str) -> Result<LoadedModel, String> {
+    let value: serde_json::Value =
+        serde_json::from_str(body).map_err(|e| format!("invalid llama-server JSON: {e}"))?;
+    let path = value["model_path"]
+        .as_str()
+        .ok_or_else(|| "llama-server /props missing 'model_path'".to_string())?;
+    let context = value["default_generation_settings"]["n_ctx"]
+        .as_u64()
+        .ok_or_else(|| "llama-server /props missing 'n_ctx'".to_string())?;
+    Ok(LoadedModel {
+        file_name: path.rsplit(['/', '\\']).next().unwrap_or(path).to_string(),
+        context,
+    })
+}
+
+/// GET /props from a local llama-server.
+pub fn loaded_model(base_url: &str) -> Result<LoadedModel, String> {
+    let url = format!("{}/props", base_url.trim_end_matches('/'));
+    parse_props(&super::http_get(&url, 5)?)
+}
+
 /// Parse llama-server `/completion` timings JSON into tokens/sec.
 pub fn parse_completion_timings(body: &str) -> Result<RuntimeMeasurement, String> {
     let value: serde_json::Value =

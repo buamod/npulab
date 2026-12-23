@@ -132,20 +132,45 @@ pub fn generate_text(
         .ok_or_else(|| "Ollama generate response missing 'response'".to_string())
 }
 
+/// Quantization of the installed model, as reported by `/api/show`.
+pub fn quantization(base_url: &str, model: &str) -> Result<String, String> {
+    let url = format!("{}/api/show", base_url.trim_end_matches('/'));
+    let body = ureq::post(&url)
+        .timeout(Duration::from_secs(10))
+        .set("Content-Type", "application/json")
+        .send_string(&serde_json::json!({ "model": model }).to_string())
+        .map_err(|e| format!("POST {url} failed: {e}"))?
+        .into_string()
+        .map_err(|e| format!("reading response from {url} failed: {e}"))?;
+    serde_json::from_str::<serde_json::Value>(&body)
+        .ok()
+        .and_then(|v| {
+            v["details"]["quantization_level"]
+                .as_str()
+                .map(|q| q.to_uppercase())
+        })
+        .filter(|q| !q.is_empty())
+        .ok_or_else(|| format!("Ollama did not report a quantization for {model}"))
+}
+
 /// POST /api/generate with stream=true and parse the streaming NDJSON result.
 pub fn generate(
     base_url: &str,
     model: &str,
     prompt: &str,
+    context: Option<u64>,
     timeout_secs: u64,
 ) -> Result<RuntimeMeasurement, String> {
     let url = format!("{}/api/generate", base_url.trim_end_matches('/'));
-    let payload = serde_json::json!({
+    let mut payload = serde_json::json!({
         "model": model,
         "prompt": prompt,
         "stream": true,
         "options": { "num_predict": 128, "temperature": 0 }
     });
+    if let Some(context) = context {
+        payload["options"]["num_ctx"] = context.into();
+    }
     let response = ureq::post(&url)
         .timeout(Duration::from_secs(timeout_secs))
         .set("Content-Type", "application/json")

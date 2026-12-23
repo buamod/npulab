@@ -435,7 +435,31 @@ fn centered_rect(percent_x: u16, percent_y: u16, area: Rect) -> Rect {
         .split(vertical[1])[1]
 }
 
-fn draw_help_overlay(frame: &mut Frame, area: Rect) {
+fn unified_help_lines() -> Vec<Line<'static>> {
+    [
+        "f                        Fit filter",
+        "m                        Accelerator filter",
+        "p                        Provider filter",
+        "a                        Installed models only",
+        "1-7 · Tab · Shift+Tab    Pick or cycle the use case (1 = All)",
+        "u                        Next use case",
+        "x                        Clear all filters",
+        "j/k · ↑/↓ · g/G          Move selection",
+        "Enter                    Toggle model details",
+        "/                        Search (Enter apply, Esc cancel)",
+        "s                        Cycle sort",
+        "S                        Search Hugging Face (+ saves the first result)",
+        "c · w · t                Stack planner · Guide · Theme",
+        "?                        Toggle this help",
+        "q · Ctrl-C               Quit",
+        "Esc                      Close overlay or quit",
+    ]
+    .into_iter()
+    .map(Line::from)
+    .collect()
+}
+
+fn draw_help_overlay(frame: &mut Frame, area: Rect, unified: bool) {
     let popup = centered_rect(74, 74, area);
     frame.render_widget(Clear, popup);
     let lines = vec![
@@ -467,6 +491,15 @@ fn draw_help_overlay(frame: &mut Frame, area: Rect) {
             theme::muted_style(),
         )),
     ];
+    let lines = if unified {
+        let mut all = vec![lines[0].clone(), Line::from("")];
+        all.extend(unified_help_lines());
+        all.push(Line::from(""));
+        all.push(lines[lines.len() - 1].clone());
+        all
+    } else {
+        lines
+    };
     let para = Paragraph::new(lines)
         .wrap(Wrap { trim: false })
         .block(Block::default().borders(Borders::ALL).title(" Help "));
@@ -605,7 +638,7 @@ pub fn render(frame: &mut Frame, state: &TuiState) {
     frame.render_widget(Paragraph::new(footer_line(state)), chunks[3]);
 
     if state.show_help {
-        draw_help_overlay(frame, area);
+        draw_help_overlay(frame, area, state.unified);
     }
     if state.show_detail {
         draw_detail_overlay(frame, area, state);
@@ -1171,7 +1204,7 @@ fn render_unified(frame: &mut Frame, state: &TuiState) {
     frame.render_widget(Paragraph::new(unified_footer(state, palette)), chunks[3]);
 
     if state.show_help {
-        draw_help_overlay(frame, area);
+        draw_help_overlay(frame, area, state.unified);
     }
     if state.show_detail {
         draw_unified_detail_modal(frame, area, state);

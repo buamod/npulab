@@ -126,7 +126,8 @@ fn ollama_streaming_benchmark_computes_exact_tps() {
         "\"prompt_eval_count\":20,\"prompt_eval_duration\":500000000}\n"
     );
     let server = MockServer::start(vec![(200, "application/x-ndjson", ndjson.to_string())]);
-    let m = runtime::ollama::generate(&server.url, "llama3.1:8b", "hi", 10).expect("generate");
+    let m =
+        runtime::ollama::generate(&server.url, "llama3.1:8b", "hi", None, 10).expect("generate");
     assert_eq!(m.runtime, "ollama");
     assert_eq!(m.model, "llama3.1:8b");
     assert!((m.tps - 50.0).abs() < 1e-9, "tps was {}", m.tps);
@@ -177,7 +178,7 @@ fn runtime_probe_reports_ollama_and_llamacpp_status() {
 #[test]
 fn offline_runtime_errors_are_clean_and_probe_does_not_panic() {
     let dead = "http://127.0.0.1:1";
-    let err = runtime::ollama::generate(dead, "x", "hi", 2).expect_err("must fail offline");
+    let err = runtime::ollama::generate(dead, "x", "hi", None, 2).expect_err("must fail offline");
     assert!(err.contains("failed"), "unexpected error: {err}");
     let status = runtime::probe_runtimes(dead, dead);
     assert!(!status.ollama_running);
@@ -282,7 +283,11 @@ fn benchmark_record_feeds_the_score_engine() {
 fn run_benchmark_against_mock_ollama_produces_record() {
     let ndjson =
         "{\"response\":\"ok\",\"done\":true,\"eval_count\":64,\"eval_duration\":1000000000}\n";
-    let server = MockServer::start(vec![(200, "application/x-ndjson", ndjson.to_string())]);
+    let show = r#"{"details":{"quantization_level":"Q4_K_M"}}"#;
+    let server = MockServer::start(vec![
+        (200, "application/json", show.to_string()),
+        (200, "application/x-ndjson", ndjson.to_string()),
+    ]);
     let hw = m4_max();
     let catalog = Catalog::embedded().expect("catalog");
     let model = catalog.get("llama3.2-1b").expect("model");
@@ -298,7 +303,24 @@ fn run_benchmark_against_mock_ollama_produces_record() {
     .expect("benchmark");
     assert!((rec.tps - 64.0).abs() < 1e-9);
     assert_eq!(rec.model_id, "llama3.2-1b");
+    assert_eq!(rec.quantization, "Q4_K_M", "records what is installed");
     assert_eq!(rec.runtime, "ollama");
-    assert_eq!(rec.quantization, "Q8_0");
     server.finish();
+}
+
+#[test]
+fn llama_cpp_benchmark_requires_the_requested_model_to_be_loaded() {
+    let catalog = Catalog::embedded().expect("catalog");
+    let model = catalog.get("llama3.1-8b").expect("model");
+    let loaded = runtime::llamacpp::parse_props(
+        r#"{"model_path":"/m/Llama-3.1-8B-Instruct-Q4_K_M.gguf","default_generation_settings":{"n_ctx":8192}}"#,
+    )
+    .expect("props");
+    assert_eq!(loaded.context, 8192);
+    assert_eq!(
+        npulab::bench::check_loaded_model(model, &loaded.file_name).expect("match"),
+        "Q4_K_M"
+    );
+    assert!(npulab::bench::check_loaded_model(model, "Qwen3-8B-Q4_K_M.gguf").is_err());
+    assert!(npulab::bench::check_loaded_model(model, "Llama-3.1-8B.gguf").is_err());
 }
