@@ -1,6 +1,6 @@
 [package]
 name = "npulab"
-version = "0.1.2"
+version = "0.1.3"
 edition = "2024"
 rust-version = "1.88"
 description = "The local NPU & AI hardware lab, written in pure Rust — detect ANE/Intel/AMD/Qualcomm NPU, fit and run models, benchmark Core ML compute units"

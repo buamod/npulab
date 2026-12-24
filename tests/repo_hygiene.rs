@@ -77,7 +77,7 @@ fn readme_has_honest_positioning_at_the_top() {
         "root README.md must exist for GitHub landing page"
     );
     let content = std::fs::read_to_string(&path).expect("README readable");
-    let head: String = content.chars().take(2200).collect();
+    let head: String = content.chars().take(2600).collect();
     for needle in [
         "Who it is for",
         "M1–M4 Macs",
@@ -88,7 +88,7 @@ fn readme_has_honest_positioning_at_the_top() {
         "what should I run on this thing, and how fast is it really?",
         "NOT the Neural Engine",
         "The local NPU & AI hardware lab",
-        "does not yet verify placement",
+        "does not observe runtime placement",
         "npulab run",
     ] {
         assert!(

@@ -30,9 +30,9 @@
 | `CPU_AND_GPU` | 0.99 – 1.81 ms |
 | `CPU_AND_NE` | **0.35 – 0.36 ms** |
 
-**8.7–9.7× faster than CPU_ONLY with the Neural Engine allowed.** `CPU_AND_NE` excludes the GPU, but Core ML still decides where each operation runs, and `npulab` does not yet verify placement.
+**8.7–9.7× faster than CPU_ONLY with the Neural Engine allowed.** `CPU_AND_NE` excludes the GPU, but Core ML still decides where each operation runs, and this benchmark does not check placement. `npulab verify` reports planned placement from `MLComputePlan` (macOS 14.4+); it does not observe runtime placement.
 
-Real inference on a real image with the same model (reproducible with the bundled sample):
+Inference smoke test with the same model (reproducible with the bundled synthetic circle graphic `assets/sample-photo.png`, which ImageNet classifies as `ping-pong ball`; pass any `.jpg`/`.png` photo of your own):
 
 ```text
 $ npulab run fastvit-t8-coreml --input assets/sample-photo.png
@@ -72,7 +72,7 @@ A neural processing unit (NPU) is a specialized integrated circuit designed to a
 - **Two explainable scoring engines**: NPU 4D score (`quality · speed · fit · hardware_match` with strict `ExecutionPath` honesty) and LLM 4D score (`quality · speed · fit · context`) with quant ladder and measured-over-estimated confidence.
 - **Use cases**: NPU Vision / Speech / Image / Classify-Embed + LLM Chat / Coder / Cyber / Reasoning / General / Multimodal / Embedding.
 - **Search → Pull → Run**: pure-Rust Hugging Face `.mlpackage`/`.mlmodelc` bundle downloader, Ollama pull for LLMs, real Core ML image inference, interactive Ollama chat.
-- **Core ML benchmark card**: median latency, throughput and speed ratios across compute policies. It does not verify where each operation ran.
+- **Core ML benchmark card**: median latency, throughput and speed ratios across compute policies. It does not check where operations ran; `npulab verify` reports planned placement only.
 - **Interactive TUI**: full-width dense table, 10 themes, boxed filter strip, Action Card, HF search modal, Guide modal, Stack planner modal, help overlay.
 - **Pure Rust binary** — zero Python/Node runtime dependencies; fixture-based parsers tested on Linux CI.
 
@@ -90,7 +90,7 @@ The installer detects your OS/CPU (`aarch64`/`x86_64` on macOS and Linux), downl
 
 ```bash
 # pin a release
-curl -fsSL https://raw.githubusercontent.com/buamod/npulab/main/install.sh | NPULAB_VERSION=v0.1.2 sh
+curl -fsSL https://raw.githubusercontent.com/buamod/npulab/main/install.sh | NPULAB_VERSION=v0.1.3 sh
 
 # custom install directory
 curl -fsSL https://raw.githubusercontent.com/buamod/npulab/main/install.sh | NPULAB_INSTALL_DIR="$HOME/bin" sh
@@ -109,8 +109,8 @@ cargo install npulab
 Download from [Releases](https://github.com/buamod/npulab/releases): `npulab-<target>.tar.gz` + `.sha256` for `aarch64-apple-darwin`, `x86_64-apple-darwin`, `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`.
 
 ```bash
-curl -LO https://github.com/buamod/npulab/releases/download/v0.1.2/npulab-aarch64-apple-darwin.tar.gz
-curl -LO https://github.com/buamod/npulab/releases/download/v0.1.2/npulab-aarch64-apple-darwin.tar.gz.sha256
+curl -LO https://github.com/buamod/npulab/releases/download/v0.1.3/npulab-aarch64-apple-darwin.tar.gz
+curl -LO https://github.com/buamod/npulab/releases/download/v0.1.3/npulab-aarch64-apple-darwin.tar.gz.sha256
 shasum -a 256 -c npulab-aarch64-apple-darwin.tar.gz.sha256
 tar xzf npulab-aarch64-apple-darwin.tar.gz
 sudo mv npulab /usr/local/bin/
@@ -137,7 +137,7 @@ cargo build --release
 ./target/release/npulab --help
 ```
 
-- macOS with Xcode/Swift (`xcrun coremlcompiler`) is required for Core ML benchmarking/running.
+- macOS with full Xcode (`xcrun coremlcompiler`) is required for Core ML benchmarking/running (standalone Command Line Tools do not include `coremlcompiler`).
 - Ollama is optional and used only for LLM chat/benchmarks on the GPU.
 - Apple Silicon M4 Max is the reference machine for live Core ML validation. Hardware covered only by parser fixtures is **Needs contributor validation**. NPULab execution on OpenVINO, QNN, and Ryzen AI is **Unsupported**: no runtime adapter is implemented. Linux catalog and CLI tests do not validate accelerator execution.
 
