@@ -1,9 +1,6 @@
 /target
 **/*.rs.bk
 .DS_Store
-*.md
-!README.md
-docs/
 .opencode/
 .claude/
 .agents/

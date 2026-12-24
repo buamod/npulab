@@ -255,6 +255,10 @@ Use-case labels show their scope: `Vision (NPU)`, `Speech/Audio (NPU)`, `Image/G
 - Homebrew tap
 - 30-second demo GIF
 
+## Contributing
+
+See [Contributing](CONTRIBUTING.md) for build, test, and fixture guidance.
+
 ## License
 
 Licensed under either of Apache License, Version 2.0 or MIT license at your option (`MIT OR Apache-2.0`).

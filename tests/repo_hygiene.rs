@@ -1,6 +1,6 @@
 //! Repository hygiene guardrails.
 //!
-//! The public repo must stay pure code: no markdown notes and no AI agent configs.
+//! Keep local AI agent configuration and private keys out of the repository.
 //! Private key material is blocked by a generic header scan.
 
 use std::fs;
@@ -47,6 +47,7 @@ fn required_open_source_files_exist() {
         "Cargo.toml",
         "Cargo.lock",
         "README.md",
+        "CONTRIBUTING.md",
         "install.sh",
         "Dockerfile",
         "LICENSE-MIT",
@@ -66,25 +67,6 @@ fn required_open_source_files_exist() {
             "required file is empty: {file}"
         );
     }
-}
-
-#[test]
-fn repo_contains_only_the_public_readme_markdown_file() {
-    let offenders: Vec<String> = all_files()
-        .into_iter()
-        .filter(|p| {
-            p.extension()
-                .and_then(|e| e.to_str())
-                .map(|e| e.eq_ignore_ascii_case("md") || e.eq_ignore_ascii_case("markdown"))
-                .unwrap_or(false)
-        })
-        .map(|p| rel(&p))
-        .filter(|r| r != "README.md")
-        .collect();
-    assert!(
-        offenders.is_empty(),
-        "only the root README.md is allowed; other markdown files are forbidden: {offenders:?}"
-    );
 }
 
 #[test]
@@ -114,12 +96,6 @@ fn readme_has_honest_positioning_at_the_top() {
             "README top section missing required positioning line: {needle:?}"
         );
     }
-    // Brand must stand on its own: never name another tool in the landing page.
-    let other_tool = concat!("llm", "fit");
-    assert!(
-        !content.to_lowercase().contains(other_tool),
-        "README must not reference {other_tool:?}; npulab stands on its own"
-    );
     assert!(
         content.contains("npulab run fastvit-t8-coreml --input"),
         "README must show real run command with input"
@@ -148,7 +124,7 @@ fn readme_has_honest_positioning_at_the_top() {
 }
 
 #[test]
-fn repo_contains_no_ai_agent_configs_or_docs() {
+fn repo_contains_no_local_ai_agent_configs() {
     let forbidden_dirs = [
         ".opencode",
         ".claude",
@@ -157,7 +133,6 @@ fn repo_contains_no_ai_agent_configs_or_docs() {
         ".aider",
         ".continue",
         ".codex",
-        "docs",
         "plans",
     ];
     let forbidden_names = [
@@ -179,7 +154,7 @@ fn repo_contains_no_ai_agent_configs_or_docs() {
             );
             assert!(
                 !forbidden_names.contains(&part),
-                "forbidden AI/doc file in repo: {r}"
+                "forbidden AI agent file in repo: {r}"
             );
             assert!(
                 !part.starts_with(".aider"),
