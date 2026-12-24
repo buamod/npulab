@@ -208,6 +208,7 @@ fn oversized_model_is_unsupported_and_scored_zero() {
             .collect(),
         example_command: "x".to_string(),
         hf_repo: String::new(),
+        hf_artifact: None,
         release_date: String::new(),
     };
     let r = score_npu_model(

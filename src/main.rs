@@ -493,7 +493,7 @@ fn run(cli: &Cli) -> Result<(), String> {
                 }
                 let pulled = download_hf_artifact(
                     &m.hf_repo,
-                    artifact.as_deref(),
+                    artifact.as_deref().or(m.hf_artifact.as_deref()),
                     &default_models_dir(),
                     &LiveHttpDownloadClient,
                 )?;

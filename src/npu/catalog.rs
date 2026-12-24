@@ -268,6 +268,9 @@ pub struct NpuModel {
     pub example_command: String,
     #[serde(default)]
     pub hf_repo: String,
+    /// Repository-relative Core ML artifact to pull when the repository contains variants.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hf_artifact: Option<String>,
     #[serde(default)]
     pub release_date: String,
 }

@@ -197,6 +197,8 @@ npulab stack --profile cyber
 
 TUI: press **`c`** for the Stack planner modal.
 
+The BGE Small EN v1.5 entry pulls the `fp16/model_128.mlmodelc` artifact. `bench-npu` times that Core ML graph with synthetic inputs; it does not tokenize text or produce end-to-end embedding timings.
+
 ### What gets run, honestly
 
 | Model kind | How it runs |

@@ -556,7 +556,9 @@
       "npu_image": 0.0,
       "npu_embed": 86.0
     },
-    "example_command": "npulab bench-npu bge-small-en-v1.5-coreml --model-path ./BGESmallENV15.mlmodelc"
+    "example_command": "npulab bench-npu bge-small-en-v1.5-coreml --auto-path",
+    "hf_repo": "sidekickd/bge-small-en-v1.5-coreml",
+    "hf_artifact": "fp16/model_128.mlmodelc"
   },
   {
     "id": "nomic-embed-v1.5-coreml",

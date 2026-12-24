@@ -61,9 +61,15 @@ fn cyber_profile_plans_gpu_llm_plus_npu_offload_within_budget() {
     assert!(
         npu_slots
             .iter()
+            .filter(|s| s.model_id != "bge-small-en-v1.5-coreml")
             .all(|s| s.command.starts_with("npulab info ")
                 && s.note.contains("No catalog download source"))
     );
+    assert!(npu_slots.iter().any(|s| {
+        s.model_id == "bge-small-en-v1.5-coreml"
+            && s.command
+                .contains("bench-npu bge-small-en-v1.5-coreml --auto-path")
+    }));
 
     assert!(plan.total_npu_mb > 0.0);
     assert!(plan.total_gpu_gb > 0.0);
