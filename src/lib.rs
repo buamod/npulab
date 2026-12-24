@@ -19,6 +19,7 @@ pub mod store;
 pub mod tui;
 pub mod unified;
 pub mod usecase;
+pub mod verify;
 
 /// Crate version reported by the CLI.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

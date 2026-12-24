@@ -1283,6 +1283,70 @@ fn run(cli: &Cli) -> Result<(), String> {
             Ok(())
         }
 
+        Commands::Verify {
+            model_path,
+            machine_id,
+            report,
+            compute_unit,
+            iterations,
+            warmups,
+        } => {
+            if report.exists() || machine_id.trim().is_empty() {
+                return Err("verify requires a new report path and a nonempty machine ID".into());
+            }
+            let result = npulab::verify::verify_model(
+                model_path,
+                ComputeUnit::parse(compute_unit)?,
+                *iterations,
+                *warmups,
+                machine_id.trim().into(),
+            )?;
+            npulab::verify::save_report(report, &result)?;
+            if cli.json {
+                print_json(&result)?;
+            } else {
+                match &result.timing.planned_placement {
+                    npulab::verify::PlannedPlacement::Available { operations } => {
+                        let mut counts = std::collections::BTreeMap::new();
+                        for op in operations {
+                            *counts
+                                .entry(op.preferred_device.as_deref().unwrap_or("unknown"))
+                                .or_insert(0) += 1;
+                        }
+                        println!("Planned placement (operation counts): {counts:?}");
+                    }
+                    npulab::verify::PlannedPlacement::Unavailable { reason } => {
+                        println!("Planned placement: unavailable ({reason})")
+                    }
+                }
+                let median = npulab::verify::median_ms(&result.timing.samples_ms)
+                    .ok_or("no valid timing samples")?;
+                println!(
+                    "Measured latency: {median:.3} ms median ({iterations} synthetic samples)"
+                );
+                println!("Observed placement: not observed (no runtime device trace)");
+                println!("Saved to {}", report.display());
+            }
+            Ok(())
+        }
+
+        Commands::Compare {
+            baseline,
+            candidate,
+        } => {
+            let baseline = npulab::verify::read_report(baseline)?;
+            let candidate = npulab::verify::read_report(candidate)?;
+            let (before, after) = npulab::verify::compare(&baseline, &candidate)?;
+            let result =
+                serde_json::json!({"baseline_median_ms": before, "candidate_median_ms": after});
+            if cli.json {
+                print_json(&result)?;
+            } else {
+                println!("Median latency: {before:.3} ms baseline, {after:.3} ms candidate");
+            }
+            Ok(())
+        }
+
         Commands::BenchNpu {
             model,
             model_path,

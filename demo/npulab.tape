@@ -29,7 +29,7 @@ Sleep 4s
 
 Type "clear"
 Enter
-Type "npulab bench-npu fastvit-t8-coreml --auto-path"
+Type "npulab verify ~/.cache/npulab/models/apple--coreml-FastViT-T8/FastViTT8F16.mlpackage --machine-id reference-m4-max --report $(mktemp -d)/fastvit.json --iterations 5"
 Enter
 Sleep 7s
 

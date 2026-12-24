@@ -265,6 +265,18 @@ pub fn download_hf_artifact(
         }
     }
 
+    if let Some(entry) = find_entry_in_files(staging.path(), &files) {
+        let relative = entry
+            .strip_prefix(staging.path())
+            .map_err(|e| e.to_string())?;
+        let provenance =
+            serde_json::json!({"repo": repo, "revision": revision, "artifact": relative});
+        fs::write(
+            staging.path().join(".npulab-source.json"),
+            provenance.to_string(),
+        )
+        .map_err(|e| format!("failed to record download revision: {e}"))?;
+    }
     // A completed cache is nonempty; a concurrent pull cannot replace it.
     fs::rename(staging.path(), &dir)
         .map_err(|e| format!("failed to install model cache at {}: {e}", dir.display()))?;

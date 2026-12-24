@@ -102,6 +102,7 @@ if args.count < 5 {
 }
 let modelPath = args[1]
 let units = args[2].split(separator: ",").map(String.init)
+let includePlan = args.count > 5 && args[5] == "--plan"
 guard let iterations = Int(args[3]), let warmup = Int(args[4]), iterations > 0, warmup >= 0 else {
     fail("invalid iterations/warmup")
 }
@@ -160,16 +161,76 @@ func makeProvider(for model: MLModel) throws -> MLDictionaryFeatureProvider {
     return try MLDictionaryFeatureProvider(dictionary: dict)
 }
 
+@available(macOS 14.4, *)
+func computePlan(url: URL, config: MLModelConfiguration) async -> [String: Any] {
+    do {
+        let plan = try await MLComputePlan.load(contentsOf: url, configuration: config)
+        func label(_ device: MLComputeDevice) -> String {
+            switch device {
+            case .cpu: return "cpu"
+            case .gpu: return "gpu"
+            case .neuralEngine: return "neural_engine"
+            @unknown default: return "unknown"
+            }
+        }
+        func entry(_ path: String, _ kind: String, _ usage: MLComputePlan.DeviceUsage?) -> [String: Any] {
+            ["path": path, "operation": kind,
+             "preferred_device": usage.map { label($0.preferred) } as Any? ?? NSNull(),
+             "supported_devices": usage?.supported.map(label).sorted() ?? []]
+        }
+        var entries: [[String: Any]] = []
+        func visitBlock(_ block: MLModelStructure.Program.Block, _ path: String) {
+            for (index, op) in block.operations.enumerated() {
+                let opPath = "\(path)/\(index)"
+                entries.append(entry(opPath, op.operatorName, plan.deviceUsage(for: op)))
+                for (i, nested) in op.blocks.enumerated() {
+                    visitBlock(nested, "\(opPath)/block-\(i)")
+                }
+            }
+        }
+        func visitModel(_ structure: MLModelStructure, _ path: String) {
+            switch structure {
+            case .program(let program):
+                for name in program.functions.keys.sorted() {
+                    if let function = program.functions[name] { visitBlock(function.block, "\(path)/\(name)") }
+                }
+            case .neuralNetwork(let network):
+                for (index, layer) in network.layers.enumerated() {
+                    entries.append(entry("\(path)/\(index):\(layer.name)", layer.type, plan.deviceUsage(for: layer)))
+                }
+            case .pipeline(let pipeline):
+                for (index, child) in pipeline.subModels.enumerated() {
+                    visitModel(child, "\(path)/stage-\(index)")
+                }
+            case .unsupported: break
+            @unknown default: break
+            }
+        }
+        visitModel(plan.modelStructure, "model")
+        if !entries.isEmpty && entries.contains(where: { !($0["preferred_device"] is NSNull) }) {
+            return ["status": "available", "operations": entries]
+        }
+        return ["status": "unavailable", "reason": "Core ML did not expose operation device usage"]
+    } catch {
+        return ["status": "unavailable", "reason": error.localizedDescription]
+    }
+}
+
 var output: [[String: Any]] = []
+let modelURL = URL(fileURLWithPath: modelPath)
 for unitName in units {
     guard let unit = computeUnits(unitName) else {
         fail("unknown compute unit \(unitName)")
     }
     let config = MLModelConfiguration()
     config.computeUnits = unit
+    var planned: [String: Any] = ["status": "unavailable", "reason": "MLComputePlan requires macOS 14.4 or newer"]
+    if includePlan, #available(macOS 14.4, *) {
+        planned = await computePlan(url: modelURL, config: config)
+    }
     let model: MLModel
     do {
-        model = try MLModel(contentsOf: URL(fileURLWithPath: modelPath), configuration: config)
+        model = try MLModel(contentsOf: modelURL, configuration: config)
     } catch {
         fail("failed to load Core ML model for \(unitName): \(error)")
     }
@@ -181,7 +242,11 @@ for unitName in units {
     }
     let options = MLPredictionOptions()
     for _ in 0..<warmup {
-        _ = try? model.prediction(from: provider, options: options)
+        do {
+            _ = try model.prediction(from: provider, options: options)
+        } catch {
+            fail("warmup failed on \(unitName): \(error)")
+        }
     }
     var samples: [Double] = []
     for _ in 0..<iterations {
@@ -194,25 +259,30 @@ for unitName in units {
         let end = DispatchTime.now().uptimeNanoseconds
         samples.append(Double(end - start) / 1_000_000.0)
     }
-    samples.sort()
+    let sorted = samples.sorted()
     let median: Double
     if samples.count % 2 == 1 {
-        median = samples[samples.count / 2]
+        median = sorted[sorted.count / 2]
     } else {
-        median = (samples[samples.count / 2 - 1] + samples[samples.count / 2]) / 2.0
+        median = (sorted[sorted.count / 2 - 1] + sorted[sorted.count / 2]) / 2.0
     }
-    output.append([
+    var result: [String: Any] = [
         "compute_unit": unitName,
         "median_latency_ms": median,
         "iterations": iterations,
-    ])
+    ]
+    if includePlan {
+        result["samples_ms"] = samples
+        result["planned_placement"] = planned
+    }
+    output.append(result)
 }
 
 let root: [String: Any] = ["results": output]
 do {
     let data = try JSONSerialization.data(withJSONObject: root, options: [])
     if let text = String(data: data, encoding: .utf8) {
-        print(text)
+        print("\n" + text)
     }
 } catch {
     fail("failed to serialize results: \(error)")
@@ -270,6 +340,19 @@ impl CoreMlRunner for LiveCoreMlRunner {
         iterations: u32,
         warmup: u32,
     ) -> Result<String, String> {
+        self.run_harness(model_path, units, iterations, warmup, false)
+    }
+}
+
+impl LiveCoreMlRunner {
+    pub(crate) fn run_harness(
+        &self,
+        model_path: &Path,
+        units: &[ComputeUnit],
+        iterations: u32,
+        warmup: u32,
+        include_plan: bool,
+    ) -> Result<String, String> {
         if !cfg!(target_os = "macos") {
             return Err(
                 "Core ML benchmarking requires macOS with Xcode/Swift and the Core ML framework; this host is not macOS"
@@ -320,13 +403,17 @@ impl CoreMlRunner for LiveCoreMlRunner {
             .map(|u| u.label().to_string())
             .collect::<Vec<_>>()
             .join(",");
-        let output = Command::new("swift")
+        let mut command = Command::new("swift");
+        command
             .arg(&script_path)
             .arg(&compiled)
             .arg(&units_csv)
             .arg(iterations.to_string())
-            .arg(warmup.to_string())
-            .output();
+            .arg(warmup.to_string());
+        if include_plan {
+            command.arg("--plan");
+        }
+        let output = command.output();
         let _ = fs::remove_dir_all(&workdir);
         let output = output.map_err(|e| format!("failed to run Swift Core ML harness: {e}"))?;
         if !output.status.success() {
@@ -335,7 +422,25 @@ impl CoreMlRunner for LiveCoreMlRunner {
                 String::from_utf8_lossy(&output.stderr).trim()
             ));
         }
-        Ok(String::from_utf8_lossy(&output.stdout).to_string())
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        // Core ML may print diagnostics before or after the harness's single JSON line.
+        let result = stdout
+            .lines()
+            .rev()
+            .find(|line| line.starts_with("{\"results\":"))
+            .ok_or_else(|| {
+                format!(
+                    "Core ML harness returned no result JSON: {}",
+                    stdout.chars().take(400).collect::<String>()
+                )
+            })?;
+        for line in stdout
+            .lines()
+            .filter(|line| !line.is_empty() && *line != result)
+        {
+            eprintln!("Core ML diagnostic: {line}");
+        }
+        Ok(result.to_owned())
     }
 }
 

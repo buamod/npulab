@@ -139,7 +139,7 @@ cargo build --release
 
 - macOS with Xcode/Swift (`xcrun coremlcompiler`) is required for Core ML benchmarking/running.
 - Ollama is optional and used only for LLM chat/benchmarks on the GPU.
-- Linux/Windows support hardware detection and LLM fitting; Core ML paths fail cleanly off macOS.
+- Apple Silicon M4 Max is the reference machine for live Core ML validation. Hardware covered only by parser fixtures is **Needs contributor validation**. NPULab execution on OpenVINO, QNN, and Ryzen AI is **Unsupported**: no runtime adapter is implemented. Linux catalog and CLI tests do not validate accelerator execution.
 
 ## Quickstart — Search → Pull → Run
 
@@ -264,3 +264,16 @@ See [Contributing](CONTRIBUTING.md) for build, test, and fixture guidance.
 ## License
 
 Licensed under either of Apache License, Version 2.0 or MIT license at your option (`MIT OR Apache-2.0`).
+Whisper and Kokoro require their upstream pipelines. Timing a single downloaded Core ML graph does not measure transcription or speech synthesis. TrOCR Small has no matching catalog artifact verified for NPULab. Live Hugging Face search results are **unverified**.
+
+### Apple Silicon verification reports
+
+```bash
+npulab pull fastvit-t8-coreml --json
+npulab pull bge-small-en-v1.5-coreml --json
+npulab verify /path/to/model.mlpackage --machine-id reference-m4-max --report run-1.json
+npulab verify /path/to/model.mlpackage --machine-id reference-m4-max --report run-2.json
+npulab compare run-1.json run-2.json
+```
+
+Use the `entry_path` printed by `pull`. The M4 Max reference examples are FastViT with `CPU_AND_NE` allowed and BGE with `--compute-unit CPU_ONLY`; the checked BGE build emitted an ANE compiler diagnostic when run with `CPU_AND_NE`. Use a different non-sensitive `--machine-id` for each physical Mac and reuse it across runs on that machine. Reports contain raw synthetic prediction timings, the exact local artifact fingerprint, the upstream revision for new NPULab downloads, the build commit when available, and the operation preferences exposed by `MLComputePlan`. Observed placement is recorded as **not observed** because the command does not collect a runtime device trace. On hosts without Apple Silicon, live verification is skipped and produces no report. Hosted CI tests report parsing and CLI behavior without running models or enforcing timing thresholds.

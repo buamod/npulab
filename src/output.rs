@@ -850,7 +850,11 @@ pub fn unified_rows(rows: &[CatalogRow]) -> Vec<Vec<String>> {
                 } else {
                     "·".to_string()
                 },
-                r.name.clone(),
+                if r.source == crate::unified::RowSource::SavedRemote {
+                    format!("{} [unverified]", r.name)
+                } else {
+                    r.name.clone()
+                },
                 r.accel.clone(),
                 r.framework.clone(),
                 r.params_or_size.clone(),

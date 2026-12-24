@@ -494,7 +494,7 @@ pub fn score_discovered(repo: &HfRepo, profile: &SystemProfile) -> DiscoveredMod
         speed_score,
         fit_score,
         context_or_hw_score: hw_match,
-        confidence: "estimated".to_string(),
+        confidence: "unverified".to_string(),
     };
     DiscoveredModel {
         repo_id: repo.id.clone(),

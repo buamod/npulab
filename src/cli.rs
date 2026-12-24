@@ -241,6 +241,30 @@ pub enum Commands {
         use_case: Target,
     },
 
+    /// Record a Core ML compute plan and raw latency samples on Apple Silicon
+    Verify {
+        /// Path to a Core ML model or compiled graph
+        model_path: std::path::PathBuf,
+        /// Stable, non-sensitive label you assign to this physical Mac
+        #[arg(long)]
+        machine_id: String,
+        /// Save this run to a new JSON file
+        #[arg(long)]
+        report: std::path::PathBuf,
+        #[arg(long, default_value = "CPU_AND_NE")]
+        compute_unit: String,
+        #[arg(long, default_value_t = 20)]
+        iterations: u32,
+        #[arg(long, default_value_t = 5)]
+        warmups: u32,
+    },
+
+    /// Compare matching verification reports using their raw latency samples
+    Compare {
+        baseline: std::path::PathBuf,
+        candidate: std::path::PathBuf,
+    },
+
     /// Benchmark an NPU model via Core ML across compute units
     BenchNpu {
         /// NPU model id from the NPU catalog
