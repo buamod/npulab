@@ -106,6 +106,53 @@ fn system_json(dir: &std::path::Path) -> Value {
     ))
 }
 
+#[test]
+fn unified_fit_honors_explicit_use_case_perfect_and_sort() {
+    let dir = tempdir().expect("tempdir");
+    let mut args = [
+        "fit",
+        "--all",
+        "--use-case",
+        "coder",
+        "--sort",
+        "mem",
+        "--json",
+        "--memory",
+        "24",
+    ]
+    .to_vec();
+    let all = json_stdout(&run_env(&args, dir.path()));
+    let rows = all.as_array().expect("rows");
+    assert!(rows.len() > 1);
+    assert!(
+        rows.iter()
+            .all(|r| r["use_case"] == "coder" && r["source"] == "llm_catalog")
+    );
+    assert!(rows.windows(2).all(|pair| {
+        let first_runnable = pair[0]["runnable_on_host"].as_bool().unwrap();
+        let second_runnable = pair[1]["runnable_on_host"].as_bool().unwrap();
+        if first_runnable == second_runnable {
+            pair[0]["mem_pct"].as_f64().unwrap() <= pair[1]["mem_pct"].as_f64().unwrap()
+        } else {
+            first_runnable
+        }
+    }));
+    let expected: Vec<_> = rows
+        .iter()
+        .filter(|r| r["fit_badge"] == "Perfect")
+        .cloned()
+        .collect();
+    assert!(
+        expected.len() < rows.len(),
+        "fixture must include non-perfect fits"
+    );
+    args.push("--perfect");
+    assert_eq!(
+        json_stdout(&run_env(&args, dir.path())),
+        Value::Array(expected)
+    );
+}
+
 /// Core ML exists on macOS; a plain Linux host has no runtime for any NPU-catalog model.
 fn host_runs_npu_models() -> bool {
     cfg!(target_os = "macos")
@@ -316,11 +363,12 @@ fn bench_npu_render_card_shows_ane_speedup() {
         rec(ComputeUnit::CpuAndNe, 0.95),
     ];
     let card = render_bench_npu(&records, "/tmp/npu.json");
-    assert!(card.contains("ANE speedup card"));
+    assert!(card.contains("Core ML compute-policy benchmark"));
+    assert!(card.contains("actual placement was not measured"));
     assert!(card.contains("CPU_ONLY"));
     assert!(card.contains("CPU_AND_NE"));
     assert!(card.contains("8.84x"));
-    assert!(card.contains("ANE vs CPU_AND_GPU"));
+    assert!(card.contains("CPU_AND_NE speedup vs CPU_AND_GPU"));
     assert!(card.contains("Saved to /tmp/npu.json"));
 }
 
@@ -334,6 +382,10 @@ fn guide_and_info_show_real_run_commands_by_model_kind() {
     let llm = run_env(&["guide", "qwen2.5-coder-7b"], dir.path());
     let ltext = String::from_utf8_lossy(&llm.stdout);
     assert!(ltext.contains("npulab run qwen2.5-coder-7b --prompt"));
+
+    let info = json_stdout(&run_env(&["info", "qwen3-30b-a3b", "--json"], dir.path()));
+    assert_eq!(info["model"]["id"], "qwen3-30b-a3b");
+    assert_eq!(info["model"]["ollama_tag"], "qwen3:30b-a3b");
 
     let pipe = run_env(&["guide", "whisper-small-coreml"], dir.path());
     let ptext = String::from_utf8_lossy(&pipe.stdout);
@@ -393,14 +445,14 @@ fn stack_cli_json_and_human_for_profiles() {
         String::from_utf8_lossy(&human.stderr)
     );
     let text = String::from_utf8_lossy(&human.stdout);
-    assert!(text.contains("NPU + GPU simultaneous stack — VOICE AGENT profile"));
-    assert!(text.contains("NPU slots (offloaded to the Neural Engine)"));
-    assert!(text.contains("GPU slot (primary LLM"));
+    assert!(text.contains("Workload stack estimate — VOICE AGENT profile"));
+    assert!(text.contains("Accelerator task candidates"));
+    assert!(text.contains("Primary LLM (CPU/GPU candidate)"));
     if host_runs_npu_models() {
         assert!(text.contains("Kokoro"));
     }
-    assert!(text.contains("Memory budget:"));
-    assert!(text.contains("NOT the Neural Engine"));
+    assert!(text.contains("Estimated memory:"));
+    assert!(!text.contains("no swap expected"));
     assert!(text.contains("npulab stack --profile voice-agent"));
 
     let bad = run_env(&["stack", "--profile", "bogus"], dir.path());

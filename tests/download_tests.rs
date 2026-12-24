@@ -7,20 +7,22 @@ use std::thread;
 
 use npulab::download::{
     DownloadClient, InstalledIndex, download_hf_repo, encode_path, find_auto_model_path,
-    ollama_pull, parse_hf_repo_files_json, select_bundle_files,
+    ollama_pull, parse_hf_repo_files_json, select_artifact_files, select_bundle_files,
 };
 use npulab::unified::{CatalogRow, RowSource};
 use tempfile::tempdir;
 
 const FASTVIT_REPO_JSON: &str = r#"{
   "id": "apple/coreml-FastViT-T8",
+  "sha": "0123456789abcdef0123456789abcdef01234567",
   "siblings": [
     {"rfilename": ".gitattributes"},
     {"rfilename": "README.md"},
     {"rfilename": "LICENSE"},
-    {"rfilename": "FastViTT8F16.mlpackage/Manifest.json"},
-    {"rfilename": "FastViTT8F16.mlpackage/Data/com.apple.CoreML/model.mlmodel"},
-    {"rfilename": "FastViTT8F16.mlpackage/Data/com.apple.CoreML/weights/weight.bin"}
+    {"rfilename": "FastViTT8F16.mlpackage/Manifest.json", "size": 3},
+    {"rfilename": "FastViTT8F16.mlpackage/Data/com.apple.CoreML/model.mlmodel", "size": 3},
+    {"rfilename": "FastViTT8F16.mlpackage/Data/com.apple.CoreML/weights/weight.bin", "size": 3,
+     "lfs": {"sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"}}
   ]
 }"#;
 
@@ -66,8 +68,8 @@ impl DownloadClient for MockDownloadClient {
         if let Some(parent) = dest.parent() {
             fs::create_dir_all(parent).map_err(|e| e.to_string())?;
         }
-        let payload = format!("content-of-{url}");
-        fs::write(dest, payload.as_bytes()).map_err(|e| e.to_string())?;
+        let payload = b"abc";
+        fs::write(dest, payload).map_err(|e| e.to_string())?;
         self.downloads
             .borrow_mut()
             .push((url.to_string(), dest.to_path_buf()));
@@ -102,16 +104,14 @@ fn selects_mlpackage_bundle_and_skips_docs() {
 }
 
 #[test]
-fn selects_first_mlmodelc_bundle_folder() {
+fn requires_explicit_selection_between_nested_mlmodelc_artifacts() {
     let files = parse_hf_repo_files_json(WHISPERKIT_REPO_JSON).unwrap();
-    let selected = select_bundle_files(&files).expect("bundle");
-    assert_eq!(selected.len(), 2);
-    assert!(
-        selected
-            .iter()
-            .all(|f| f.starts_with("distil-whisper_distil-large-v3/"))
+    let path = "openai_whisper-large-v3/AudioEncoder.mlmodelc";
+    assert!(select_bundle_files(&files).unwrap_err().contains(path));
+    assert_eq!(
+        select_artifact_files(&files, Some(path)).unwrap(),
+        [format!("{path}/model.mil")]
     );
-    assert!(selected.iter().all(|f| f.contains(".mlmodelc/")));
 }
 
 #[test]
@@ -147,7 +147,7 @@ fn downloads_bundle_into_cache_and_marks_installed() {
     let downloads = client.downloads.borrow();
     assert_eq!(downloads.len(), 3);
     assert!(downloads.iter().all(|(url, _)| {
-        url.starts_with("https://huggingface.co/apple/coreml-FastViT-T8/resolve/main/")
+        url.starts_with("https://huggingface.co/apple/coreml-FastViT-T8/resolve/0123456789abcdef0123456789abcdef01234567/")
     }));
 
     let idx = InstalledIndex::scan(&models_dir);
@@ -193,6 +193,36 @@ fn downloads_bundle_into_cache_and_marks_installed() {
     }];
     idx.mark_rows(&mut rows);
     assert!(rows[0].installed);
+}
+
+#[test]
+fn interrupted_download_is_not_visible_in_the_cache() {
+    let dir = tempdir().expect("tempdir");
+    let mut client = MockDownloadClient::new(FASTVIT_REPO_JSON);
+    client.fail_url_contains = Some("weight.bin".into());
+    let repo = "apple/coreml-FastViT-T8";
+    assert!(download_hf_repo(repo, dir.path(), &client).is_err());
+    assert!(!InstalledIndex::scan(dir.path()).is_installed(repo));
+    assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 0);
+
+    client.fail_url_contains = None;
+    assert!(download_hf_repo(repo, dir.path(), &client).is_ok());
+    assert!(download_hf_repo(repo, dir.path(), &client).is_err());
+    assert!(InstalledIndex::scan(dir.path()).is_installed(repo));
+}
+
+#[test]
+fn refuses_a_same_size_file_with_the_wrong_lfs_checksum() {
+    let dir = tempdir().expect("tempdir");
+    let manifest = FASTVIT_REPO_JSON.replace("ba7816bf", "deadbeef");
+    let client = MockDownloadClient::new(&manifest);
+    let repo = "apple/coreml-FastViT-T8";
+    assert!(
+        download_hf_repo(repo, dir.path(), &client)
+            .unwrap_err()
+            .contains("SHA-256 mismatch")
+    );
+    assert!(!InstalledIndex::scan(dir.path()).is_installed(repo));
 }
 
 #[test]

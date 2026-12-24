@@ -124,6 +124,14 @@ impl SystemProfile {
 pub fn lookup_bandwidth(name: &str, gpu_cores: Option<u32>) -> Option<f64> {
     let n = name.to_lowercase();
     // Apple Silicon configurations with multiple tiers.
+    if let Some(chip) = n.strip_prefix("apple ") {
+        return apple_bandwidth(chip, gpu_cores);
+    }
+    discrete_gpu_bandwidth(&n)
+}
+
+fn apple_bandwidth(chip: &str, gpu_cores: Option<u32>) -> Option<f64> {
+    let n = chip;
     if n.contains("m4 max") {
         return Some(if gpu_cores.unwrap_or(32) >= 40 {
             546.0
@@ -134,7 +142,7 @@ pub fn lookup_bandwidth(name: &str, gpu_cores: Option<u32>) -> Option<f64> {
     if n.contains("m4 pro") {
         return Some(273.0);
     }
-    if n.contains("m4") {
+    if n == "m4" {
         return Some(120.0);
     }
     if n.contains("m3 ultra") {
@@ -150,7 +158,7 @@ pub fn lookup_bandwidth(name: &str, gpu_cores: Option<u32>) -> Option<f64> {
     if n.contains("m3 pro") {
         return Some(150.0);
     }
-    if n.contains("m3") {
+    if n == "m3" {
         return Some(100.0);
     }
     if n.contains("m2 ultra") {
@@ -162,7 +170,7 @@ pub fn lookup_bandwidth(name: &str, gpu_cores: Option<u32>) -> Option<f64> {
     if n.contains("m2 pro") {
         return Some(200.0);
     }
-    if n.contains("m2") {
+    if n == "m2" {
         return Some(100.0);
     }
     if n.contains("m1 ultra") {
@@ -174,9 +182,13 @@ pub fn lookup_bandwidth(name: &str, gpu_cores: Option<u32>) -> Option<f64> {
     if n.contains("m1 pro") {
         return Some(200.0);
     }
-    if n.contains("m1") {
+    if n == "m1" {
         return Some(68.0);
     }
+    None
+}
+
+fn discrete_gpu_bandwidth(n: &str) -> Option<f64> {
     // NVIDIA
     let entries: &[(&str, f64)] = &[
         ("rtx 5090", 1792.0),

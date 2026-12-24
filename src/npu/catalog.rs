@@ -391,11 +391,19 @@ impl NpuCatalog {
 
     pub fn find(&self, query: &str) -> Option<&NpuModel> {
         let q = query.trim().to_lowercase();
-        self.models.iter().find(|m| {
-            m.id.to_lowercase().contains(&q)
-                || m.name.to_lowercase().contains(&q)
-                || m.family.to_lowercase().contains(&q)
-        })
+        if q.is_empty() {
+            return None;
+        }
+        self.models
+            .iter()
+            .find(|m| m.id.to_lowercase() == q)
+            .or_else(|| {
+                self.models.iter().find(|m| {
+                    m.id.to_lowercase().contains(&q)
+                        || m.name.to_lowercase().contains(&q)
+                        || m.family.to_lowercase().contains(&q)
+                })
+            })
     }
 
     pub fn eligible_for(&self, uc: NpuUseCase) -> Vec<&NpuModel> {

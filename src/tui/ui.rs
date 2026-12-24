@@ -981,7 +981,7 @@ fn draw_unified_guide_modal(frame: &mut Frame, area: Rect, state: &TuiState) {
             "  NPU (direct image model): npulab run <model-id> --input ./your-image.jpg  (real inference on CPU_AND_NE)",
         ),
         Line::from(
-            "  NPU benchmark: npulab bench-npu <model-id> --auto-path  (CPU_ONLY vs CPU_AND_GPU vs CPU_AND_NE + ANE speedup)",
+            "  Core ML benchmark: npulab bench-npu <model-id> --auto-path (compare compute policies)",
         ),
         Line::from(
             "  Pipeline models (WhisperKit/SD/ANEMLL): use their official runtime; bench-npu measures latency",
@@ -1080,7 +1080,7 @@ fn draw_unified_stack_modal(frame: &mut Frame, area: Rect, state: &TuiState) {
         Some(plan) => {
             lines.push(Line::from(Span::styled(
                 format!(
-                    "NPU + GPU simultaneous stack — {} profile",
+                    "Workload stack estimate — {} profile",
                     plan.profile_label.to_uppercase()
                 ),
                 palette.header_style(),
@@ -1095,7 +1095,7 @@ fn draw_unified_stack_modal(frame: &mut Frame, area: Rect, state: &TuiState) {
             )));
             lines.push(Line::from(""));
             lines.push(Line::from(Span::styled(
-                "NPU slots (offloaded to the Neural Engine):",
+                "Accelerator task candidates:",
                 palette.header_style(),
             )));
             for s in plan
@@ -1108,13 +1108,13 @@ fn draw_unified_stack_modal(frame: &mut Frame, area: Rect, state: &TuiState) {
                     s.role, s.model_name, s.model_id, s.processor, s.memory_mb, s.fit_badge
                 )));
                 lines.push(Line::from(Span::styled(
-                    format!("      $ {}", s.command),
+                    format!("      $ {} · {}", s.command, s.note),
                     palette.muted_style(),
                 )));
             }
             lines.push(Line::from(""));
             lines.push(Line::from(Span::styled(
-                "GPU slot (primary LLM — runs on the GPU, NOT the Neural Engine):",
+                "Primary LLM (CPU/GPU candidate):",
                 palette.header_style(),
             )));
             for s in plan
@@ -1138,13 +1138,13 @@ fn draw_unified_stack_modal(frame: &mut Frame, area: Rect, state: &TuiState) {
             }
             lines.push(Line::from(""));
             lines.push(Line::from(format!(
-                "Memory budget: NPU {:.2} GB + GPU {:.2} GB = {:.2} GB / {:.1} GB safe pool — {}",
+                "Estimated memory: tasks {:.2} GB + LLM {:.2} GB = {:.2} GB / {:.1} GB budget — {}",
                 plan.total_npu_mb / 1024.0,
                 plan.total_gpu_gb,
                 plan.total_combined_gb,
                 plan.gpu_pool_gb,
                 if plan.memory_ok {
-                    "✓ no swap expected"
+                    "within estimated budget"
                 } else {
                     "✗ over budget"
                 }
@@ -1153,9 +1153,6 @@ fn draw_unified_stack_modal(frame: &mut Frame, area: Rect, state: &TuiState) {
                 plan.note.clone(),
                 palette.muted_style(),
             )));
-            lines.push(Line::from(
-                "Scope (honest): NPU tasks run on Core ML; the primary LLM runs on the GPU — NOT the Neural Engine. Both run simultaneously.",
-            ));
             lines.push(Line::from(Span::styled(
                 format!(
                     "CLI: npulab stack --profile {}   ·   Esc/c to close",

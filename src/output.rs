@@ -131,7 +131,7 @@ pub fn render_npu_run(out: &NpuRunOutput) -> String {
 pub fn render_stack(plan: &StackPlan) -> String {
     let mut out = String::new();
     out.push_str(&format!(
-        "NPU + GPU simultaneous stack — {} profile\n",
+        "Workload stack estimate — {} profile\n",
         plan.profile_label.to_uppercase()
     ));
     out.push_str(&format!("{}\n", plan.description));
@@ -150,7 +150,7 @@ pub fn render_stack(plan: &StackPlan) -> String {
         .filter(|s| s.processor_kind == SlotProcessor::Gpu)
         .collect();
 
-    out.push_str("NPU slots (offloaded to the Neural Engine):\n");
+    out.push_str("Accelerator task candidates:\n");
     if npu_slots.is_empty() {
         out.push_str("  (none available for this profile)\n");
     }
@@ -164,9 +164,10 @@ pub fn render_stack(plan: &StackPlan) -> String {
             s.processor, s.framework, s.memory_mb, s.fit_badge
         ));
         out.push_str(&format!("      $ {}\n", s.command));
+        out.push_str(&format!("      {}\n", s.note));
     }
     out.push('\n');
-    out.push_str("GPU slot (primary LLM — runs on the GPU, NOT the Neural Engine):\n");
+    out.push_str("Primary LLM (CPU/GPU candidate):\n");
     if gpu_slots.is_empty() {
         out.push_str("  (no runnable LLM found)\n");
     }
@@ -186,21 +187,18 @@ pub fn render_stack(plan: &StackPlan) -> String {
     }
     out.push('\n');
     out.push_str(&format!(
-        "Memory budget: NPU {:.2} GB + GPU {:.2} GB = {:.2} GB / {:.1} GB safe pool — {}\n",
+        "Estimated memory: tasks {:.2} GB + LLM {:.2} GB = {:.2} GB / {:.1} GB budget — {}\n",
         plan.total_npu_mb / 1024.0,
         plan.total_gpu_gb,
         plan.total_combined_gb,
         plan.gpu_pool_gb,
         if plan.memory_ok {
-            "✓ no swap expected"
+            "within estimated budget"
         } else {
             "✗ over budget"
         }
     ));
     out.push_str(&format!("Note: {}\n", plan.note));
-    out.push_str(
-        "Scope (honest): NPU tasks run via Core ML on the Neural Engine; the primary LLM runs on the GPU via Ollama/llama.cpp — NOT the Neural Engine. Running both together uses CPU + GPU + NPU at the same time.\n",
-    );
     out.push_str(&format!(
         "Re-run: npulab stack --profile {}   ·   TUI: press c\n",
         plan.profile.id()
@@ -774,10 +772,11 @@ pub fn render_npu_info(info: &NpuInfoOutput) -> String {
     out
 }
 
-/// Render `npulab bench-npu` human output as a screenshot-ready ANE speedup card.
+/// Render measured latencies and ratios by Core ML compute policy.
 pub fn render_bench_npu(records: &[NpuBenchRecord], store_path: &str) -> String {
     let mut out = String::new();
-    out.push_str("NPU / Core ML benchmark — ANE speedup card\n");
+    out.push_str("Core ML compute-policy benchmark\n");
+    out.push_str("Policies allow devices; actual placement was not measured.\n");
     out.push_str("------------------------------------------------------------\n");
     let slowest = records
         .iter()
@@ -786,7 +785,7 @@ pub fn render_bench_npu(records: &[NpuBenchRecord], store_path: &str) -> String 
         .max(0.0001);
     out.push_str(&format!(
         "  {:<12} {:>11} {:>14}  {}\n",
-        "Compute unit", "Latency", "Throughput", "Relative speed"
+        "Compute policy", "Latency", "Throughput", "Relative latency"
     ));
     for r in records {
         let cells = ((r.median_latency_ms / slowest) * 10.0)
@@ -823,14 +822,14 @@ pub fn render_bench_npu(records: &[NpuBenchRecord], store_path: &str) -> String 
     {
         out.push_str("------------------------------------------------------------\n");
         out.push_str(&format!(
-            "ANE speedup vs CPU_ONLY: {:.2}x\n",
+            "CPU_AND_NE speedup vs CPU_ONLY: {:.2}x\n",
             c.median_latency_ms / n.median_latency_ms
         ));
         if let Some(g) = gpu
             && g.median_latency_ms > 0.0
         {
             out.push_str(&format!(
-                "ANE vs CPU_AND_GPU:      {:.2}x\n",
+                "CPU_AND_NE speedup vs CPU_AND_GPU: {:.2}x\n",
                 g.median_latency_ms / n.median_latency_ms
             ));
         }

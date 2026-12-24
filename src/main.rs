@@ -12,7 +12,7 @@ use npulab::bench::{
 use npulab::catalog::{Capability, Catalog};
 use npulab::cli::{Cli, Commands, MinFit, SortBy, Target};
 use npulab::download::{
-    InstalledIndex, LiveHttpDownloadClient, default_models_dir, download_hf_repo, ollama_pull,
+    InstalledIndex, LiveHttpDownloadClient, default_models_dir, download_hf_artifact, ollama_pull,
 };
 use npulab::fit::FitLevel;
 use npulab::hardware::{Overrides, SystemProfile};
@@ -66,6 +66,23 @@ fn detect_profile(cli: &Cli) -> SystemProfile {
         bandwidth_gbps: cli.bandwidth,
     });
     profile
+}
+
+fn find_npu_model<'a>(
+    npu: &'a NpuCatalog,
+    llm: &Catalog,
+    query: &str,
+) -> Option<&'a npulab::npu::NpuModel> {
+    let query = query.trim();
+    if let Some(model) = npu.get(&query.to_lowercase()) {
+        return Some(model);
+    }
+    if llm.find(query).is_some_and(|model| {
+        model.id.eq_ignore_ascii_case(query) || model.ollama_tag.eq_ignore_ascii_case(query)
+    }) {
+        return None;
+    }
+    npu.find(query)
 }
 
 fn print_json<T: serde::Serialize>(value: &T) -> Result<(), String> {
@@ -164,7 +181,7 @@ fn build_guide(
     let mut model_commands = Vec::new();
     let mut model_note = None;
     if let Some(q) = model {
-        if let Some(m) = npu_catalog.find(q) {
+        if let Some(m) = find_npu_model(npu_catalog, catalog, q) {
             model_commands.push(format!("npulab pull {}", m.id));
             match run_kind(m) {
                 RunKind::Direct => {
@@ -431,12 +448,14 @@ fn run(cli: &Cli) -> Result<(), String> {
                     }
                 }
                 let remote_rows: Vec<CatalogRow> = discovered.into_iter().map(|d| d.row).collect();
-                let filtered_remote: Vec<CatalogRow> =
+                let mut filtered_remote: Vec<CatalogRow> =
                     filter_rows(&remote_rows, fit_filter, accel, ProviderFilter::All, "")
                         .into_iter()
                         .cloned()
                         .collect();
-                matching.extend(filtered_remote);
+                // An explicit remote search shows live matches before filling with local ones.
+                filtered_remote.append(&mut matching);
+                matching = filtered_remote;
             }
             matching.truncate(*limit);
             if cli.json {
@@ -463,17 +482,21 @@ fn run(cli: &Cli) -> Result<(), String> {
             Ok(())
         }
 
-        Commands::Pull { model } => {
+        Commands::Pull { model, artifact } => {
             let npu_catalog = NpuCatalog::embedded()?;
-            if let Some(m) = npu_catalog.find(model) {
+            if let Some(m) = find_npu_model(&npu_catalog, &catalog, model) {
                 if m.hf_repo.is_empty() {
                     return Err(format!(
                         "NPU model {} has no hf_repo metadata; pass an explicit org/repo instead",
                         m.id
                     ));
                 }
-                let pulled =
-                    download_hf_repo(&m.hf_repo, &default_models_dir(), &LiveHttpDownloadClient)?;
+                let pulled = download_hf_artifact(
+                    &m.hf_repo,
+                    artifact.as_deref(),
+                    &default_models_dir(),
+                    &LiveHttpDownloadClient,
+                )?;
                 if cli.json {
                     print_json(&pulled)?;
                 } else {
@@ -488,6 +511,11 @@ fn run(cli: &Cli) -> Result<(), String> {
                 return Ok(());
             }
             if let Some(m) = catalog.find(model) {
+                if artifact.is_some() {
+                    return Err(
+                        "--artifact is only supported for Hugging Face Core ML downloads".into(),
+                    );
+                }
                 ollama_pull(&m.ollama_tag, &cli.ollama_url)?;
                 if cli.json {
                     print_json(&serde_json::json!({
@@ -505,8 +533,12 @@ fn run(cli: &Cli) -> Result<(), String> {
                 return Ok(());
             }
             if model.contains('/') {
-                let pulled =
-                    download_hf_repo(model, &default_models_dir(), &LiveHttpDownloadClient)?;
+                let pulled = download_hf_artifact(
+                    model,
+                    artifact.as_deref(),
+                    &default_models_dir(),
+                    &LiveHttpDownloadClient,
+                )?;
                 if cli.json {
                     print_json(&pulled)?;
                 } else {
@@ -584,7 +616,7 @@ fn run(cli: &Cli) -> Result<(), String> {
             let npu_catalog = NpuCatalog::embedded()?;
             let profile = detect_profile(cli);
 
-            if let Some(found) = npu_catalog.find(model) {
+            if let Some(found) = find_npu_model(&npu_catalog, &catalog, model) {
                 let kind = run_kind(found);
                 match kind {
                     RunKind::ThirdParty => {
@@ -957,12 +989,36 @@ fn run(cli: &Cli) -> Result<(), String> {
                 fit.as_deref().map(FitFilter::parse).transpose()?
             };
             if let Some(ff) = unified_filter {
-                let all_rows = local_catalog_rows(&profile, cli)?;
-                let accel = if *npu || matches!(use_case, Target::Npu(_)) {
+                let mut all_rows = local_catalog_rows(&profile, cli)?;
+                let accel = if *npu
+                    || *ane_only
+                    || task.is_some()
+                    || matches!(use_case, Some(Target::Npu(_) | Target::NpuOverall))
+                {
                     AccelFilter::Npu
+                } else if matches!(use_case, Some(Target::Llm(_))) {
+                    AccelFilter::LlmGpu
                 } else {
                     AccelFilter::All
                 };
+                if let (AccelFilter::LlmGpu, Some(Target::Llm(uc))) = (accel, use_case) {
+                    let store = BenchStore::load_default().unwrap_or_default();
+                    for row in all_rows
+                        .iter_mut()
+                        .filter(|r| r.source == npulab::unified::RowSource::LlmCatalog)
+                    {
+                        if let Some(model) = catalog.get(&row.id) {
+                            let ranked =
+                                score_one(model, &profile, &profiles, *uc, &store, cli.max_context);
+                            *row = npulab::unified::row_from_llm(
+                                model,
+                                &ranked,
+                                uc.id(),
+                                row.installed,
+                            );
+                        }
+                    }
+                }
                 let mut rows: Vec<CatalogRow> =
                     filter_rows(&all_rows, ff, accel, ProviderFilter::All, "")
                         .into_iter()
@@ -971,6 +1027,31 @@ fn run(cli: &Cli) -> Result<(), String> {
                 if *ane_only {
                     rows.retain(|r| r.native_on_host_npu);
                 }
+                if *perfect {
+                    rows.retain(|r| r.fit_badge == "Perfect");
+                }
+                if let Some(task) = task {
+                    rows.retain(|r| r.ctx_or_input.eq_ignore_ascii_case(task.trim()));
+                }
+                match use_case {
+                    Some(Target::Npu(uc)) => rows.retain(|r| r.use_case == uc.id()),
+                    Some(Target::Llm(uc)) if accel == AccelFilter::LlmGpu => {
+                        rows.retain(|r| r.use_case == uc.id())
+                    }
+                    _ => {}
+                }
+                rows.sort_by(|a, b| {
+                    b.runnable_on_host
+                        .cmp(&a.runnable_on_host)
+                        .then_with(|| match sort {
+                            SortBy::Score => Ordering::Equal,
+                            // Scores normalize unlike units (tokens/s and inferences/s).
+                            SortBy::Tps => b.speed_score.total_cmp(&a.speed_score),
+                            SortBy::Mem => a.mem_pct.total_cmp(&b.mem_pct),
+                        })
+                        .then_with(|| b.score.total_cmp(&a.score))
+                        .then_with(|| a.id.cmp(&b.id))
+                });
                 rows.truncate(*limit);
                 if cli.json {
                     print_json(&rows)?;
@@ -996,12 +1077,12 @@ fn run(cli: &Cli) -> Result<(), String> {
             let npu_mode = *npu
                 || *ane_only
                 || task.is_some()
-                || matches!(use_case, Target::Npu(_) | Target::NpuOverall);
+                || matches!(use_case, Some(Target::Npu(_) | Target::NpuOverall));
             if npu_mode {
                 let npu_catalog = NpuCatalog::embedded()?;
                 let store = NpuBenchStore::load_default().unwrap_or_default();
                 let target = match use_case {
-                    Target::Npu(uc) => Target::Npu(*uc),
+                    Some(Target::Npu(uc)) => Target::Npu(*uc),
                     _ => Target::NpuOverall,
                 };
                 let mut rows = score_npu_fit_rows(
@@ -1054,11 +1135,13 @@ fn run(cli: &Cli) -> Result<(), String> {
                 return Ok(());
             }
 
-            let Target::Llm(uc) = use_case else {
-                return Err("invalid LLM use case".to_string());
+            let uc = match use_case {
+                Some(Target::Llm(uc)) => *uc,
+                None => UseCase::General,
+                _ => return Err("invalid LLM use case".to_string()),
             };
             let store = BenchStore::load_default().unwrap_or_default();
-            let mut rows = rank_models(&catalog, &profile, &profiles, *uc, &store, cli.max_context);
+            let mut rows = rank_models(&catalog, &profile, &profiles, uc, &store, cli.max_context);
             if *perfect {
                 rows.retain(|r| r.fit.verdict == FitLevel::Perfect);
             }
@@ -1111,7 +1194,7 @@ fn run(cli: &Cli) -> Result<(), String> {
         Commands::Info { model, use_case } => {
             let profile = detect_profile(cli);
             let npu_catalog = NpuCatalog::embedded()?;
-            if let Some(found) = npu_catalog.find(model) {
+            if let Some(found) = find_npu_model(&npu_catalog, &catalog, model) {
                 let store = NpuBenchStore::load_default().unwrap_or_default();
                 let uc = match use_case {
                     Target::Npu(uc) => *uc,

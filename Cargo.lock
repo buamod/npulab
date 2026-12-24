@@ -580,6 +580,7 @@ version = "0.1.2"
 dependencies = [
  "clap",
  "ratatui",
+ "ring",
  "serde",
  "serde_json",
  "sysinfo",

@@ -47,17 +47,15 @@ impl StackProfile {
 
     pub fn description(self) -> &'static str {
         match self {
-            StackProfile::Cyber => {
-                "Local SOC triage: LLM on the GPU + speech/OCR/embeddings offloaded to the Neural Engine."
-            }
+            StackProfile::Cyber => "Local SOC triage: language model, speech, OCR and embeddings.",
             StackProfile::Coder => {
-                "Local coding assistant: coder LLM on the GPU + codebase embeddings and voice notes on the Neural Engine."
+                "Local coding assistant: coder model, codebase embeddings and voice notes."
             }
             StackProfile::VoiceAgent => {
-                "Always-listening voice loop: speech-to-text, TTS and memory embeddings on the Neural Engine + chat LLM on the GPU."
+                "Local voice assistant: speech-to-text, TTS, memory embeddings and chat."
             }
             StackProfile::Creator => {
-                "Local media lab: upscaling, depth/vision and transcription on the Neural Engine + general LLM on the GPU."
+                "Local media lab: upscaling, depth/vision, transcription and a general language model."
             }
         }
     }
@@ -273,9 +271,15 @@ fn build_npu_slot(
         ExecutionPath::WrongRuntime | ExecutionPath::Unsupported => return None,
     };
     let kind = ranked.run_kind;
-    let command = npu_command(&ranked.model_id, kind);
+    let has_source = !ranked.hf_repo.is_empty();
+    let command = if has_source {
+        npu_command(&ranked.model_id, kind)
+    } else {
+        format!("npulab info {}", ranked.model_id)
+    };
     let note = match kind {
-        RunKind::Direct => "Core ML image inference on the NPU (CPU_AND_NE)".to_string(),
+        _ if !has_source => "No catalog download source is configured for this candidate.".to_string(),
+        RunKind::Direct => "Core ML image inference with CPU_AND_NE allowed; placement is unverified.".to_string(),
         RunKind::Pipeline => {
             "Core ML pipeline/tokenizer model — benchmark latency with bench-npu; use its official runtime for inference".to_string()
         }

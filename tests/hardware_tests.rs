@@ -101,3 +101,11 @@ fn live_detection_returns_a_sane_profile() {
     assert!(p.memory_bandwidth_gbps > 0.0);
     assert!(!p.fingerprint().is_empty());
 }
+#[test]
+fn apple_bandwidth_does_not_match_discrete_gpu_model_numbers() {
+    use npulab::hardware::lookup_bandwidth;
+
+    assert_eq!(lookup_bandwidth("NVIDIA Tesla M40", None), None);
+    assert_eq!(lookup_bandwidth("Apple M4", None), Some(120.0));
+    assert_eq!(lookup_bandwidth("Apple M4 Max", Some(40)), Some(546.0));
+}

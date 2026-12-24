@@ -162,6 +162,9 @@ pub enum Commands {
     Pull {
         /// Model id, Ollama tag, or org/repo Hugging Face repo
         model: String,
+        /// Exact repository-relative path to a Core ML artifact
+        #[arg(long)]
+        artifact: Option<String>,
     },
 
     /// Walkthrough: how to search, download and run/benchmark models on this machine
@@ -170,7 +173,7 @@ pub enum Commands {
         model: Option<String>,
     },
 
-    /// Plan a simultaneous CPU + GPU + NPU stack for a workload profile
+    /// Suggest a workload stack and estimate its memory needs
     Stack {
         /// Profile: cyber, coder, voice-agent, creator
         #[arg(long, default_value = "cyber")]
@@ -211,8 +214,8 @@ pub enum Commands {
         #[arg(long)]
         csv: bool,
         /// Target use case (LLM or NPU)
-        #[arg(long, default_value = "general")]
-        use_case: Target,
+        #[arg(long)]
+        use_case: Option<Target>,
         /// Use the NPU model catalog instead of the LLM catalog
         #[arg(long)]
         npu: bool,
@@ -230,7 +233,7 @@ pub enum Commands {
         all: bool,
     },
 
-    /// Show one model's fit and score breakdown (NPU catalog searched first)
+    /// Show one model's fit and score breakdown (exact IDs take priority)
     Info {
         /// Model id, name, or Ollama tag
         model: String,

@@ -58,6 +58,12 @@ fn cyber_profile_plans_gpu_llm_plus_npu_offload_within_budget() {
     assert!(ids.contains(&"bge-small-en-v1.5-coreml"));
     assert!(ids.contains(&"trocr-small-coreml"));
     assert!(npu_slots.iter().all(|s| !s.command.is_empty()));
+    assert!(
+        npu_slots
+            .iter()
+            .all(|s| s.command.starts_with("npulab info ")
+                && s.note.contains("No catalog download source"))
+    );
 
     assert!(plan.total_npu_mb > 0.0);
     assert!(plan.total_gpu_gb > 0.0);

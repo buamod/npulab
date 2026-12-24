@@ -62,7 +62,7 @@ A neural processing unit (NPU) is a specialized integrated circuit designed to a
   `NPU` · `GPU fallback` · `CPU only` · `Other runtime` · `Too Tight`.
 - It keeps NPU-native tasks and GPU LLM chat in **one dense browser** with
   `Fit [f]: All Possible ⇄ Fits Laptop ⇄ My NPU Native ⇄ Perfect Only`.
-- **`npulab stack`** plans a simultaneous **CPU + GPU + NPU** stack: small speech/vision/embedding models pinned on the Neural Engine while the primary LLM runs on the GPU inside one safe unified-memory budget.
+- **`npulab stack`** suggests accelerator tasks and a language model, then estimates their combined memory needs.
 - Real Core ML compute-unit benchmarking (`CPU_ONLY` vs `CPU_AND_GPU` vs `CPU_AND_NE`) and real `npulab run` inference — not just catalog estimates.
 
 ## Features
@@ -72,7 +72,7 @@ A neural processing unit (NPU) is a specialized integrated circuit designed to a
 - **Two explainable scoring engines**: NPU 4D score (`quality · speed · fit · hardware_match` with strict `ExecutionPath` honesty) and LLM 4D score (`quality · speed · fit · context`) with quant ladder and measured-over-estimated confidence.
 - **Use cases**: NPU Vision / Speech / Image / Classify-Embed + LLM Chat / Coder / Cyber / Reasoning / General / Multimodal / Embedding.
 - **Search → Pull → Run**: pure-Rust Hugging Face `.mlpackage`/`.mlmodelc` bundle downloader, Ollama pull for LLMs, real Core ML image inference, interactive Ollama chat.
-- **Real ANE benchmark card**: median latency per compute unit, throughput, and `ANE speedup vs CPU_ONLY`.
+- **Core ML benchmark card**: median latency, throughput and speed ratios across compute policies. It does not verify where each operation ran.
 - **Interactive TUI**: full-width dense table, 10 themes, boxed filter strip, Action Card, HF search modal, Guide modal, Stack planner modal, help overlay.
 - **Pure Rust binary** — zero Python/Node runtime dependencies; fixture-based parsers tested on Linux CI.
 
@@ -159,7 +159,7 @@ npulab pull llama3.2-3b                    # streams `ollama pull llama3.2:3b`
 
 # 3. Run / benchmark
 npulab run fastvit-t8-coreml --input ./photo.jpg     # real NPU inference on CPU_AND_NE
-npulab bench-npu fastvit-t8-coreml --auto-path       # CPU_ONLY vs CPU_AND_GPU vs CPU_AND_NE + ANE speedup
+npulab bench-npu fastvit-t8-coreml --auto-path       # compare CPU_ONLY, CPU_AND_GPU and CPU_AND_NE
 npulab run llama3.2-3b --prompt "What is an NPU?"    # LLM answer via Ollama (GPU, not ANE)
 npulab run llama3.2-3b                                # interactive chat REPL
 
@@ -169,16 +169,16 @@ npulab best npu-speech
 npulab best cyber
 npulab info fastvit-t8-coreml
 
-# Plan a simultaneous CPU + GPU + NPU stack
+# Estimate memory for a workload stack
 npulab stack --profile cyber         # or coder / voice-agent / creator
 
 # Interactive TUI (default: All Possible models)
 npulab
 ```
 
-## Simultaneous CPU + GPU + NPU stack (`npulab stack`)
+## Workload stack estimate (`npulab stack`)
 
-Instead of leaving the Neural Engine idle while an LLM hogs the GPU, `npulab stack` assigns each workload to the right processor **at the same time** inside one unified-memory budget:
+`npulab stack` suggests workloads and estimates their combined memory budget. It does not run the workloads or verify device placement or swapping.
 
 - **NPU (Apple ANE / vendor NPU):** small static-graph tasks — speech-to-text (`whisper-small-coreml`), TTS (`kokoro-82m-tts-coreml`), OCR/vision (`yolo11n-coreml`, `trocr-small-coreml`), embeddings (`bge-small-en-v1.5-coreml`), upscaling (`realesrgan-x4-coreml`).
 - **GPU (Metal/CUDA/ROCm):** the primary LLM for the profile (`qwen2.5-coder-7b` for `coder` and `cyber` (there is no dedicated cyber model yet), `qwen3-30b-a3b` for `voice-agent`, etc.).
@@ -186,13 +186,13 @@ Instead of leaving the Neural Engine idle while an LLM hogs the GPU, `npulab sta
 
 ```bash
 npulab stack --profile cyber
-# NPU slots (offloaded to the Neural Engine):
+# Accelerator task candidates:
 #   • [Speech-to-Text] Whisper Small (Core ML ANE) (whisper-small-coreml) · 500 MB · Perfect
 #   • [Embeddings / RAG] BGE Small EN v1.5 (Core ML ANE) (bge-small-en-v1.5-coreml) · 130 MB · Perfect
 #   • [OCR / Log Vision] TrOCR Small (Core ML) (trocr-small-coreml) · 140 MB · Perfect
-# GPU slot (primary LLM — runs on the GPU, NOT the Neural Engine):
+# Primary LLM (CPU/GPU candidate):
 #   • [LLM / Cyber (primary reasoning)] Qwen2.5 Coder 7B (qwen2.5-coder-7b) · 9.7 GB · Perfect
-# Memory budget: NPU 0.75 GB + GPU 9.65 GB = 10.40 GB / 27.0 GB safe pool — estimate only, placement and swapping not verified
+# Estimated memory: tasks and LLM compared with the configured budget
 ```
 
 TUI: press **`c`** for the Stack planner modal.
@@ -222,7 +222,7 @@ TUI: press **`c`** for the Stack planner modal.
 | `w` | Guide modal — how to search, download and run |
 | `Enter` | Action card: score breakdown, `Run:` and `Pull:` commands |
 | `x` | Clear all filters (Fit, Accel, Provider, Use Case, Installed, Search) |
-| `c` | Stack planner modal — simultaneous CPU + GPU + NPU plan |
+| `c` | Stack planner modal — workload and memory estimates |
 | `?` | Keybindings help |
 | `q` / `Esc` | Quit / close overlay |
 

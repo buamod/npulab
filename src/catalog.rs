@@ -138,15 +138,25 @@ impl Catalog {
         self.models.is_empty()
     }
 
-    /// Case-insensitive lookup by id, name, family or ollama tag.
+    /// Case-insensitive lookup, preferring an exact ID over names and partial IDs.
     pub fn find(&self, query: &str) -> Option<&Model> {
         let q = query.trim().to_lowercase();
-        self.models.iter().find(|m| {
-            m.id.to_lowercase() == q
-                || m.name.to_lowercase() == q
-                || m.ollama_tag.to_lowercase() == q
-                || m.id.to_lowercase().contains(&q)
-        })
+        if q.is_empty() {
+            return None;
+        }
+        self.models
+            .iter()
+            .find(|m| m.id.to_lowercase() == q)
+            .or_else(|| {
+                self.models
+                    .iter()
+                    .find(|m| m.name.to_lowercase() == q || m.ollama_tag.to_lowercase() == q)
+            })
+            .or_else(|| {
+                self.models
+                    .iter()
+                    .find(|m| m.id.to_lowercase().contains(&q))
+            })
     }
 
     pub fn get(&self, id: &str) -> Option<&Model> {

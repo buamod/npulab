@@ -583,15 +583,15 @@ fn unified_remote_search_modal_shows_results_and_banner_after_merge() {
 }
 
 #[test]
-fn unified_stack_modal_renders_simultaneous_plan() {
+fn unified_stack_modal_renders_estimate() {
     let mut s = unified_state();
     press(&mut s, KeyCode::Char('c'));
     let screen = render_state(&s, 140, 40);
     assert!(screen.contains("NPU + GPU Stack"));
-    assert!(screen.contains("NPU + GPU simultaneous stack — CYBER profile"));
-    assert!(screen.contains("NPU slots (offloaded to the Neural Engine)"));
-    assert!(screen.contains("GPU slot (primary LLM"));
-    assert!(screen.contains("NOT the Neural Engine"));
-    assert!(screen.contains("Memory budget:"));
+    assert!(screen.contains("Workload stack estimate — CYBER profile"));
+    assert!(screen.contains("Accelerator task candidates"));
+    assert!(screen.contains("Primary LLM (CPU/GPU candidate)"));
+    assert!(screen.contains("Estimated memory:"));
+    assert!(!screen.contains("no swap expected"));
     assert!(screen.contains("npulab stack --profile cyber"));
 }

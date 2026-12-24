@@ -1,6 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs::{self, File};
-use std::io::{BufRead, BufReader};
+use std::io::{BufRead, BufReader, Read};
 use std::path::{Component, Path, PathBuf};
 use std::time::Duration;
 
@@ -80,6 +80,10 @@ pub fn encode_path(path: &str) -> String {
 pub fn parse_hf_repo_files_json(json: &str) -> Result<Vec<String>, String> {
     let value: serde_json::Value =
         serde_json::from_str(json).map_err(|e| format!("invalid HF repo JSON: {e}"))?;
+    hf_repo_files(&value)
+}
+
+fn hf_repo_files(value: &serde_json::Value) -> Result<Vec<String>, String> {
     let siblings = value
         .get("siblings")
         .and_then(|s| s.as_array())
@@ -109,38 +113,40 @@ fn skip_doc_file(path: &str) -> bool {
 
 /// Choose the downloadable bundle/files from a Hugging Face repo's file list.
 ///
-/// Preference: a `.mlpackage` / `.mlmodelc` directory bundle (all files under
-/// that top-level folder), then a standalone `.mlmodel`.
 pub fn select_bundle_files(siblings: &[String]) -> Result<Vec<String>, String> {
-    // Group by top-level directory for repos containing .mlpackage/.mlmodelc bundles.
+    select_artifact_files(siblings, None)
+}
+
+pub fn select_artifact_files(
+    siblings: &[String],
+    artifact: Option<&str>,
+) -> Result<Vec<String>, String> {
     let mut groups: BTreeMap<String, Vec<String>> = BTreeMap::new();
     for path in siblings {
         if skip_doc_file(path) {
             continue;
         }
-        let top = path.split('/').next().unwrap_or(path).to_string();
-        let has_bundle_marker = path.contains(".mlpackage/")
-            || path.contains(".mlmodelc/")
-            || top.ends_with(".mlpackage")
-            || top.ends_with(".mlmodelc");
-        if has_bundle_marker && path.contains('/') {
-            groups.entry(top).or_default().push(path.clone());
+        let bundle = path.match_indices('/').find_map(|(end, _)| {
+            let prefix = &path[..end];
+            (prefix.ends_with(".mlpackage") || prefix.ends_with(".mlmodelc")).then_some(prefix)
+        });
+        if let Some(entry) = bundle.or_else(|| path.ends_with(".mlmodel").then_some(path.as_str()))
+        {
+            groups
+                .entry(entry.to_owned())
+                .or_default()
+                .push(path.clone());
         }
     }
-    if let Some((_, files)) = groups.into_iter().next() {
-        return Ok(files);
+    match (artifact, groups.len()) {
+        (_, 0) => Err("no runnable Core ML artifact found in repo".into()),
+        (Some(path), _) if groups.contains_key(path) => Ok(groups.remove(path).unwrap_or_default()),
+        (None, 1) => Ok(groups.into_values().flatten().collect()),
+        _ => Err(format!(
+            "select a Core ML artifact with --artifact: {}",
+            groups.keys().cloned().collect::<Vec<_>>().join(", ")
+        )),
     }
-
-    // Standalone Core ML model files.
-    let chosen: Vec<String> = siblings
-        .iter()
-        .filter(|p| !skip_doc_file(p) && p.to_lowercase().ends_with(".mlmodel"))
-        .cloned()
-        .collect();
-    if !chosen.is_empty() {
-        return Ok(chosen);
-    }
-    Err("no runnable Core ML artifact found in repo".to_string())
 }
 
 fn safe_join(root: &Path, relative: &str) -> Result<PathBuf, String> {
@@ -178,32 +184,90 @@ pub fn download_hf_repo(
     dest_root: &Path,
     client: &dyn DownloadClient,
 ) -> Result<PulledModel, String> {
+    download_hf_artifact(repo, None, dest_root, client)
+}
+
+pub fn download_hf_artifact(
+    repo: &str,
+    artifact: Option<&str>,
+    dest_root: &Path,
+    client: &dyn DownloadClient,
+) -> Result<PulledModel, String> {
     let (org, name) = repo
         .split_once('/')
         .ok_or_else(|| format!("invalid Hugging Face repo {repo:?} (expected org/name)"))?;
-    if org.trim().is_empty() || name.trim().is_empty() {
+    let valid_segment = |part: &str| {
+        !part.is_empty()
+            && !matches!(part, "." | "..")
+            && part
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.'))
+    };
+    if !valid_segment(org) || !valid_segment(name) {
         return Err(format!("invalid Hugging Face repo {repo:?}"));
     }
-    let meta_url = format!("https://huggingface.co/api/models/{repo}");
+    let meta_url = format!("https://huggingface.co/api/models/{repo}?blobs=true");
     let meta_json = client.get_text(&meta_url)?;
-    let siblings = parse_hf_repo_files_json(&meta_json)?;
-    let files = select_bundle_files(&siblings)?;
+    let metadata: serde_json::Value =
+        serde_json::from_str(&meta_json).map_err(|e| format!("invalid HF repo JSON: {e}"))?;
+    let revision = metadata["sha"]
+        .as_str()
+        .filter(|sha| sha.len() == 40 && sha.bytes().all(|b| b.is_ascii_hexdigit()))
+        .ok_or_else(|| format!("Hugging Face did not report a valid commit for {repo}"))?;
+    let siblings = hf_repo_files(&metadata)?;
+    let files = select_artifact_files(&siblings, artifact)?;
+    let file_metadata: BTreeMap<_, _> = metadata["siblings"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|entry| Some((entry["rfilename"].as_str()?, entry)))
+        .collect();
 
     let dir = dest_root.join(format!(
         "{}--{}",
         sanitize_segment(org),
         sanitize_segment(name)
     ));
-    fs::create_dir_all(&dir).map_err(|e| format!("failed to create {}: {e}", dir.display()))?;
+    if dir.exists() {
+        return Err(format!(
+            "model cache already exists at {}; move it before pulling again",
+            dir.display()
+        ));
+    }
+    fs::create_dir_all(dest_root)
+        .map_err(|e| format!("failed to create {}: {e}", dest_root.display()))?;
+    let staging = tempfile::Builder::new()
+        .prefix(".npulab-pull-")
+        .tempdir_in(dest_root)
+        .map_err(|e| format!("failed to stage download in {}: {e}", dest_root.display()))?;
 
     for file in &files {
-        let dest = safe_join(&dir, file)?;
+        let dest = safe_join(staging.path(), file)?;
         let url = format!(
-            "https://huggingface.co/{repo}/resolve/main/{}",
+            "https://huggingface.co/{repo}/resolve/{revision}/{}",
             encode_path(file)
         );
-        client.download_to(&url, &dest)?;
+        let entry = file_metadata[file.as_str()];
+        let expected_size = entry["size"]
+            .as_u64()
+            .ok_or_else(|| format!("Hugging Face did not report a size for {file}"))?;
+        let downloaded = client.download_to(&url, &dest)?;
+        if downloaded != expected_size {
+            return Err(format!(
+                "size mismatch for {file}: expected {expected_size}, received {downloaded}"
+            ));
+        }
+        if !entry["lfs"].is_null() {
+            let expected = entry["lfs"]["sha256"]
+                .as_str()
+                .ok_or_else(|| format!("Hugging Face did not report an LFS checksum for {file}"))?;
+            verify_sha256(&dest, expected)?;
+        }
     }
+
+    // A completed cache is nonempty; a concurrent pull cannot replace it.
+    fs::rename(staging.path(), &dir)
+        .map_err(|e| format!("failed to install model cache at {}: {e}", dir.display()))?;
 
     let entry_path = find_entry_in_files(&dir, &files);
     Ok(PulledModel {
@@ -212,6 +276,30 @@ pub fn download_hf_repo(
         files,
         entry_path: entry_path.map(|p| p.display().to_string()),
     })
+}
+
+fn verify_sha256(path: &Path, expected: &str) -> Result<(), String> {
+    let mut context = ring::digest::Context::new(&ring::digest::SHA256);
+    let read_error = |error| format!("cannot verify {}: {error}", path.display());
+    let mut file = File::open(path).map_err(read_error)?;
+    let mut buffer = [0; 64 * 1024];
+    loop {
+        let count = file.read(&mut buffer).map_err(read_error)?;
+        if count == 0 {
+            break;
+        }
+        context.update(&buffer[..count]);
+    }
+    let actual: String = context
+        .finish()
+        .as_ref()
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect();
+    if !actual.eq_ignore_ascii_case(expected) {
+        return Err(format!("SHA-256 mismatch for {}", path.display()));
+    }
+    Ok(())
 }
 
 fn find_entry_in_files(dir: &Path, files: &[String]) -> Option<PathBuf> {
@@ -317,6 +405,9 @@ impl InstalledIndex {
                 continue;
             }
             let name = entry.file_name().to_string_lossy().to_string();
+            if name.starts_with(".npulab-pull-") {
+                continue;
+            }
             if let Some((org, repo)) = name.split_once("--") {
                 let repo_id = format!("{org}/{repo}");
                 idx.repo_ids.insert(repo_id.clone());
