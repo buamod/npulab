@@ -21,7 +21,7 @@ jobs:
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test --locked
 
-  build:
+  build-linux:
     needs: verify
     runs-on: ${{ matrix.os }}
     strategy:
@@ -32,10 +32,6 @@ jobs:
             target: x86_64-unknown-linux-gnu
           - os: ubuntu-24.04-arm
             target: aarch64-unknown-linux-gnu
-          - os: macos-latest
-            target: aarch64-apple-darwin
-          - os: macos-latest
-            target: x86_64-apple-darwin
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -54,3 +50,31 @@ jobs:
           files: |
             target/${{ matrix.target }}/release/npulab-${{ matrix.target }}.tar.gz
             target/${{ matrix.target }}/release/npulab-${{ matrix.target }}.tar.gz.sha256
+
+  build-macos:
+    needs: verify
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+      - name: Build and package macOS targets sequentially
+        run: |
+          for target in aarch64-apple-darwin x86_64-apple-darwin; do
+            cargo build --release --locked --target "$target"
+            (
+              cd "target/$target/release"
+              tar czf "npulab-$target.tar.gz" npulab
+              shasum -a 256 "npulab-$target.tar.gz" > "npulab-$target.tar.gz.sha256"
+            )
+          done
+      - uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            target/aarch64-apple-darwin/release/npulab-aarch64-apple-darwin.tar.gz
+            target/aarch64-apple-darwin/release/npulab-aarch64-apple-darwin.tar.gz.sha256
+            target/x86_64-apple-darwin/release/npulab-x86_64-apple-darwin.tar.gz
+            target/x86_64-apple-darwin/release/npulab-x86_64-apple-darwin.tar.gz.sha256
